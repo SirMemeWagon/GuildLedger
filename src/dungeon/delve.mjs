@@ -1,0 +1,266 @@
+// Dungeon delve access, pricing, hint projection, and deterministic execution.
+// Consumes Confidant bond effects from src/bonds/ (and falls back cleanly to shop.bonds).
+
+import { computeBondEffects } from '../bonds/track.mjs';
+import { getGood } from '../shop/catalog.mjs';
+import { addLootStock } from '../shop/counter.mjs';
+import { consumeAction } from '../sim/calendar.mjs';
+import { ACTION_TYPES, SIM_CONFIG } from '../sim/config.mjs';
+
+export const DUNGEON_FLOORS = Object.freeze({
+  1: Object.freeze({
+    tier: 1,
+    id: 'whispering-cellar',
+    name: 'Whispering Cellar',
+    unlockDay: 1,
+    baseFeeCents: 6000,
+    baseHazardChance: 0.15,
+    safeLoot: Object.freeze(['herb-tonic', 'iron-dagger', 'copper-reliquary']),
+    emergencyLoot: Object.freeze(['herb-tonic', 'iron-dagger']),
+    pushGoodId: null,
+  }),
+  2: Object.freeze({
+    tier: 2,
+    id: 'sunken-vault',
+    name: 'Sunken Vault',
+    unlockDay: SIM_CONFIG.tier2UnlockDay,
+    baseFeeCents: 15000,
+    baseHazardChance: 0.25,
+    safeLoot: Object.freeze(['sunbloom-elixir', 'warded-blade', 'copper-reliquary']),
+    emergencyLoot: null,
+    pushGoodId: 'moonstone-seal',
+  }),
+});
+
+function appendDungeonLedger(shop, { type, amountCents, goodId = null, note }) {
+  if (!amountCents) return null;
+  const goldBeforeCents = shop.goldCents;
+  shop.goldCents += amountCents;
+  const seq = shop.ledger.length + 1;
+  const record = {
+    id: `tx-${String(seq).padStart(4, '0')}`,
+    seq,
+    day: shop.day,
+    slot: shop.slot,
+    type,
+    goodId,
+    qty: 0,
+    unitPriceCents: 0,
+    totalCents: amountCents,
+    cogsCents: 0,
+    profitCents: 0,
+    goldBeforeCents,
+    goldAfterCents: shop.goldCents,
+    customerId: 'guild-dungeon',
+    note,
+  };
+  shop.ledger.push(record);
+  return record;
+}
+
+function resolveDungeonEffects(state, cast) {
+  if (cast) {
+    return computeBondEffects(state, cast).dungeon;
+  }
+  const orinRank = state?.shop?.bonds?.orin ?? 0;
+  return {
+    tier1FeeCents: orinRank >= 1 ? 4000 : 6000,
+    tier2FeeCents: orinRank >= 1 ? 11000 : 15000,
+    tier2EarlyUnlock: orinRank >= 1,
+    bonusLootItems: orinRank >= 2 ? 1 : 0,
+    t1BonusGoodId: orinRank >= 2 ? 'herb-tonic' : null,
+    t2BonusGoodId: orinRank >= 2 ? 'copper-reliquary' : null,
+    hazardChanceMult: 1.0,
+    hazardRecoveryRate: 0.0,
+    pushRoom3BonusReliable: false,
+    hints: Array.isArray(state?.calendar?.dungeonHints) ? state.calendar.dungeonHints : [],
+  };
+}
+
+/**
+ * Inspect floor unlock state, effective fee, hazard profile, bonus loot, and bond hints.
+ */
+export function getFloorAccess(state, tier, { cast = null } = {}) {
+  const floor = DUNGEON_FLOORS[tier];
+  if (!floor) {
+    const err = new Error(`Unknown dungeon tier: ${String(tier)}`);
+    err.code = 'UNKNOWN_FLOOR';
+    throw err;
+  }
+
+  const fx = resolveDungeonEffects(state, cast);
+  const day = state?.calendar?.day ?? state?.shop?.day ?? 1;
+  const cycle = state?.calendar?.cycle ?? 1;
+
+  const unlocked =
+    tier === 1 || cycle > 1 || day >= floor.unlockDay || fx.tier2EarlyUnlock;
+  const feeCents = tier === 2 ? fx.tier2FeeCents : fx.tier1FeeCents;
+  const discountCents = Math.max(0, floor.baseFeeCents - feeCents);
+  const hazardChance = Number((floor.baseHazardChance * fx.hazardChanceMult).toFixed(4));
+  const bonusGoodId = tier === 2 ? fx.t2BonusGoodId : fx.t1BonusGoodId;
+  const emergencyScavenge = tier === 1 && (state?.shop?.goldCents ?? 0) < feeCents;
+
+  return {
+    tier: floor.tier,
+    id: floor.id,
+    name: floor.name,
+    unlocked,
+    baseFeeCents: floor.baseFeeCents,
+    feeCents: emergencyScavenge ? 0 : feeCents,
+    discountCents,
+    emergencyScavenge,
+    hazardChance,
+    hazardChanceMult: fx.hazardChanceMult,
+    hazardRecoveryRate: fx.hazardRecoveryRate,
+    bonusLootItems: fx.bonusLootItems,
+    bonusGoodId,
+    pushGoodId: floor.pushGoodId,
+    pushRoom3BonusReliable: fx.pushRoom3BonusReliable,
+    hints: fx.hints.filter((h) => !h.tier || h.tier <= tier),
+  };
+}
+
+/**
+ * Preview a delve without mutating state.
+ */
+export function planDelve(state, tier, { cast = null, pushRoom3 = false } = {}) {
+  const access = getFloorAccess(state, tier, { cast });
+  const floor = DUNGEON_FLOORS[tier];
+  const expectedGoodIds = [...floor.safeLoot];
+  if (tier === 2 && pushRoom3 && floor.pushGoodId) {
+    expectedGoodIds.push(floor.pushGoodId);
+  }
+  if (access.bonusLootItems > 0 && access.bonusGoodId) {
+    for (let i = 0; i < access.bonusLootItems; i++) {
+      expectedGoodIds.push(access.bonusGoodId);
+    }
+  }
+  return {
+    ...access,
+    pushRoom3,
+    expectedGoodIds,
+  };
+}
+
+/**
+ * Execute a delve run applying Confidant fee discounts, bonus loot items,
+ * hazard mitigation / recovery payouts, and ledger reconciliation.
+ *
+ * When `hazard` is omitted/null and `rng` is supplied, rolls `rng() < activeAccess.hazardChance`.
+ * Passing an explicit boolean `hazard` stays fully deterministic for backwards compatibility.
+ */
+export function executeDelve(
+  state,
+  catalog,
+  tier,
+  { cast = null, pushRoom3 = false, hazard = null, rng = null, consumeSlot = false, autoAdvance = true } = {}
+) {
+  const access = getFloorAccess(state, tier, { cast });
+  if (!access.unlocked) {
+    const err = new Error(`Dungeon tier ${tier} (${access.name}) is locked`);
+    err.code = 'TIER_LOCKED';
+    throw err;
+  }
+
+  let effectiveTier = tier;
+  let activeAccess = access;
+  if (tier === 2 && state.shop.goldCents < access.feeCents) {
+    // Fallback to Tier 1 prevents soft-locking when gold is short.
+    effectiveTier = 1;
+    activeAccess = getFloorAccess(state, 1, { cast });
+  }
+
+  if (consumeSlot && state.calendar) {
+    consumeAction(state, { type: ACTION_TYPES.DELVE, tier: effectiveTier }, { autoAdvance });
+  }
+
+  const floor = DUNGEON_FLOORS[effectiveTier];
+  const feeChargedCents = activeAccess.emergencyScavenge ? 0 : activeAccess.feeCents;
+  if (feeChargedCents > 0) {
+    appendDungeonLedger(state.shop, {
+      type: 'DELVE_FEE',
+      amountCents: -feeChargedCents,
+      note: `${floor.name} entry fee${activeAccess.discountCents > 0 ? ' (bond discount)' : ''}`,
+    });
+  }
+
+  const hazardRolled = hazard === null || hazard === undefined;
+  const hazardTriggered = hazardRolled
+    ? (typeof rng === 'function' ? rng() < activeAccess.hazardChance : false)
+    : Boolean(hazard);
+
+  const lootIds = activeAccess.emergencyScavenge
+    ? [...floor.emergencyLoot]
+    : [...floor.safeLoot];
+  const safeLootCount = lootIds.length;
+
+  // Under live RNG, do not double-penalize pushRoom3 by suppressing moonstone-seal
+  // AND dropping a safe-haul item on the same hazard roll. Explicit deterministic
+  // `hazard: true` without `rng` keeps legacy suppression for backwards compatibility.
+  const suppressPushOnHazard =
+    hazardTriggered && !hazardRolled && !activeAccess.pushRoom3BonusReliable;
+  if (
+    effectiveTier === 2 &&
+    pushRoom3 &&
+    floor.pushGoodId &&
+    !suppressPushOnHazard
+  ) {
+    lootIds.push(floor.pushGoodId);
+  }
+
+  if (!activeAccess.emergencyScavenge && activeAccess.bonusLootItems > 0 && activeAccess.bonusGoodId) {
+    for (let i = 0; i < activeAccess.bonusLootItems; i++) {
+      lootIds.push(activeAccess.bonusGoodId);
+    }
+  }
+
+  let droppedGoodId = null;
+  let recoveryCents = 0;
+  if (hazardTriggered && lootIds.length > 1) {
+    // Under live RNG, pick uniformly from safe-haul items instead of hardcoded index 1
+    // (which previously always wiped T2's highest-value safe item: warded-blade 185g).
+    const dropIndex =
+      hazardRolled && typeof rng === 'function' && safeLootCount > 0
+        ? Math.floor(rng() * Math.min(safeLootCount, lootIds.length))
+        : 1;
+    droppedGoodId = lootIds.splice(dropIndex, 1)[0];
+    if (activeAccess.hazardRecoveryRate > 0) {
+      const droppedGood = getGood(catalog, droppedGoodId);
+      recoveryCents = Math.floor(droppedGood.baseCents * activeAccess.hazardRecoveryRate);
+      if (recoveryCents > 0) {
+        appendDungeonLedger(state.shop, {
+          type: 'DELVE_RECOVERY',
+          amountCents: recoveryCents,
+          goodId: droppedGoodId,
+          note: `Hazard salvage recovery: ${droppedGood.name} (${Math.round(activeAccess.hazardRecoveryRate * 100)}%)`,
+        });
+      }
+    }
+  }
+
+  const lootItems = lootIds.map((goodId) => ({ goodId, qty: 1, unitCostCents: 0 }));
+  addLootStock(state.shop, catalog, lootItems, {
+    source: `delve:t${effectiveTier}`,
+    note: `${floor.name} haul${hazardTriggered ? ' (hazard)' : ''}`,
+  });
+
+  const lootBaseCents = lootIds.reduce((sum, gid) => sum + getGood(catalog, gid).baseCents, 0);
+
+  return {
+    requestedTier: tier,
+    tier: effectiveTier,
+    fellBackToTier1: effectiveTier !== tier,
+    floorName: floor.name,
+    feeChargedCents,
+    discountCents: activeAccess.discountCents,
+    emergencyScavenge: activeAccess.emergencyScavenge,
+    hazard: hazardTriggered,
+    hazardRolled,
+    hazardChance: activeAccess.hazardChance,
+    droppedGoodId,
+    recoveryCents,
+    lootGoodIds: lootIds,
+    lootBaseCents,
+    hints: activeAccess.hints,
+  };
+}

@@ -1,0 +1,16 @@
+{
+  "name": "guild-ledger",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Guild Ledger — fantasy shopkeeping and calendar life-sim vertical slice",
+  "scripts": {
+    "test": "node --test",
+    "verify:cycle1": "node scripts/verify-cycle-1.mjs",
+    "verify:day-loop": "node scripts/verify-day-loop.mjs",
+    "verify:monte-carlo": "node scripts/verify-monte-carlo.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

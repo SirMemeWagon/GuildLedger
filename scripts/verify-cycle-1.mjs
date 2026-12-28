@@ -14,7 +14,7 @@ export const CYCLE_CONFIG = {
     { name: 'Copper Reliquary', category: 'curios', base: 120 },
   ],
   grossTargetBase: 4000,
-  escalationFactor: 1.65,
+  escalationFactor: 1.90,
   bondReliefPerRank: 80,
   bondReliefCapFrac: 0.15,
   pawnRate: 0.50,

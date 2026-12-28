@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "currency": {
+    "code": "GLD",
+    "name": "Gold",
+    "subUnit": "cent",
+    "subUnitsPerUnit": 100
+  },
+  "defaultWholesaleRatio": 0.82,
+  "bramR1WholesaleRatio": 0.72,
+  "pawnRate": 0.5,
+  "pricingStances": {
+    "fair": {
+      "label": "Fair",
+      "mult": 1.05,
+      "baseAccept": 0.95
+    },
+    "standard": {
+      "label": "Standard",
+      "mult": 1.2,
+      "baseAccept": 0.8,
+      "seraR2Accept": 0.9
+    },
+    "bold": {
+      "label": "Bold",
+      "mult": 1.4,
+      "baseAccept": 0.5,
+      "seraR2Accept": 0.65
+    }
+  },
+  "defaultDemand": {
+    "curve": "linear",
+    "fairRatio": 1.0,
+    "fairAccept": 0.97,
+    "elasticity": 1.2,
+    "maxPriceRatio": 1.65,
+    "minAccept": 0.0,
+    "maxAccept": 1.0
+  },
+  "categories": [
+    {
+      "id": "apothecary",
+      "name": "Apothecary",
+      "description": "Tonics, salves, and dungeon-brewed elixirs favored by adventurers."
+    },
+    {
+      "id": "smithy",
+      "name": "Smithy",
+      "description": "Forged blades, daggers, and warded gear sought by patrols and caravans."
+    },
+    {
+      "id": "curios",
+      "name": "Curios",
+      "description": "Reliquaries, seals, and arcane keepsakes prized by nobles and scholars."
+    }
+  ],
+  "goods": [
+    {
+      "id": "herb-tonic",
+      "name": "Herb Tonic",
+      "category": "apothecary",
+      "baseCents": 5500,
+      "rarity": "common",
+      "wholesaleRatio": 0.82,
+      "suggestedRetailRatio": 1.2,
+      "tags": ["vs-core", "consumable", "starter", "tier-1"],
+      "description": "A brisk bitter draft that closes cuts between delve rooms.",
+      "demand": {
+        "curve": "linear",
+        "fairRatio": 1.0,
+        "fairAccept": 0.98,
+        "elasticity": 1.15,
+        "maxPriceRatio": 1.6
+      }
+    },
+    {
+      "id": "scrap-tonic",
+      "name": "Scrap Tonic",
+      "category": "apothecary",
+      "baseCents": 3000,
+      "rarity": "common",
+      "wholesaleRatio": 0.82,
+      "suggestedRetailRatio": 1.15,
+      "tags": ["vs-core", "consumable", "bond-gift", "tier-1"],
+      "description": "Cloudy cellar brew salvaged from Orin's workshop shelves.",
+      "demand": {
+        "curve": "linear",
+        "fairRatio": 1.0,
+        "fairAccept": 0.96,
+        "elasticity": 1.35,
+        "maxPriceRatio": 1.5
+      }
+    },
+    {
+      "id": "sunbloom-elixir",
+      "name": "Sunbloom Elixir",
+      "category": "apothecary",
+      "baseCents": 11500,
+      "rarity": "uncommon",
+      "wholesaleRatio": 0.82,
+      "suggestedRetailRatio": 1.2,
+      "tags": ["vs-core", "consumable", "tier-2"],
+      "description": "Warm amber nectar distilled from vault-grown sunbloom petals.",
+      "demand": {
+        "curve": "linear",
+        "fairRatio": 1.0,
+        "fairAccept": 0.97,
+        "elasticity": 1.05,
+        "maxPriceRatio": 1.7
+      }
+    },
+    {
+      "id": "iron-dagger",
+      "name": "Iron Dagger",
+      "category": "smithy",
+      "baseCents": 8500,
+      "rarity": "common",
+      "wholesaleRatio": 0.82,
+      "suggestedRetailRatio": 1.2,
+      "tags": ["vs-core", "weapon", "starter", "tier-1"],
+      "description": "Plain guild-stamped sidearm balanced for tight stone corridors.",
+      "demand": {
+        "curve": "linear",
+        "fairRatio": 1.0,
+        "fairAccept": 0.97,
+        "elasticity": 1.2,
+        "maxPriceRatio": 1.6
+      }
+    },
+    {
+      "id": "silver-buckler",
+      "name": "Silver Buckler",
+      "category": "smithy",
+      "baseCents": 15500,
+      "rarity": "uncommon",
+      "wholesaleRatio": 0.82,
+      "suggestedRetailRatio": 1.2,
+      "tags": ["catalog-extra", "armor", "tier-1", "tier-2"],
+      "description": "Light parrying shield chased with anti-hex silver filigree.",
+      "demand": {
+        "curve": "linear",
+        "fairRatio": 1.0,
+        "fairAccept": 0.96,
+        "elasticity": 1.1,
+        "maxPriceRatio": 1.65
+      }
+    },
+    {
+      "id": "warded-blade",
+      "name": "Warded Blade",
+      "category": "smithy",
+      "baseCents": 18500,
+      "rarity": "rare",
+      "wholesaleRatio": 0.82,
+      "suggestedRetailRatio": 1.2,
+      "tags": ["vs-core", "weapon", "tier-2"],
+      "description": "Etched steel sword humming softly near restless vault locks.",
+      "demand": {
+        "curve": "linear",
+        "fairRatio": 1.0,
+        "fairAccept": 0.96,
+        "elasticity": 0.95,
+        "maxPriceRatio": 1.75
+      }
+    },
+    {
+      "id": "amber-compass",
+      "name": "Amber Compass",
+      "category": "curios",
+      "baseCents": 8500,
+      "rarity": "common",
+      "wholesaleRatio": 0.82,
+      "suggestedRetailRatio": 1.2,
+      "tags": ["catalog-extra", "relic", "tier-1"],
+      "description": "Pocket lodestone set in resin that tilts toward cold iron.",
+      "demand": {
+        "curve": "linear",
+        "fairRatio": 1.0,
+        "fairAccept": 0.95,
+        "elasticity": 1.0,
+        "maxPriceRatio": 1.7
+      }
+    },
+    {
+      "id": "copper-reliquary",
+      "name": "Copper Reliquary",
+      "category": "curios",
+      "baseCents": 12000,
+      "rarity": "uncommon",
+      "wholesaleRatio": 0.82,
+      "suggestedRetailRatio": 1.2,
+      "tags": ["vs-core", "relic", "starter", "tier-1", "tier-2"],
+      "description": "Hinged shrine box tarnished green with centuries of damp air.",
+      "demand": {
+        "curve": "linear",
+        "fairRatio": 1.0,
+        "fairAccept": 0.95,
+        "elasticity": 0.9,
+        "maxPriceRatio": 1.8
+      }
+    },
+    {
+      "id": "moonstone-seal",
+      "name": "Moonstone Seal",
+      "category": "curios",
+      "baseCents": 23000,
+      "rarity": "rare",
+      "wholesaleRatio": 0.82,
+      "suggestedRetailRatio": 1.25,
+      "tags": ["vs-core", "relic", "tier-2", "push-loot"],
+      "description": "Milky signet stamped with a forgotten guild charter crest.",
+      "demand": {
+        "curve": "linear",
+        "fairRatio": 1.0,
+        "fairAccept": 0.94,
+        "elasticity": 0.8,
+        "maxPriceRatio": 1.9
+      }
+    }
+  ]
+}

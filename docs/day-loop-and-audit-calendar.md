@@ -26,7 +26,7 @@ This document locks the spine of **Guild Ledger**:
 | `startingGold` | `300g` | Liquid cash at Cycle 1, Day 1 Dawn |
 | `startingStockBase` | `400g` | 2× Herb Tonic (`55g`), 2× Iron Dagger (`85g`), 1× Copper Reliquary (`120g`) |
 | `grossTargetBase` (`B`) | `4,000g` | Cycle 1 gross Audit target |
-| `escalationFactor` (`G`) | `1.65` | Geometric cycle multiplier, rounded to nearest `50g` |
+| `escalationFactor` (`G`) | `1.90` | Geometric cycle multiplier, rounded to nearest `50g` *(tuned from `1.65` in task `37f83a7b`)* |
 | `bondReliefPerRank` | `80g` | Flat Audit reduction per total Confidant rank across all NPCs |
 | `bondReliefCapFrac` | `0.15` | Hard cap (`15%` of `GrossTarget`, floored) so bonds cannot trivialize Audits |
 | `pawnRate` | `0.50` | Emergency Audit liquidation value for unsold stock (`50%` of base value) |
@@ -145,7 +145,7 @@ Evaluated at **Day 14 Dusk**.
 ### 6.1 Formulas
 
 ```text
-GrossTarget(c) = round_50(4000 × 1.65^(c - 1))
+GrossTarget(c) = round_50(4000 × 1.90^(c - 1))
 
 BondRelief(c)  = min(TotalBondRanks × 80, floor(0.15 × GrossTarget(c)))
 
@@ -160,7 +160,7 @@ PawnValue      = floor(sum(remainingStock.base) × 0.50)
 |---|---|---|
 | **`HONORARY PASS`** | `LiquidGold >= ceil(1.25 × Due)` | Pay `Due`, keep surplus, `+1` Guild Prestige, unlock bonus contract. |
 | **`CLEAN PASS`** | `LiquidGold >= Due` | Pay `Due`, keep surplus, advance to Cycle `c + 1` with no penalty. |
-| **`PROBATION (PAWN)`** | `LiquidGold < Due` **AND** `LiquidGold + PawnValue >= Due` | Auto-pawn enough stock at `50%` base value to cover shortfall; advance with `0g` and `+10%` surcharge on next cycle (max 1× while on Final Notice). |
+| **`PROBATION (PAWN)`** | `LiquidGold < Due` **AND** `LiquidGold + PawnValue >= Due` | Auto-pawn enough stock at `50%` base value to cover shortfall; advance with **`110g` working-capital stipend** and **`+5%` surcharge** on next cycle (max 1× while on Final Notice). |
 | **`PROBATION (GRACE)`** | `LiquidGold < Due` **AND** Bram R2 Grace active **AND** `LiquidGold >= ceil(0.85 × Due)` | Pay all `LiquidGold`, roll shortfall onto Cycle `c + 1` at `1.20×` interest; set **Final Notice** flag. |
 | **`FAIL`** | Otherwise (or any shortfall while on **Final Notice**) | **Foreclosure.** End run with Audit Ledger Summary (Cycles cleared, peak gold, net margin, ranks, cause). |
 
@@ -169,9 +169,9 @@ PawnValue      = floor(sum(remainingStock.base) × 0.50)
 | Cycle | Gross Target | Max Bond Relief (`15%`) | Min Possible `Due` |
 |---:|---:|---:|---:|
 | **1** | `4,000g` | `600g` | `3,400g` |
-| **2** | `6,600g` | `990g` | `5,610g` |
-| **3** | `10,900g` | `1,635g` | `9,265g` |
-| **4** | `17,950g` | `2,692g` | `15,258g` |
+| **2** | `7,600g` | `1,140g` | `6,460g` |
+| **3** | `14,450g` | `2,167g` | `12,283g` |
+| **4** | `27,450g` | `4,117g` | `23,333g` |
 
 ---
 
@@ -256,5 +256,5 @@ To protect the 14-day vertical slice ship date, the following are **explicitly d
 ## 10. Open Items & Known Environment Issues
 
 1. **Git not installed on host (`Memewagon`):** Cannot run `git init`, commit, or push from this machine yet. Needs a task / owner decision to install Git for Windows and connect a remote repository.
-2. **Cycle 2 tuning pass:** Cycle 2's `6,600g` Gross Target is derived from `1.65×` escalation and has not yet been simulated with Cycle 1 carryover stock/gold/ranks. Schedule a quick balance check once Cycle 1 is playable.
+2. **Cycle 2 tuning pass (completed):** Validated via 1,000-seed Monte Carlo ([`docs/monte-carlo-and-cycle-2-report.md`](monte-carlo-and-cycle-2-report.md)); tuned `escalationFactor` `1.65 → 1.90` (`7,600g` Cycle 2), `probationPawnSurchargeMult` `1.10 → 1.05`, and added `110g` `PROBATION_STIPEND`.
 3. **Random-seed Monte Carlo check:** The deterministic harness validates expected averages. When the `COUNTER` and `DELVE` RNG engines are implemented, add a 1,000-seed Monte Carlo pass checking that the Sample Player clears ≥ 65% of random Cycle 1 runs cleanly and ≥ 85% including Probation.
