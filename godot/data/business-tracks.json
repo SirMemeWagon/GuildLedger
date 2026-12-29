@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "requiredTracks": [
+    "smithing",
+    "tailoring",
+    "enchanting",
+    "mining",
+    "jeweller"
+  ],
+  "tracks": [
+    {
+      "id": "smithing",
+      "name": "Smithing",
+      "guildTitle": "Iron & Steel Forge",
+      "districtId": "vault-steps",
+      "linkedConfidant": "orin",
+      "focusCategories": ["smithy"],
+      "recommendedGoods": ["iron-dagger", "silver-buckler", "warded-blade"],
+      "startingCostCents": 0,
+      "switchCostCents": 12000,
+      "summary": "Heavy forged arms and warded shields with strong unit value and dependable patrol demand, offset by steep coal upkeep and slower delicate-goods sales.",
+      "perks": [
+        {
+          "id": "smithing-forged-margin",
+          "label": "Forged Margin",
+          "description": "Weapon and armor valuations rise by 18% at the counter and during Guild Audits.",
+          "effect": { "categoryValuationMult": { "smithy": 1.18 } }
+        },
+        {
+          "id": "smithing-patrol-sturdy",
+          "label": "Patrol-Ready Gear",
+          "description": "Reduces dungeon hazard severity by 15% when outfitted with shop-forged steel.",
+          "effect": { "delveHazardDelta": -0.15 }
+        }
+      ],
+      "drawbacks": [
+        {
+          "id": "smithing-coal-upkeep",
+          "label": "Coal & Bellows Upkeep",
+          "description": "Keeping the forge lit costs an extra 22g per day.",
+          "effect": { "upkeepPerDayCents": 2200 }
+        },
+        {
+          "id": "smithing-heavy-turnaround",
+          "label": "Heavy Stock Turnaround",
+          "description": "Non-smithy curios lose 8% perceived value under the soot-stained awning.",
+          "effect": { "categoryValuationMult": { "curios": 0.92 } }
+        }
+      ],
+      "modifiers": {
+        "wholesaleRatioDelta": 0.0,
+        "valuationMult": 1.0,
+        "categoryValuationMult": {
+          "smithy": 1.18,
+          "curios": 0.92
+        },
+        "acceptProbDelta": 0.0,
+        "priceElasticityDelta": -0.05,
+        "visitorBonus": 0,
+        "upkeepPerDayCents": 2200,
+        "auditTargetMult": 1.0,
+        "delveLootBonus": 0,
+        "delveHazardDelta": -0.15,
+        "rareFindDelta": 0.0,
+        "bondGainMult": 1.0,
+        "stockCapDelta": 2
+      }
+    },
+    {
+      "id": "tailoring",
+      "name": "Tailoring",
+      "guildTitle": "Loom & Haberdashery",
+      "districtId": "lower-market",
+      "linkedConfidant": "sera",
+      "focusCategories": ["apothecary"],
+      "recommendedGoods": ["herb-tonic", "scrap-tonic", "amber-compass"],
+      "startingCostCents": 0,
+      "switchCostCents": 9000,
+      "summary": "Fast-moving everyday wares, warm storefront hospitality, and extra foot traffic, balanced by slimmer margins and harsher exposure to market gluts.",
+      "perks": [
+        {
+          "id": "tailoring-foot-traffic",
+          "label": "Inviting Awning",
+          "description": "Attracts 2 extra counter visitors each shift with brisk repeat trade.",
+          "effect": { "visitorBonus": 2 }
+        },
+        {
+          "id": "tailoring-customer-warmth",
+          "label": "Tailored Fit",
+          "description": "Raises base buyer acceptance probability by 8% across standard goods.",
+          "effect": { "acceptProbDelta": 0.08 }
+        }
+      ],
+      "drawbacks": [
+        {
+          "id": "tailoring-thin-margins",
+          "label": "Thin Seam Margins",
+          "description": "Overall valuation dips 6% compared to specialist craft workshops.",
+          "effect": { "valuationMult": 0.94 }
+        },
+        {
+          "id": "tailoring-trend-fragility",
+          "label": "Trend Sensitivity",
+          "description": "Higher price elasticity (+0.20) punishes aggressive markups when fashions shift.",
+          "effect": { "priceElasticityDelta": 0.2 }
+        }
+      ],
+      "modifiers": {
+        "wholesaleRatioDelta": -0.02,
+        "valuationMult": 0.94,
+        "categoryValuationMult": {},
+        "acceptProbDelta": 0.08,
+        "priceElasticityDelta": 0.2,
+        "visitorBonus": 2,
+        "upkeepPerDayCents": 600,
+        "auditTargetMult": 1.0,
+        "delveLootBonus": 0,
+        "delveHazardDelta": 0.08,
+        "rareFindDelta": 0.0,
+        "bondGainMult": 1.08,
+        "stockCapDelta": 4
+      }
+    },
+    {
+      "id": "enchanting",
+      "name": "Enchanting",
+      "guildTitle": "Arcane Sigil Desk",
+      "districtId": "high-ward",
+      "linkedConfidant": "bram",
+      "focusCategories": ["curios", "apothecary"],
+      "recommendedGoods": ["sunbloom-elixir", "warded-blade", "moonstone-seal"],
+      "startingCostCents": 0,
+      "switchCostCents": 15000,
+      "summary": "High-upside arcane infusions that boost curios and rare relic finds from the Vault, paid for with volatile reagents, steep upkeep, and skeptical common buyers.",
+      "perks": [
+        {
+          "id": "enchanting-sigil-infusion",
+          "label": "Sigil Infusion",
+          "description": "Boosts curios valuation by 22% with luminous ward-work.",
+          "effect": { "categoryValuationMult": { "curios": 1.22 } }
+        },
+        {
+          "id": "enchanting-ley-resonance",
+          "label": "Ley-Line Resonance",
+          "description": "Increases rare dungeon relic discovery chance by 15%.",
+          "effect": { "rareFindDelta": 0.15 }
+        }
+      ],
+      "drawbacks": [
+        {
+          "id": "enchanting-reagent-burn",
+          "label": "Reagent Burn",
+          "description": "Arcane chalks and distilled salts add 26g in daily operating upkeep.",
+          "effect": { "upkeepPerDayCents": 2600 }
+        },
+        {
+          "id": "enchanting-wary-buyers",
+          "label": "Superstitious Haggling",
+          "description": "Cautious townsfolk drop base acceptance probability by 7%.",
+          "effect": { "acceptProbDelta": -0.07 }
+        }
+      ],
+      "modifiers": {
+        "wholesaleRatioDelta": 0.03,
+        "valuationMult": 1.02,
+        "categoryValuationMult": {
+          "curios": 1.22,
+          "apothecary": 1.06
+        },
+        "acceptProbDelta": -0.07,
+        "priceElasticityDelta": 0.0,
+        "visitorBonus": 0,
+        "upkeepPerDayCents": 2600,
+        "auditTargetMult": 1.0,
+        "delveLootBonus": 0,
+        "delveHazardDelta": 0.1,
+        "rareFindDelta": 0.15,
+        "bondGainMult": 1.12,
+        "stockCapDelta": 0
+      }
+    },
+    {
+      "id": "mining",
+      "name": "Mining",
+      "guildTitle": "Deep Vein Extraction",
+      "districtId": "south-toll",
+      "linkedConfidant": "tamsin",
+      "focusCategories": ["smithy"],
+      "recommendedGoods": ["iron-dagger", "copper-reliquary", "amber-compass"],
+      "startingCostCents": 0,
+      "switchCostCents": 10000,
+      "summary": "Low-cost raw supply and extra dungeon haul volume that insulate cash flow during tight weeks, tempered by fewer counter shoppers and greater expedition wear.",
+      "perks": [
+        {
+          "id": "mining-quarry-discount",
+          "label": "Direct Quarry Claim",
+          "description": "Cuts wholesale acquisition ratio by 0.10 (10 percentage points cheaper stock).",
+          "effect": { "wholesaleRatioDelta": -0.1 }
+        },
+        {
+          "id": "mining-extra-haul",
+          "label": "Extra Ore Haul",
+          "description": "Recovers 1 bonus loot item on every successful delve run.",
+          "effect": { "delveLootBonus": 1 }
+        }
+      ],
+      "drawbacks": [
+        {
+          "id": "mining-dusty-front",
+          "label": "Dusty Storefront",
+          "description": "Draws 1 fewer counter visitor each shift due to ore crates cluttering the stoop.",
+          "effect": { "visitorBonus": -1 }
+        },
+        {
+          "id": "mining-shaft-fatigue",
+          "label": "Shaft Fatigue",
+          "description": "Increases delve hazard severity by 18% from deeper, heavier excavation.",
+          "effect": { "delveHazardDelta": 0.18 }
+        }
+      ],
+      "modifiers": {
+        "wholesaleRatioDelta": -0.1,
+        "valuationMult": 0.96,
+        "categoryValuationMult": {
+          "smithy": 1.05,
+          "curios": 0.9
+        },
+        "acceptProbDelta": 0.0,
+        "priceElasticityDelta": 0.05,
+        "visitorBonus": -1,
+        "upkeepPerDayCents": 1000,
+        "auditTargetMult": 0.95,
+        "delveLootBonus": 1,
+        "delveHazardDelta": 0.18,
+        "rareFindDelta": 0.05,
+        "bondGainMult": 1.0,
+        "stockCapDelta": 6
+      }
+    },
+    {
+      "id": "jeweller",
+      "name": "Jeweller",
+      "guildTitle": "Facet & Signet Bench",
+      "districtId": "guild-square",
+      "linkedConfidant": "doran",
+      "focusCategories": ["curios"],
+      "recommendedGoods": ["copper-reliquary", "moonstone-seal", "amber-compass"],
+      "startingCostCents": 0,
+      "switchCostCents": 18000,
+      "summary": "Prestige luxury house commanding the steepest markups and Audit valuations on fine curios, offset by costly inventory buy-ins, finicky nobles, and sparse foot traffic.",
+      "perks": [
+        {
+          "id": "jeweller-master-facet",
+          "label": "Master Faceting",
+          "description": "Elevates curios valuation by 28% and boosts overall shop valuation by 6%.",
+          "effect": {
+            "valuationMult": 1.06,
+            "categoryValuationMult": { "curios": 1.28 }
+          }
+        },
+        {
+          "id": "jeweller-noble-cachet",
+          "label": "Signet Cachet",
+          "description": "Improves Confidant bond gain multiplier by 15% when gifting or impressing patrons.",
+          "effect": { "bondGainMult": 1.15 }
+        }
+      ],
+      "drawbacks": [
+        {
+          "id": "jeweller-steep-buyin",
+          "label": "High Capital Buy-In",
+          "description": "Wholesale stock ratio rises by 0.08 (8 percentage points more expensive to stock).",
+          "effect": { "wholesaleRatioDelta": 0.08 }
+        },
+        {
+          "id": "jeweller-finicky-patrons",
+          "label": "Selective Clientele",
+          "description": "Slows daily foot traffic by 1 visitor and sharpens price elasticity (+0.25).",
+          "effect": {
+            "visitorBonus": -1,
+            "priceElasticityDelta": 0.25
+          }
+        }
+      ],
+      "modifiers": {
+        "wholesaleRatioDelta": 0.08,
+        "valuationMult": 1.06,
+        "categoryValuationMult": {
+          "curios": 1.28
+        },
+        "acceptProbDelta": -0.04,
+        "priceElasticityDelta": 0.25,
+        "visitorBonus": -1,
+        "upkeepPerDayCents": 1800,
+        "auditTargetMult": 1.05,
+        "delveLootBonus": 0,
+        "delveHazardDelta": 0.0,
+        "rareFindDelta": 0.08,
+        "bondGainMult": 1.15,
+        "stockCapDelta": -2
+      }
+    }
+  ]
+}
