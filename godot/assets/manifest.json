@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "taskId": "18e41391-8182-4def-b38a-ecb7add0ccfe",
+  "style": "Painterly storybook watercolor-and-gouache fantasy, golden-hour amber lighting, antique brass & cream parchment palette",
+  "source": "draw-cli.js (ChatGPT/Codex plan — 0 RFab tokens)",
+  "assets": [
+    {
+      "id": "bramblewick-map",
+      "path": "godot/assets/bramblewick_map.png",
+      "width": 1672,
+      "height": 941,
+      "aspect": "16:9",
+      "usage": "Primary world map backdrop for godot/scenes/world/bramblewick_map.tscn",
+      "zeroText": true,
+      "costRfabTokens": 0,
+      "districtMatches": [
+        "guild-square (center plaza)",
+        "vault-steps (north hillside stairs)",
+        "lower-market (west lantern alley & stalls)",
+        "south-toll (south wagon yard & toll gatehouse)",
+        "high-ward (east terraced parlor & manor)"
+      ],
+      "venueAnchors": {
+        "player-shop": { "townJson": { "x": 46, "y": 54 }, "artAnchor": { "x": 41, "y": 52 } },
+        "guild-hall": { "townJson": { "x": 56, "y": 44 }, "artAnchor": { "x": 56, "y": 40 } },
+        "coffee-stall": { "townJson": { "x": 52, "y": 58 }, "artAnchor": { "x": 53, "y": 62 } },
+        "lantern-alley": { "townJson": { "x": 20, "y": 50 }, "artAnchor": { "x": 13, "y": 44 } },
+        "market-awnings": { "townJson": { "x": 28, "y": 64 }, "artAnchor": { "x": 24, "y": 64 } },
+        "cellar-gate": { "townJson": { "x": 42, "y": 22 }, "artAnchor": { "x": 41, "y": 21 } },
+        "quartermaster-bench": { "townJson": { "x": 52, "y": 26 }, "artAnchor": { "x": 60, "y": 21 } },
+        "vault-landing": { "townJson": { "x": 50, "y": 10 }, "artAnchor": { "x": 50, "y": 9 } },
+        "wagon-yard": { "townJson": { "x": 48, "y": 82 }, "artAnchor": { "x": 38, "y": 82 } },
+        "customs-gate": { "townJson": { "x": 58, "y": 88 }, "artAnchor": { "x": 59, "y": 82 } },
+        "gilded-quill": { "townJson": { "x": 76, "y": 42 }, "artAnchor": { "x": 78, "y": 49 } },
+        "ashcroft-house": { "townJson": { "x": 86, "y": 30 }, "artAnchor": { "x": 88, "y": 25 } }
+      }
+    },
+    {
+      "id": "brass-ledger-crest",
+      "path": "godot/assets/brass_ledger_crest.png",
+      "width": 1254,
+      "height": 1254,
+      "aspect": "1:1",
+      "usage": "Shop crest emblem, title/loading badge, Audit seal accent",
+      "background": "#181a20 (flat dark charcoal for easy alpha cutout)",
+      "zeroText": true,
+      "costRfabTokens": 0
+    },
+    {
+      "id": "ui-icon-sheet",
+      "path": "godot/assets/ui_icon_sheet.png",
+      "width": 1672,
+      "height": 941,
+      "aspect": "16:9",
+      "usage": "4x2 HUD/action/item icon atlas sheet (418x470px approx cell size)",
+      "background": "#181a20 (flat dark slate for easy alpha cutout)",
+      "grid": { "cols": 4, "rows": 2, "cellWidth": 418, "cellHeight": 470 },
+      "zeroText": true,
+      "costRfabTokens": 0,
+      "cells": [
+        { "col": 0, "row": 0, "id": "gold-coins", "label": "Gold Coins & Pouch" },
+        { "col": 1, "row": 0, "id": "counter-bell", "label": "Counter Service Bell (COUNTER)" },
+        { "col": 2, "row": 0, "id": "dungeon-lantern", "label": "Dungeon Lantern (DELVE)" },
+        { "col": 3, "row": 0, "id": "bond-seal", "label": "Heart Wax Seal (BOND)" },
+        { "col": 0, "row": 1, "id": "audit-scroll", "label": "Audit Scroll & Quill (AUDIT)" },
+        { "col": 1, "row": 1, "id": "herb-tonic", "label": "Apothecary Tonic Vial" },
+        { "col": 2, "row": 1, "id": "warded-blade", "label": "Warded Blade / Dagger" },
+        { "col": 3, "row": 1, "id": "copper-reliquary", "label": "Copper Reliquary w/ Moonstone" }
+      ]
+    }
+  ]
+}
