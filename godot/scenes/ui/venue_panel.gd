@@ -13,12 +13,6 @@ const DELVE_MODES := [
 	{"id": "bodyguard", "label": "Hire Bodyguard"},
 ]
 
-const BODYGUARD_OPTIONS := [
-	{"id": "copper-escort", "label": "Copper-Badge Escort (80g)"},
-	{"id": "shieldbearer", "label": "Iron Lantern Shieldbearer (150g)"},
-	{"id": "vault-veteran", "label": "Retired Vault Veteran (240g)"},
-]
-
 const ACTION_LABELS := {
 	"COUNTER": "Open Shop Counter",
 	"WHOLESALE": "Wholesale Catalog",
@@ -54,7 +48,8 @@ var selected_delve_mode: String = "avoid"
 var selected_bodyguard_id: String = "copper-escort"
 var _action_buttons: Dictionary = {}
 var _delve_mode_buttons: Dictionary = {}
-var _bodyguard_select: OptionButton = null
+var goods_picker: OptionButton
+var selected_good_id := "herb-tonic"
 
 @onready var panel: PanelContainer = $Root/Panel
 @onready var title_label: Label = $Root/Panel/Margin/VBox/Header/TitleLabel
@@ -128,28 +123,31 @@ func _refresh_copy() -> void:
 	var shop := current_venue_id == "player-shop"
 	var audit_locked: bool = bool(gs.game_over) or bool(gs.audit_pending) or bool(gs.audit_resolved_this_cycle)
 	contract.visible = current_unlocked and not audit_locked and (shop or "DELVE" in current_venue.get("actions", []))
-	if _bodyguard_select != null:
-		if not shop and not str(gs.hired_bodyguard_id).is_empty():
-			set_bodyguard_id(str(gs.hired_bodyguard_id))
-			_bodyguard_select.disabled = true
-		else:
-			_bodyguard_select.disabled = not current_unlocked or audit_locked
+	for action in _action_buttons:
+		var read_only: bool = action in ["NOTICE_BOARD", "RUMOR"]
+		_action_buttons[action].disabled = not current_unlocked or gs.game_over or (audit_locked and not read_only)
+	if goods_picker != null:
+		goods_picker.disabled = not current_unlocked or audit_locked
+		_refresh_goods()
+	var hired := not str(gs.hired_bodyguard_id).is_empty()
+	for mode in _delve_mode_buttons:
+		_delve_mode_buttons[mode].disabled = not current_unlocked or audit_locked or hired
+		_delve_mode_buttons[mode].button_pressed = mode == ("bodyguard" if hired else selected_delve_mode)
 	if not contract.visible:
 		return
 	var entries: Dictionary = loader.tracks_by_id if shop else loader.bodyguards_by_id
 	var active: String = gs.active_track_id if shop else gs.hired_bodyguard_id
 	choice.clear()
 	for id in entries:
-		choice.add_item(entries[id].name)
+		var label: String = entries[id].name
+		if not shop:
+			label += " (%s)" % gs.format_gold_cents(entries[id].feeCents)
+		choice.add_item(label)
 		choice.set_item_metadata(choice.item_count - 1, id)
 		if id == active:
 			choice.select(choice.item_count - 1)
-	if not shop and active.is_empty():
-		set_bodyguard_id(selected_bodyguard_id)
-		for i in range(choice.item_count):
-			if str(choice.get_item_metadata(i)) == selected_bodyguard_id:
-				choice.select(i)
-				break
+	if not shop:
+		set_bodyguard_id(selected_bodyguard_id if active.is_empty() else active)
 	choice.disabled = not shop and not active.is_empty()
 	if choice.item_count > 0:
 		_preview_choice(choice.selected)
@@ -221,21 +219,50 @@ func set_delve_mode(mode: String) -> void:
 
 
 func set_bodyguard_id(bodyguard_id: String) -> void:
-	for i in range(BODYGUARD_OPTIONS.size()):
-		if str(BODYGUARD_OPTIONS[i]["id"]) == bodyguard_id:
+	if current_venue_id == "player-shop":
+		return
+	for i in range(choice.item_count):
+		if str(choice.get_item_metadata(i)) == bodyguard_id:
+			var changed := selected_bodyguard_id != bodyguard_id or choice.selected != i
 			selected_bodyguard_id = bodyguard_id
-			if _bodyguard_select != null:
-				_bodyguard_select.select(i)
-			if choice != null and current_venue_id != "player-shop":
-				for j in range(choice.item_count):
-					if str(choice.get_item_metadata(j)) == bodyguard_id:
-						choice.select(j)
-						break
+			choice.select(i)
+			if changed:
+				_preview_choice(i)
 			return
+
+
+func _refresh_goods() -> void:
+	var gs := get_node("/root/GameState")
+	var loader := get_node("/root/DataLoader")
+	goods_picker.clear()
+	for id in loader.goods_by_id:
+		var index := goods_picker.item_count
+		goods_picker.add_item("%s · %d in stock" % [loader.goods_by_id[id].name, gs.get_stock_qty(id)])
+		goods_picker.set_item_metadata(index, id)
+		if id == selected_good_id:
+			goods_picker.select(index)
+	if goods_picker.selected >= 0:
+		_select_good(goods_picker.selected)
+
+
+func _select_good(index: int) -> void:
+	var gs := get_node("/root/GameState")
+	selected_good_id = goods_picker.get_item_metadata(index)
+	if _action_buttons.has("WHOLESALE"):
+		var buy: Button = _action_buttons.WHOLESALE
+		var cost: int = gs.get_wholesale_price_cents(selected_good_id)
+		buy.text = "Buy one wholesale · %s" % gs.format_gold_cents(cost)
+		buy.disabled = goods_picker.disabled or cost > gs.gold_cents
+	if _action_buttons.has("COUNTER"):
+		var sell: Button = _action_buttons.COUNTER
+		sell.text = "Sell one at counter · %s" % gs.format_gold_cents(gs.get_counter_price_cents(selected_good_id))
+		sell.disabled = goods_picker.disabled or gs.get_stock_qty(selected_good_id) < 1
 
 
 func _build_action_params(action_id: String, overrides: Dictionary = {}) -> Dictionary:
 	var params := overrides.duplicate(true)
+	if goods_picker != null and action_id in ["COUNTER", "WHOLESALE"] and not params.has("good_id"):
+		params["good_id"] = selected_good_id
 	if action_id == "DELVE":
 		var gs := get_node_or_null("/root/GameState")
 		var active_bg := str(gs.get("hired_bodyguard_id")) if gs != null else ""
@@ -267,6 +294,8 @@ func trigger_action(action_id: String, params: Dictionary = {}) -> bool:
 		return false
 	var resolved_params := _build_action_params(action_id, params)
 	action_requested.emit(current_venue_id, action_id, resolved_params)
+	if action_id == "DELVE" and resolved_params.get("mode") == "bodyguard":
+		set_delve_mode("avoid")
 	action_selected.emit(current_venue_id, action_id)
 	return true
 
@@ -274,12 +303,18 @@ func trigger_action(action_id: String, params: Dictionary = {}) -> bool:
 func _rebuild_action_buttons(actions: Array) -> void:
 	_action_buttons.clear()
 	_delve_mode_buttons.clear()
-	_bodyguard_select = null
+	goods_picker = null
 	if actions_box == null:
 		return
 	for child in actions_box.get_children():
 		actions_box.remove_child(child)
-		child.free()
+		child.queue_free()
+
+	if current_venue_id == "player-shop":
+		goods_picker = OptionButton.new()
+		goods_picker.name = "StockChoice"
+		goods_picker.item_selected.connect(_select_good)
+		actions_box.add_child(goods_picker)
 
 	for raw_action in actions:
 		var action_id := str(raw_action)
@@ -309,23 +344,6 @@ func _rebuild_action_buttons(actions: Array) -> void:
 				)
 				mode_row.add_child(mbtn)
 				_delve_mode_buttons[mode_id] = mbtn
-
-			var bg_select := OptionButton.new()
-			bg_select.name = "BodyguardSelect"
-			bg_select.disabled = not current_unlocked
-			for i in range(BODYGUARD_OPTIONS.size()):
-				var opt: Dictionary = BODYGUARD_OPTIONS[i]
-				bg_select.add_item(str(opt["label"]), i)
-				bg_select.set_item_metadata(i, str(opt["id"]))
-				if str(opt["id"]) == selected_bodyguard_id:
-					bg_select.select(i)
-			bg_select.item_selected.connect(func(idx: int):
-				var meta = bg_select.get_item_metadata(idx)
-				if meta != null:
-					set_bodyguard_id(str(meta))
-			)
-			actions_box.add_child(bg_select)
-			_bodyguard_select = bg_select
 
 
 func _on_action_button_pressed(action_id: String) -> void:

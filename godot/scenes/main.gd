@@ -159,12 +159,14 @@ func _on_unlock_states_updated(states: Dictionary) -> void:
 		var active_id: String = venue_panel.current_venue_id
 		if states.has(active_id):
 			var state_entry: Dictionary = states[active_id]
+			# A transaction can emit state_changed from inside Button.pressed.
+			# Leave the controls and keyboard focus intact unless the lock changed.
+			var unlocked := not bool(state_entry.get("locked", false))
+			var reason := str(state_entry.get("reason", ""))
+			if venue_panel.current_unlocked == unlocked and (unlocked or venue_panel.current_lock_reason == reason):
+				return
 			var vdata: Dictionary = player.get_venue_data(active_id) if player != null else venue_panel.current_venue
-			venue_panel.show_venue(
-				vdata,
-				not bool(state_entry.get("locked", false)),
-				str(state_entry.get("reason", ""))
-			)
+			venue_panel.show_venue(vdata, unlocked, reason)
 
 
 func _on_venue_action_selected(venue_id: String, action_id: String) -> void:

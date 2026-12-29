@@ -715,24 +715,7 @@ func sell_counter_item(good_id: String = "", price_stance: String = "standard") 
 		return _finish_action({"ok": false, "action": "COUNTER", "title": "Unknown Good", "message": "Cannot price unknown good '%s'." % gid})
 
 	var cat := str(good.get("category", "curios"))
-	var base_cents := int(good.get("baseCents", 0))
-	var stances: Dictionary = _get_goods_data().get("pricingStances", {})
-	var stance_dict: Dictionary = stances.get(price_stance, {"mult": 1.2})
-	var mult := float(stance_dict.get("mult", 1.2))
-
-	var trend_cat := str(current_trend.get("category", "none"))
-	if trend_cat == "all" or trend_cat == cat:
-		mult *= float(current_trend.get("mult", 1.0))
-
-	var mods := get_business_track_modifiers()
-	mult *= float(mods.get("valuationMult", 1.0))
-	var cat_mults: Dictionary = mods.get("categoryValuationMult", {})
-	if cat_mults.has(cat):
-		mult *= float(cat_mults[cat])
-	if get_bond_rank("sera") >= 2:
-		mult *= 1.10
-
-	var sale_cents := maxi(100, int(round(float(base_cents) * mult)))
+	var sale_cents := get_counter_price_cents(gid, price_stance)
 	inventory[gid] = get_stock_qty(gid) - 1
 	gross_sales_cents += sale_cents
 	sold_categories[cat] = int(sold_categories.get(cat, 0)) + 1
@@ -753,6 +736,31 @@ func sell_counter_item(good_id: String = "", price_stance: String = "standard") 
 			format_gold_cents(gross_sales_cents),
 		],
 	})
+
+
+func get_counter_price_cents(gid: String, price_stance: String = "standard") -> int:
+	var good := _get_good(gid)
+	if good.is_empty():
+		return 0
+	var cat := str(good.get("category", "curios"))
+	var base_cents := int(good.get("baseCents", 0))
+	var stances: Dictionary = _get_goods_data().get("pricingStances", {})
+	var stance_dict: Dictionary = stances.get(price_stance, {"mult": 1.2})
+	var mult := float(stance_dict.get("mult", 1.2))
+
+	var trend_cat := str(current_trend.get("category", "none"))
+	if trend_cat == "all" or trend_cat == cat:
+		mult *= float(current_trend.get("mult", 1.0))
+
+	var mods := get_business_track_modifiers()
+	mult *= float(mods.get("valuationMult", 1.0))
+	var cat_mults: Dictionary = mods.get("categoryValuationMult", {})
+	if cat_mults.has(cat):
+		mult *= float(cat_mults[cat])
+	if get_bond_rank("sera") >= 2:
+		mult *= 1.10
+
+	return maxi(100, int(round(float(base_cents) * mult)))
 
 
 func hire_bodyguard(bodyguard_id: String = "copper-escort") -> Dictionary:

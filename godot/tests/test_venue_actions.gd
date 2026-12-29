@@ -59,7 +59,7 @@ func _run_tests() -> void:
 	_assert(bram_tailor_price == 3850, "Bram R1 min before tailoring delta gives 3850c (got %d)" % bram_tailor_price)
 
 	var gold_before_buy: int = gs.gold_cents
-	var buy_res: Dictionary = gs.perform_venue_action("market-awnings", "WHOLESALE", {"good_id": "herb-tonic", "qty": 1})
+	var buy_res: Dictionary = gs.perform_venue_action("player-shop", "WHOLESALE", {"good_id": "herb-tonic", "qty": 1})
 	_assert(bool(buy_res.get("ok", false)), "WHOLESALE action succeeds")
 	_assert(gs.gold_cents == gold_before_buy - 3850, "WHOLESALE deducts exact 3850c")
 	_assert(gs.is_ledger_reconciled(), "Ledger reconciled after WHOLESALE")
@@ -126,16 +126,40 @@ func _run_tests() -> void:
 	_assert(not bool(main_node.get_last_action_result().get("ok", false)), "main.tscn Day 1 guild-hall AUDIT is blocked")
 	_assert(main_node.is_feedback_visible(), "ActionFeedbackPanel shows Audit Not Due message")
 
-	# Main-scene regression: hired escort locks BOTH selectors to paid contract
+	# A paid contract locks the escort and the approach until consumed.
 	if root_gs != null:
 		root_gs.initialize(root.get_node_or_null("/root/DataLoader"), 7777)
 		var hire_res: Dictionary = root_gs.hire_bodyguard("copper-escort")
 		_assert(bool(hire_res.get("ok", false)), "Paid copper-escort contract active")
 		panel.show_venue(cellar_data, true, "")
 		_assert(panel.choice.disabled and str(panel.choice.get_item_metadata(panel.choice.selected)) == "copper-escort", "VenuePanel contract choice locked to copper-escort")
-		_assert(panel._bodyguard_select != null and panel._bodyguard_select.disabled and str(panel._bodyguard_select.get_item_metadata(panel._bodyguard_select.selected)) == "copper-escort", "BodyguardSelect locked to copper-escort")
+		var modes: Dictionary = panel.get_delve_mode_buttons()
+		_assert(modes.bodyguard.button_pressed and modes.fight.disabled and modes.avoid.disabled, "Paid escort visibly locks the delve mode")
 		_assert(panel.trigger_action("DELVE"), "DELVE executes with locked copper-escort")
 		_assert(str(main_node.get_last_action_result().get("consumed_bodyguard_id", "")) == "copper-escort", "DELVE consumed paid copper-escort")
+
+		# Signal-driven regression: select vault-veteran via item_selected, verify quoted price == debit, then press Action_DELVE
+		root_gs.initialize(root.get_node_or_null("/root/DataLoader"), 7778)
+		panel.show_venue(cellar_data, true, "")
+		var vet_idx := -1
+		for idx in range(panel.choice.item_count):
+			if str(panel.choice.get_item_metadata(idx)) == "vault-veteran":
+				vet_idx = idx
+				break
+		_assert(vet_idx >= 0, "vault-veteran present in unified contract choice")
+		panel.choice.select(vet_idx)
+		panel.choice.item_selected.emit(vet_idx)
+		_assert(panel.confirm.text == "Hire for 240.00g", "Confirm quotes exact 240.00g for vault-veteran (got '%s')" % panel.confirm.text)
+		_assert(panel.terms.text == str(panel.TERMS["vault-veteran"]), "Terms update to vault-veteran on item_selected")
+		var gold_before_vet: int = root_gs.gold_cents
+		panel.confirm.pressed.emit()
+		_assert(root_gs.gold_cents == gold_before_vet - 24000, "Quoted 240.00g matches exact 24000c ledger debit")
+		_assert(str(root_gs.hired_bodyguard_id) == "vault-veteran", "vault-veteran contract active after confirm.pressed")
+		var delve_btn: Button = panel.get_action_buttons()["DELVE"]
+		delve_btn.pressed.emit()
+		_assert(str(main_node.get_last_action_result().get("consumed_bodyguard_id", "")) == "vault-veteran", "Action_DELVE.pressed consumes vault-veteran once")
+		_assert(str(root_gs.hired_bodyguard_id) == "", "vault-veteran cleared after Action_DELVE.pressed")
+		_assert(root_gs.is_ledger_reconciled(), "Ledger reconciled after signal-driven confirm + Action_DELVE.pressed")
 
 		# Main-scene regression: 27 advances with sufficient gold -> PASS -> block contracts -> NextCycleButton -> Cycle 2 Day 1
 		root_gs.initialize(root.get_node_or_null("/root/DataLoader"), 8888)
@@ -154,7 +178,7 @@ func _run_tests() -> void:
 		_assert(not panel.contract.visible, "VenuePanel contract hidden after Audit resolution")
 		var next_btn: Button = main_node.get_next_cycle_button()
 		_assert(next_btn != null and next_btn.visible, "NextCycleButton visible after CLEAN PASS")
-		main_node.trigger_next_cycle()
+		next_btn.pressed.emit()
 		_assert(root_gs.cycle == 2 and root_gs.day == 1 and root_gs.slot == "Daylight", "NextCycleButton transitions to Cycle 2 Day 1 Daylight")
 		_assert(not next_btn.visible, "NextCycleButton hides after entering Cycle 2")
 		_assert(str(hud.get_display_values().get("day", "")) == "Day 1 / 14", "HUD resets to Day 1 / 14 for Cycle 2")
