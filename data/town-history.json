@@ -1,0 +1,381 @@
+{
+  "schemaVersion": 1,
+  "townId": "bramblewick",
+  "title": "Chronicle of Bramblewick & the Breathing Vault",
+  "epigraph": "A bell does not keep a town awake to count its debts; it rings so the deep remembers someone still lives overhead.",
+  "foundingSummary": "Bramblewick began roughly four centuries ago as a compact of lamp-makers, divers, smiths, and market keepers built directly atop a tidal granite cavity known to early charters as the Hollow Throat. Rather than walling the abyss off and fleeing, the founders anchored it with three bronze survey plates, a tidal drainage gallery, and a living market plaza whose ordinary rhythm—bells, hearth smoke, footsteps, and honest ledgers—quieted the fault below. Every Guild Audit was originally meant to fund that upkeep; only in the last century did clerks begin treating the town's ward-vault as collateral.",
+  "eras": [
+    {
+      "id": "brass-bell-compact",
+      "order": 1,
+      "span": "~420 years ago",
+      "title": "The Brass-Bell Compact",
+      "summary": "The valley's first settlers—bridge-builders, herb-gatherers, and bell-founders—discover a breathing fissure beneath the ridge that exhales salt mist and low harmonic tones. Instead of fleeing, they forge three bronze survey plates, sink them into the gallery ribs, and bind their village with a daily bell rhythm.",
+      "keyLocations": ["cellar-gate", "vault-landing", "guild-hall"],
+      "keyRelics": ["copper-reliquary", "moonstone-seal"],
+      "lastingLegacy": "The Audit Bell's original pitch matches the cavity's resting tone, and old Lower Market masonry still carries tiny bell-marks on cornerstones."
+    },
+    {
+      "id": "tide-lock-and-ossuary",
+      "order": 2,
+      "span": "~260 years ago",
+      "title": "The Tide-Lock & Ossuary Vow",
+      "summary": "As the underground aquifer swelled, divers and river-cartographers carved the Sunken Vault drainage arches and established the Brass Bell Ossuary to keep watch over the lower sluices. Customs Toll Arch was raised beside the southern bend to tax luxury cargo for lamp oil and bronze rivets.",
+      "keyLocations": ["vault-landing", "customs-gate", "ashcroft-house"],
+      "keyRelics": ["amber-compass", "sunbloom-elixir"],
+      "lastingLegacy": "River families, lantern-runners, and chapel elders inherit unspoken night-watch habits—tapping three times on stone, keeping blue-flame wicks, and leaving margin space for witnesses."
+    },
+    {
+      "id": "guild-charter-erasure",
+      "order": 3,
+      "span": "~95 years ago",
+      "title": "The Guild Charter & Quiet Erasure",
+      "summary": "The central Guild absorbed Bramblewick's civic treasury and formalized the 14-day Audit cycle. Early ledgers explicitly earmarked Audit silver for anchor maintenance, free ferry passage, and lantern oil; within two generations, marginalia referencing the Vault's living pressure were trimmed from public copies and locked in the High Ward.",
+      "keyLocations": ["guild-hall", "ashcroft-house", "player-shop"],
+      "keyRelics": ["moonstone-seal", "warded-blade"],
+      "lastingLegacy": "Shops like The Brass Ledger carry older carved mottoes beneath painted guild placards, and Calder Fen's archive holds faint grooves from the suppressed charter lines."
+    },
+    {
+      "id": "breach-and-silence",
+      "order": 4,
+      "span": "~20 years ago",
+      "title": "The Breach & Twenty-Year Silence",
+      "summary": "An unauthorized deep salvage expedition pried at the third bronze anchor to harvest moonstone veins. Rising cold water flooded the lower stairs while rhythmic knocking sounded behind the sealed iron door. Abbess Solenne Vael ordered the lower gate closed to save the sleeping town; later, the bridge fire maimed Kestra Ironbell and Orin Vane's mapping patrol vanished inside the vault.",
+      "keyLocations": ["vault-landing", "cellar-gate", "market-awnings"],
+      "keyRelics": ["silver-buckler", "scrap-tonic"],
+      "lastingLegacy": "A whole generation grew up carrying half-told truths: forged receipts, hidden lamps, silent bells, and a fierce unspoken agreement never to leave a neighbor alone with the dark."
+    },
+    {
+      "id": "present-reckoning",
+      "order": 5,
+      "span": "Current Cycle (Day 1–14)",
+      "title": "The Present Reckoning",
+      "summary": "The Vault's breathing has quickened. Steps in the Whispering Cellar shift between rubbings, lantern flames bend blue earlier each Dusk, and Auditor Corvus Ashcroft prepares foreclosure deeds for the Lower Market ward. Whether Bramblewick endures depends on keeping both its ledgers honest and its ancient ties alive.",
+      "keyLocations": ["player-shop", "guild-hall", "vault-landing", "lantern-alley"],
+      "keyRelics": ["herb-tonic", "iron-dagger", "moonstone-seal"],
+      "lastingLegacy": "The player inherits The Brass Ledger at the exact moment economic pressure and ancient omen converge on Day Fourteen Dusk."
+    }
+  ],
+  "mysteries": [
+    {
+      "id": "third-bronze-plate",
+      "title": "The Third Bronze Survey Plate",
+      "status": "open",
+      "summary": "Only two of the original three founding anchor plates remain in the Whispering Cellar ledgers. Orin's last patrol went below to verify whether the third had corroded—or been pried loose to hide who broke the seal.",
+      "locations": ["cellar-gate", "vault-landing", "quartermaster-bench"],
+      "relatedNpcs": ["orin", "solenne-vael", "mireille"],
+      "linkedRelics": ["copper-reliquary", "moonstone-seal"],
+      "clues": [
+        "Orin keeps a bronze shaving worn smooth on the exact corner his lost patrol rubbed for luck.",
+        "Vault landing stairs show pry-marks older than the twenty-year closure but fresher than the Tide-Lock masonry.",
+        "The third plate's name stamp is missing from the Guild Hall inventory ledger."
+      ],
+      "stakes": "Without the third plate re-seated, the harmonic anchor drifts out of tune during heavy subterranean tides."
+    },
+    {
+      "id": "breathing-stairwell",
+      "title": "Why the Vault Steps Breathe",
+      "status": "open",
+      "summary": "Pencil height-marks left on the cellar wall shift between Mireille's surveys, proving the lower masonry rises and settles with a hidden lunar-tidal rhythm rather than ordinary subsidence.",
+      "locations": ["quartermaster-bench", "cellar-gate", "vault-landing"],
+      "relatedNpcs": ["mireille", "lev", "nell-wick"],
+      "linkedRelics": ["amber-compass", "warded-blade"],
+      "clues": [
+        "Mireille's glass ruler catches a full inch of vertical discrepancy between summer rubbings.",
+        "Nell's warning flame bends blue in a steady cadence right before the water table rises under South Toll Arch.",
+        "Lev's tide tables for Lower Eyot align eerily with the dampness marks on the third stair."
+      ],
+      "stakes": "If the Guild excavates blindly on a rising breath, the drainage arches could buckle beneath Guild Square."
+    },
+    {
+      "id": "suppressed-founding-charter",
+      "title": "The Suppressed Founding Charter",
+      "status": "open",
+      "summary": "Two competing versions of Bramblewick's charter exist: the punitive tax code cited by Auditor Corvus and an older owl-sealed original that binds the Guild to fund Lower Market safety, ferry passages, and Vault upkeep.",
+      "locations": ["guild-hall", "ashcroft-house", "gilded-quill"],
+      "relatedNpcs": ["calder", "bram", "corvus-ashcroft", "linn"],
+      "linkedRelics": ["moonstone-seal"],
+      "clues": [
+        "Calder's pencil rubbings reveal erased date columns beneath the Hall's current penalty pages.",
+        "Bram's childhood model of the Lower Market copied a much older drainage-yard blueprint from the Ashcroft library.",
+        "Linn suspects an older treaty phrase was mistranslated from 'held in common trust' into 'held in forfeit.'"
+      ],
+      "stakes": "Proving the original covenant turns foreclosure deeds unlawful and restores civic leverage over the Guild Council."
+    },
+    {
+      "id": "unanswered-knocking",
+      "title": "The Knocking After Dusk",
+      "status": "open",
+      "summary": "Twenty years ago, when Abbess Solenne Vael sealed the lower door, the inquiry recorded that knocking stopped at dusk. Solenne's punctured paper witness-slip proves it continued until dawn—matching a diver's two-short-one-long signal.",
+      "locations": ["ashcroft-house", "cellar-gate", "gilded-quill"],
+      "relatedNpcs": ["solenne-vael", "vessa", "tamsin"],
+      "linkedRelics": ["copper-reliquary", "scrap-tonic"],
+      "clues": [
+        "Three dots punctured through Solenne's folded slip match the rhythm of Vessa's bell-diver signal for coming home.",
+        "Tamsin's chalk marks near the false hinges show someone—or something—echoing old patrol markings from the far side.",
+        "Solenne removed her hearing trumpet at dusk and signed a record she now quietly wants corrected."
+      ],
+      "stakes": "Whoever answered the last knock may still have left an unmapped dry chamber—or a trapped warning—below Tier 2."
+    },
+    {
+      "id": "missing-caravan-toll-bonds",
+      "title": "The Sunken Toll Ledger & Double Stamps",
+      "status": "open",
+      "summary": "Beneath the South Toll Arch lie crates from the bridge flood stamped twice with quarantine seals. Someone siphoned Vault-upkeep silver into private cargo insurance while blaming river divers and small caravans.",
+      "locations": ["customs-gate", "wagon-yard", "coffee-stall"],
+      "relatedNpcs": ["lyra", "doran", "sera", "pip-rook"],
+      "linkedRelics": ["sunbloom-elixir", "silver-buckler"],
+      "clues": [
+        "Lyra peeled back a fever-drop stamp to find a second Guild customs seal underneath.",
+        "Sera's mother kept a separate thumbprint ledger proving small tolls once paid for children's river crossings.",
+        "Pip secretly preserves undelivered sea-letters that trace lost mail boats back to the same winter storm."
+      ],
+      "stakes": "Exposing the double-stamp skim explains why road bonds spiked and why the town's treasury always claims scarcity."
+    },
+    {
+      "id": "cracked-bell-pitch",
+      "title": "The Cracked Audit Bell's True Note",
+      "status": "open",
+      "summary": "Old timers claim the town's Audit Bell was cast twice: once to calm the ridge during the Brass-Bell Compact, and a second time after a hairline crack changed its overtone. Kestra Ironbell wants to recast a crack-free bell—without realizing why the town feels restless whenever its ring falls sharp.",
+      "locations": ["market-awnings", "guild-hall", "player-shop"],
+      "relatedNpcs": ["kestra", "hob-bellows", "auda", "marta-kettle"],
+      "linkedRelics": ["warded-blade", "iron-dagger"],
+      "clues": [
+        "Vessa can hear a second, lower note inside diving bells through her jaw—matching the pitch Kestra leaves silent between hammer strokes.",
+        "Auda's family clocks lose exactly four minutes when the Hall clock is wound by someone keeping old timing.",
+        "Marta's silent corner table rests directly over an old bronze sounding stone set flush into Guild Square."
+      ],
+      "stakes": "Recasting the bell to the true resting chord could stabilize the Vault far more gently than iron doors ever did."
+    }
+  ],
+  "ancientThreats": [
+    {
+      "id": "breathing-tide",
+      "name": "The Breathing Tide",
+      "classification": "subterranean-anomaly",
+      "severity": "high",
+      "summary": "A cold, luminous underground surge beneath the Sunken Vault that rises in rhythmic cycles. When the bronze anchor plates slip out of tune, salt mist seeps through cellar mortar, warping wood, ruining uninsured stock, and muting lantern flames.",
+      "omens": [
+        "Lantern flames in Lantern-Maker's Alley bend blue without a draft.",
+        "Cellar stairs gain or lose an inch between Mireille's morning rubbings.",
+        "Low ringing vibrates through iron utensils at Dusk."
+      ],
+      "linkedLocations": ["vault-landing", "cellar-gate", "customs-gate"],
+      "linkedMysteries": ["third-bronze-plate", "breathing-stairwell"],
+      "countermeasures": [
+        "Restore the third bronze survey plate and verify the Sunken Vault drainage arches.",
+        "Equip delvers with blue-flame warning lamps tuned by Nell Wick.",
+        "Monitor Lower Eyot tide shifts through Lev Finch's river charts."
+      ]
+    },
+    {
+      "id": "hollow-tally",
+      "name": "The Hollow Tally",
+      "classification": "civic-curse-and-debt-engine",
+      "severity": "critical",
+      "summary": "When an entire town breaks its founding pact, the ancient ledger stone beneath Guild Square begins enforcing the letter without the mercy: people start treating neighbors as line items, prices sour, and the Audit's penalties bite harder than the economy can heal.",
+      "omens": [
+        "Unexplained ink-blots and yesterday's dates appearing on official penalty slips.",
+        "Sudden spikes in toll-gate bonds that starve small caravans and honest stalls.",
+        "Lower Market families packing heirlooms ahead of Day Fourteen Dusk."
+      ],
+      "linkedLocations": ["guild-hall", "player-shop", "wagon-yard"],
+      "linkedMysteries": ["suppressed-founding-charter", "missing-caravan-toll-bonds"],
+      "countermeasures": [
+        "Recover and authenticate the owl-sealed founding charter.",
+        "Maintain diverse Charter Shelf Assortments that serve the whole ward.",
+        "Keep mutual Confidant trade networks circulating coin inside Bramblewick."
+      ]
+    },
+    {
+      "id": "bell-eater-rust",
+      "name": "The Bell-Eater Rust",
+      "classification": "ancient-blight",
+      "severity": "medium",
+      "summary": "A verdigris-green creeping tarnish born in damp sealed shrines and copper reliquaries. It dulls blades faster in rain, eats hairline cracks into foundry bells, and carries a faint bitter dust that scars delvers' lungs.",
+      "omens": [
+        "Patrol daggers pitting twice as fast during wet-weather shifts.",
+        "Fine green powder collecting inside unsealed copper reliquaries.",
+        "Persistent dry coughs among cellar runners returning from Tier 1 and Tier 2."
+      ],
+      "linkedLocations": ["market-awnings", "lantern-alley", "cellar-gate"],
+      "linkedMysteries": ["cracked-bell-pitch", "third-bronze-plate"],
+      "countermeasures": [
+        "Recast a crack-free bronze Audit Bell tuned to the ridge's resting tone.",
+        "Distribute Veyl Thorne's vault-lung salve and Aurelia's open-dispensary tonics.",
+        "Seal salvaged relics cleanly before placing them on shop shelves."
+      ]
+    },
+    {
+      "id": "mimic-masonry",
+      "name": "The Mimic-Masonry",
+      "classification": "spatial-hazard",
+      "severity": "high",
+      "summary": "In the deepest chambers of the shifting dungeon, ancient stone imitates familiar doorways, false hinges, and echoes of home—tempting panicked crews into dropping packs or stepping into flooded sluices.",
+      "omens": [
+        "Chalk markers reversed on return corridors.",
+        "Distant knocking mimicking a patrol's two-short-one-long home signal.",
+        "Amber compasses spinning sideways near brass-hinged vault doors."
+      ],
+      "linkedLocations": ["vault-landing", "cellar-gate"],
+      "linkedMysteries": ["unanswered-knocking", "breathing-stairwell"],
+      "countermeasures": [
+        "Follow Tamsin Rook's double-tick chalk code on solid flagstones.",
+        "Carry warded steel and amber compasses into Tier 2 push rooms.",
+        "Never descend alone without a quartermaster's return tally."
+      ]
+    }
+  ],
+  "characterTies": [
+    {
+      "npcId": "orin",
+      "districtId": "vault-steps",
+      "tieType": "inherited-watch",
+      "bondToTown": "Orin stays at the archway because Bramblewick's founding patrol pact promised no delver would be forgotten below stone. The town's dry beds and stubborn fairness are what he tries to repay every time he checks a rookie's oil tin."
+    },
+    {
+      "npcId": "tamsin",
+      "districtId": "lower-market",
+      "tieType": "alley-kinship",
+      "bondToTown": "Tamsin grew up tracing chalk homes behind the laundry boiler. Even after learning how harsh the Guild can be, she loves the crooked roofs and lantern-lit lanes that taught her and Pip to dream of a yellow room of their own."
+    },
+    {
+      "npcId": "sera",
+      "districtId": "guild-square",
+      "tieType": "generational-ledger",
+      "bondToTown": "Sera's mother balanced scales with a quiet penny so Lower Market children could cross the ferry to school. Every thumbprint in that second book binds Sera to the square that raised her."
+    },
+    {
+      "npcId": "doran",
+      "districtId": "south-toll",
+      "tieType": "road-stewardship",
+      "bondToTown": "Doran and his late husband Ben walked the passes carrying Bramblewick's winter tallow and nails. The customs arch is the place where three aging mules still know the cobblestones by smell."
+    },
+    {
+      "npcId": "bram",
+      "districtId": "high-ward",
+      "tieType": "atonement-and-memory",
+      "bondToTown": "As a boy Bram built paper models of Lower Market lanes named after his dog; returning as an adult, he fell in love with the real washing lines, stubborn neighbors, and old charter ideals his house once tried to erase."
+    },
+    {
+      "npcId": "corvus-ashcroft",
+      "districtId": "guild-square",
+      "tieType": "duty-of-order",
+      "bondToTown": "Corvus remembers how unchecked collapse starved his brother's town. Beneath his iron-gall severity is a rigid devotion to keeping Bramblewick's Hall open to the fourteenth stroke—just as his wife once insisted."
+    },
+    {
+      "npcId": "marta-kettle",
+      "districtId": "guild-square",
+      "tieType": "sanctuary-hearth",
+      "bondToTown": "Marta's stall sits above one of the old Brass-Bell sounding stones. She and Jo turned it into a sanctuary where anyone—loud or silent—can be seen, read, and welcomed with a warm cup."
+    },
+    {
+      "npcId": "pip-rook",
+      "districtId": "south-toll",
+      "tieType": "messenger-faith",
+      "bondToTown": "Pip keeps thirty undelivered letters folded for the sea because she believes Bramblewick never truly loses anyone it refuses to stop writing to."
+    },
+    {
+      "npcId": "hob-bellows",
+      "districtId": "lower-market",
+      "tieType": "craft-roots",
+      "bondToTown": "Forty-two winters of ironwork anchor Hob to Common Stalls. Every kitchen hinge and borrowed hammer in the ward carries his wife's stubborn warmth and the echo of older forge-songs."
+    },
+    {
+      "npcId": "nell-wick",
+      "districtId": "lower-market",
+      "tieType": "keeper-of-light",
+      "bondToTown": "Nell inherited the lantern-makers' whistle code from the alley children themselves. Watching a blue flame steady over the steps makes her feel part of an unbroken chain of small mercies."
+    },
+    {
+      "npcId": "ida",
+      "districtId": "south-toll",
+      "tieType": "soil-and-honesty",
+      "bondToTown": "Ida tends Bramblewick's quiet dead with runner beans, roses, and nettles alike. She loves the town because good ground here refuses to lie about who lived on it."
+    },
+    {
+      "npcId": "vessa",
+      "districtId": "vault-steps",
+      "tieType": "deep-signal",
+      "bondToTown": "Since the old bridge went under, Vessa has carried the valley's low bell-note in her jaw. Bramblewick is the only place where two short knocks and one long still mean someone is waiting at the surface."
+    },
+    {
+      "npcId": "linn",
+      "districtId": "guild-square",
+      "tieType": "two-tongues",
+      "bondToTown": "Linn returns every autumn to the orchard windfalls outside town. She loves Bramblewick for its patience—the way an honest pause lets older treaties be heard correctly at last."
+    },
+    {
+      "npcId": "auda",
+      "districtId": "high-ward",
+      "tieType": "borrowed-time",
+      "bondToTown": "Auda remembers the servants' kitchen clock she sped up for ferry rides. Her quiet campaign of gold watches ties her back to the town's working households rather than its grand parlors."
+    },
+    {
+      "npcId": "kit",
+      "districtId": "lower-market",
+      "tieType": "folk-memory",
+      "bondToTown": "Kit's paper dragons keep Bramblewick's oldest bedtime myths alive along Lantern Row—reminding neighbors that ancient monsters can be laughed at, outsmarted, and taught to fear rent."
+    },
+    {
+      "npcId": "yusuf",
+      "districtId": "guild-square",
+      "tieType": "hearth-pact",
+      "bondToTown": "During the great freeze, Yusuf's oven warmed families from every lane while his father silently left flour sacks by the door. The warm brick tradition keeps the founding hearth-pact alive."
+    },
+    {
+      "npcId": "lev",
+      "districtId": "vault-steps",
+      "tieType": "tidal-belonging",
+      "bondToTown": "Lev maps the shifting border of Lower Eyot where town and river trade places twice a day. Sixteen neighbors drew the same kitchen on the back of his chart and left one chair empty for him."
+    },
+    {
+      "npcId": "mireille",
+      "districtId": "vault-steps",
+      "tieType": "truth-in-stone",
+      "bondToTown": "Mireille stays to protect the cellar wall where a child's summer height-marks prove the vault moves. Her glass lenses honor the people who want the truth preserved without losing their home."
+    },
+    {
+      "npcId": "kestra",
+      "districtId": "lower-market",
+      "tieType": "foundry-pulse",
+      "bondToTown": "Every fourth hammer stroke Kestra leaves room for Hob's old bench rhythm. She loves Bramblewick for letting her forge a future on her own terms—dogs in the front row and all."
+    },
+    {
+      "npcId": "lyra",
+      "districtId": "south-toll",
+      "tieType": "river-reckoning",
+      "bondToTown": "Nine years diving beneath South Toll Arch tied Lyra to every bridge-stone and flooded crate. She stays because clearing her aunt's and neighbors' debts matters more than fleeing upstream."
+    },
+    {
+      "npcId": "aurelia",
+      "districtId": "high-ward",
+      "tieType": "quiet-mercy",
+      "bondToTown": "Felt under the chapel latch lets hurting neighbors enter without a bell announcing their need. Aurelia loves the town for its stubborn dignity even when its grander institutions hoard care."
+    },
+    {
+      "npcId": "calder",
+      "districtId": "guild-square",
+      "tieType": "archivist-hope",
+      "bondToTown": "Calder guards pencil rubbings of suppressed dates because his sister is starting work in the very same Hall. He loves Bramblewick enough to risk his own clean record so hers can actually be honest."
+    },
+    {
+      "npcId": "torin",
+      "districtId": "south-toll",
+      "tieType": "wild-compact",
+      "bondToTown": "Ten years after leaving the poaching camp, Torin's three-note call still calms the yard during storms. Bramblewick gave him a paddock where gentleness is allowed to outlast winter."
+    },
+    {
+      "npcId": "veyl",
+      "districtId": "lower-market",
+      "tieType": "shared-warning",
+      "bondToTown": "The printer Veyl once hurt now co-signs every apothecary label in Lantern Alley. That hard-won forgiveness is why Veyl refuses to leave the green lamp unlit after dusk."
+    },
+    {
+      "npcId": "solenne-vael",
+      "districtId": "high-ward",
+      "tieType": "ossuary-vow",
+      "bondToTown": "Abbess Solenne sealed the lower door to save six hundred sleeping neighbors. She remains in Bramblewick carrying her daughter's punctured witness-slip, waiting to place the truth in the margin at last."
+    }
+  ]
+}

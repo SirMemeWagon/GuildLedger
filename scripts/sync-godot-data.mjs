@@ -15,6 +15,7 @@ const DST_DIR = join(ROOT, 'godot', 'data');
 export const SYNC_FILES = [
   'extended-cast.json',
   'town.json',
+  'town-history.json',
   'cast.json',
   'goods.json',
   'economy.json',
