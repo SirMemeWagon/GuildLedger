@@ -1,0 +1,77 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/world/venue_marker.gd" id="1_script"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_marker"]
+radius = 28.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nametag"]
+bg_color = Color(0.11, 0.09, 0.07, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.60, 0.30, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+
+[node name="VenueMarker" type="Area2D"]
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_marker")
+
+[node name="HighlightRing" type="Polygon2D" parent="."]
+visible = false
+color = Color(1, 0.88, 0.48, 0.42)
+
+[node name="BadgeRim" type="Polygon2D" parent="."]
+color = Color(0.14, 0.1, 0.08, 0.92)
+
+[node name="BadgeFill" type="Polygon2D" parent="."]
+color = Color(0.95, 0.76, 0.28, 1)
+
+[node name="LockBadge" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, -24)
+
+[node name="LockPill" type="ColorRect" parent="LockBadge"]
+offset_left = -26.0
+offset_top = -9.0
+offset_right = 26.0
+offset_bottom = 7.0
+color = Color(0.62, 0.14, 0.18, 0.95)
+
+[node name="LockLabel" type="Label" parent="LockBadge"]
+offset_left = -26.0
+offset_top = -10.0
+offset_right = 26.0
+offset_bottom = 8.0
+theme_override_colors/font_color = Color(1, 0.93, 0.84, 1)
+theme_override_font_sizes/font_size = 10
+text = "LOCKED"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NameTag" type="PanelContainer" parent="."]
+offset_left = -74.0
+offset_top = 18.0
+offset_right = 74.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_nametag")
+
+[node name="NameLabel" type="Label" parent="NameTag"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.82, 1)
+theme_override_font_sizes/font_size = 11
+text = "Venue"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true

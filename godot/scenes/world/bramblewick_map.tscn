@@ -1,0 +1,28 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/world/bramblewick_map.gd" id="1_script"]
+
+[node name="BramblewickMap" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="BackdropLayer" type="Node2D" parent="."]
+
+[node name="PlaceholderBg" type="ColorRect" parent="BackdropLayer"]
+offset_right = 1536.0
+offset_bottom = 1024.0
+mouse_filter = 2
+color = Color(0.14, 0.21, 0.14, 1)
+
+[node name="MapSprite" type="Sprite2D" parent="BackdropLayer"]
+visible = false
+centered = false
+
+[node name="PlaceholderDistricts" type="Node2D" parent="BackdropLayer"]
+
+[node name="RoadsLayer" type="Node2D" parent="."]
+
+[node name="DistrictsLayer" type="Node2D" parent="."]
+
+[node name="VenuesLayer" type="Node2D" parent="."]
+
+[node name="ActorsLayer" type="Node2D" parent="."]
