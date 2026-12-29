@@ -325,8 +325,16 @@ export function serveBasket(state, catalog, basket, context = {}) {
     }
 
     const sellQty = allowPartial ? Math.min(qty, remaining) : qty;
+    const grossLineCents = unitPriceCents * sellQty;
+    if (sellQty > 0 && discountCents > grossLineCents) {
+      throw new ShopError(
+        'INVALID_DISCOUNT',
+        `Discount ${discountCents} exceeds line gross ${grossLineCents} for ${good.name}`,
+        { goodId: good.id, discountCents, grossLineCents }
+      );
+    }
     plannedQtyByGood.set(good.id, alreadyPlanned + sellQty);
-    return { good, requestedQty: qty, sellQty, unitPriceCents, discountCents, line };
+    return { good, requestedQty: qty, sellQty, unitPriceCents, discountCents, grossLineCents, line };
   });
 
   let revenueCents = 0;
@@ -352,15 +360,7 @@ export function serveBasket(state, catalog, basket, context = {}) {
       continue;
     }
 
-    const grossLineCents = item.unitPriceCents * item.sellQty;
-    if (item.discountCents > grossLineCents) {
-      throw new ShopError(
-        'INVALID_DISCOUNT',
-        `Discount ${item.discountCents} exceeds line gross ${grossLineCents} for ${item.good.name}`,
-        { goodId: item.good.id, discountCents: item.discountCents, grossLineCents }
-      );
-    }
-    const lineTotalCents = grossLineCents - item.discountCents;
+    const lineTotalCents = item.grossLineCents - item.discountCents;
     const lineCogsCents = consumeStockAndComputeCogs(state, item.good.id, item.sellQty);
     const lineProfitCents = lineTotalCents - lineCogsCents;
     const marketValueCents = computeMarketValueCents(item.good, { trend, seraRank });

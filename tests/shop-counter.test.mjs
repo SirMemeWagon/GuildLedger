@@ -360,18 +360,66 @@ describe('atomicity and error handling', () => {
     assert.equal(state.ledger.length, ledgerBefore);
   });
 
-  it('rejects unknown goods, invalid prices, and excessive discounts', () => {
-    const state = createShopState({ catalog, startingStock: { 'herb-tonic': 1 } });
+  it('does not double-scale maxPriceRatio for power or logistic curves with tolerance bonuses', () => {
+    const baseDemand = {
+      curve: 'power',
+      fairRatio: 1.0,
+      fairAccept: 0.95,
+      elasticity: 1.5,
+      maxPriceRatio: 1.6,
+      minAccept: 0.0,
+      maxAccept: 1.0,
+    };
+    const powerGood = {
+      id: 'power-relic',
+      category: 'curios',
+      baseCents: 10000,
+      demand: baseDemand,
+    };
+    const customer = { priceTolerance: 1.25 };
+    // At rawPriceRatio === effectiveMaxPriceRatio (1.6 * 1.25 = 2.0), adjustedPriceRatio === 1.6,
+    // so power curve acceptance must hit exactly 0 (not remain positive due to double-scaling).
+    const atCeiling = evaluateDemand(powerGood, 20000, { customer });
+    assert.equal(atCeiling.effectiveMaxPriceRatio, 2.0);
+    assert.equal(atCeiling.acceptProbability, 0);
+
+    // Same invariance check for logistic curve: scaling price by tolerance keeps acceptance equal.
+    const logisticGood = {
+      ...powerGood,
+      demand: { ...baseDemand, curve: 'logistic' },
+    };
+    const baseAtFair = evaluateDemand(logisticGood, 12000);
+    const scaledAtEquivalent = evaluateDemand(logisticGood, 15000, { customer });
+    assert.equal(scaledAtEquivalent.acceptProbability, baseAtFair.acceptProbability);
+  });
+
+  it('rejects unknown goods, invalid prices, and excessive discounts atomically across multi-line baskets', () => {
+    const state = createShopState({
+      catalog,
+      startingGoldCents: 10000,
+      startingStock: { 'herb-tonic': 1, 'iron-dagger': 1 },
+    });
 
     assert.throws(() => setPrice(state, catalog, 'missing-item', 500), /Unknown good/);
     assert.throws(() => setPrice(state, catalog, 'herb-tonic', 0), TypeError);
     assert.throws(() => setPrice(state, catalog, 'herb-tonic', 12.5), TypeError);
+
+    // Multi-line regression test: invalid discount on line 2 must NOT mutate line 1.
     assert.throws(
       () =>
         serveBasket(state, catalog, [
-          { goodId: 'herb-tonic', qty: 1, unitPriceCents: 5000, discountCents: 6000 },
+          { goodId: 'herb-tonic', qty: 1, unitPriceCents: 5500 },
+          { goodId: 'iron-dagger', qty: 1, unitPriceCents: 8500, discountCents: 9000 },
         ]),
       (err) => err instanceof ShopError && err.code === 'INVALID_DISCOUNT'
     );
+    assert.equal(state.goldCents, 10000);
+    assert.equal(state.stock['herb-tonic'], 1);
+    assert.equal(state.stock['iron-dagger'], 1);
+    assert.equal(state.ledger.length, 0);
+    assert.equal(state.metrics.unitsSold, 0);
+    assert.equal(state.metrics.grossRevenueCents, 0);
+    assert.equal(state.metrics.grossProfitCents, 0);
+    assert.equal(state.metrics.customersServed, 0);
   });
 });

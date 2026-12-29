@@ -97,10 +97,7 @@ export function evaluateDemand(good, priceCents, { trend = null, seraRank = 0, c
   if (rawPriceRatio > effectiveMaxPriceRatio) {
     acceptProbability = 0;
   } else {
-    acceptProbability = curveAcceptance(adjustedPriceRatio, {
-      ...good.demand,
-      maxPriceRatio: effectiveMaxPriceRatio,
-    });
+    acceptProbability = curveAcceptance(adjustedPriceRatio, good.demand);
     // Sera R2+ steadies customer patience on marked-up prices (+10% accept, capped at maxAccept).
     if (seraRank >= 2 && rawPriceRatio > 1.05 && acceptProbability > 0) {
       acceptProbability = clamp(acceptProbability + 0.1, good.demand.minAccept, good.demand.maxAccept);
