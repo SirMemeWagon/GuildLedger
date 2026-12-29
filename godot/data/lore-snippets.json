@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "townId": "bramblewick",
+  "title": "Bramblewick Notice Board Rumors & District Ambience",
+  "noticeBoardRumors": [
+    {
+      "id": "rumor-tonic-surge",
+      "category": "apothecary",
+      "districtId": "vault-steps",
+      "tag": "market-trend",
+      "text": "Cellar runners came up coughing damp mist before dawn—expect buyers to pay brisk coin for Herb Tonics and Scrap Tonics."
+    },
+    {
+      "id": "rumor-patrol-steel",
+      "category": "smithy",
+      "districtId": "south-toll",
+      "tag": "market-trend",
+      "text": "Watch-house sergeants are checking notched daggers before the northern muster; fresh Iron Daggers won't gather dust today."
+    },
+    {
+      "id": "rumor-noble-curios",
+      "category": "curios",
+      "districtId": "high-ward",
+      "tag": "market-trend",
+      "text": "Velvet carriages climbed the High Ward terrace at sunrise—collectors are asking quietly for Copper Reliquaries and owl-stamped seals."
+    },
+    {
+      "id": "rumor-supply-glut",
+      "category": "all",
+      "districtId": "lower-market",
+      "tag": "market-trend",
+      "text": "Three extra river barges docked below Lower Eyot overnight; bargain hunters are haggling hard across every stall."
+    },
+    {
+      "id": "rumor-vault-steps",
+      "category": "curios",
+      "districtId": "vault-steps",
+      "tag": "mystery",
+      "text": "Lantern apprentices swear the third step down from the Whispering Cellar lintel sits an inch higher after heavy rain."
+    },
+    {
+      "id": "rumor-sunbloom-drift",
+      "category": "apothecary",
+      "districtId": "vault-steps",
+      "tag": "vault",
+      "text": "Mint-green moss only blooms where cold Vault air breathes upward; distillers whisper Sunbloom Elixir carries the warmth back."
+    },
+    {
+      "id": "rumor-moonstone-push",
+      "category": "curios",
+      "districtId": "vault-steps",
+      "tag": "vault",
+      "text": "Old charters mention a milky Moonstone Seal locked past the Sunken Vault's second landing—worth a fortune to anyone brave enough to reach it."
+    },
+    {
+      "id": "rumor-ashcroft-library",
+      "category": "curios",
+      "districtId": "high-ward",
+      "tag": "lore",
+      "text": "A shuttered side library behind Ashcroft House still smells of old beeswax and owl seals, waiting for a trusted friend to unlock the latch."
+    },
+    {
+      "id": "rumor-double-stamps",
+      "category": "all",
+      "districtId": "south-toll",
+      "tag": "mystery",
+      "text": "River divers pulled a flooded quarantine crate under South Toll Arch bearing two different Guild stamps stacked one atop the other."
+    },
+    {
+      "id": "rumor-audit-eve",
+      "category": "all",
+      "districtId": "guild-square",
+      "tag": "audit",
+      "text": "Auditor Corvus filled a fresh inkwell with iron gall before Dawn—Day Fourteen Dusk waits for no excuses."
+    }
+  ],
+  "districtAmbience": {
+    "guild-square": {
+      "Dawn": [
+        "Cool cerulean light sweeps the circular cobbles as fresh chalk updates the Guild notice board.",
+        "Kettle steam curls from Marta's awning while the Audit Bell hangs quiet above the empty plaza."
+      ],
+      "Daylight": [
+        "Footsteps, clinking brass scales, and bitter roast coffee weave steadily around the central flowerbed.",
+        "Shopkeepers compare prices under striped awnings while clerks hurry past with crimson-sealed folders."
+      ],
+      "Dusk": [
+        "Warm amber windows glow across the warm cobbles as shutters creak half-closed around the square.",
+        "A faint low hum lingers in the bronze sounding stone beneath Marta's corner table."
+      ]
+    },
+    "lower-market": {
+      "Dawn": [
+        "Awnings unfurl in crisp morning air as delivery carts rattle over terracotta-lined lanes.",
+        "Baker's flour hangs golden in slanted sunbeams while Nell trims fresh tallow wicks."
+      ],
+      "Daylight": [
+        "Hammer strokes ring out in fours—pause—fours from Kestra's forge while tinkers barter brass hinges.",
+        "Chalk marks glint on alley brick, guiding runners between bustling herb stalls and folded silk."
+      ],
+      "Dusk": [
+        "Paper lanterns bloom saffron along Lantern Row, casting warm gouache pools across damp stone.",
+        "Veyl's green apothecary lamp flickers awake behind the shuttered glass."
+      ]
+    },
+    "vault-steps": {
+      "Dawn": [
+        "Dew beads on mossy granite stairs as cold mint-tinted mist drifts softly from the cellar lintel.",
+        "Orin checks iron lantern hooks beside tallies chalked on rain-darkened stone."
+      ],
+      "Daylight": [
+        "Sun dappled through overgrown ruins softens the damp chill along the quartermaster's workbench.",
+        "Salvage crews tighten rope knots and compare glass rulers against the pale cellar masonry."
+      ],
+      "Dusk": [
+        "Warning flames lean a shade bluer near the brass stairhead as the valley grows quiet.",
+        "Far below the iron archway, the Vault seems to draw one slow, echoing breath."
+      ]
+    },
+    "south-toll": {
+      "Dawn": [
+        "Mule bells jingle through dusty morning haze as northern wagons queue beneath the customs arch.",
+        "Folded cream parcels stamped with crimson wax wait stacked beside the gatehouse ledger."
+      ],
+      "Daylight": [
+        "Drovers trade news of mountain passes and river tides while wooden axles creak across the yard.",
+        "Bramble leaves stir along the stone parapet, scenting the road with warm dust and wild berries."
+      ],
+      "Dusk": [
+        "Gatehouse lanterns throw long shadows across rutted tracks as the last ferry ties off below.",
+        "Three soft whistle notes settle the restless mules for the night."
+      ]
+    },
+    "high-ward": {
+      "Dawn": [
+        "Brass terrace lamps flicker out one by one against tall cumulus clouds rising east of the ridge.",
+        "Quiet stone courtyards smell of damp cedar, beeswax, and freshly inked charters."
+      ],
+      "Daylight": [
+        "Velvet curtains sway inside Gilded Quill booths where hushed tea cups touch porcelain saucers.",
+        "Afternoon sunlight gilds the slate roofs overlooking the Audit Hall bell tower."
+      ],
+      "Dusk": [
+        "Golden rim-light fades from the terraced balustrades as private parlor lamps come alive.",
+        "Behind the Ashcroft garden gate, owl-sealed bookshelves wait in patient stillness."
+      ]
+    }
+  }
+}

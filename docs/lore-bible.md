@@ -89,6 +89,18 @@ See [`docs/town-layout.md`](town-layout.md) for the full map graph, coordinates,
 | **Lower Market Independents** | `lower-market` / `guild-square` | Keeping workshops open, neighbors fed, and ferries free for schoolchildren. | Relies on fair prices, mutual credit, and Confidant solidarity to survive Audit pressure. |
 | **Caravan & River Hands** | `south-toll` | Open northern passes, fair customs bonds, and honest river-salvage tallies. | Hit hardest by spiked road bonds and double-stamped quarantine cargo beneath South Toll Arch. |
 
+### Guild Audits & Probation Stakes
+- **Cycle 1 Reckoning (Day 14 Dusk):** Gross liquid target is **`4,000.00g`**, reduced by **`80.00g` per core Confidant bond rank** (capped at `15%` / **`600.00g`**).
+- **`HONORARY PASS` (`>= 125%` of Due):** Earns Guild prestige and public confidence across Guild Square.
+- **`CLEAN PASS` (`>= 100%` of Due):** Keeps shutters open cleanly with no penalty.
+- **`PROBATION (GRACE)` (`>= 85%` of Due with Bram R2 token):** Lord Bramwell invokes an Ashcroft voucher, rolling the shortfall onto Cycle `c + 1` at `1.20×` interest.
+- **`PROBATION (PAWN)` (shortfall covered by emergency `50%` pawn liquidation):** Applies a `+5%` Cycle 2 surcharge, `110g` stipend, and **Final Notice**—meaning a second missed reckoning triggers foreclosure.
+- **`GAME_OVER` (`FAIL`):** The Brass Ledger is shuttered and the Lower Market ward faces buyout by Auditor Corvus's monopoly deeds.
+
+### Ashcroft House Library & Bram R2 Gate
+- **`ashcroft-house` (Ashcroft Townhouse Library):** Tucked high on the eastern terrace in `high-ward`. Sealed to casual merchants until **Lord Bramwell Ashcroft reaches Bond Rank 2**, when he quietly shares the brass side-door key.
+- Inside sit faded house charters, owl-seal wax stamps, and the original lower-market drainage blueprints that prove Bramblewick's founding covenant was meant to protect residents—not foreclose them.
+
 ---
 
 ## 5. The Breathing Vault, Magic & Relics
@@ -136,13 +148,23 @@ Full clues, stakes, omens, and countermeasures live in [`data/town-history.json`
 ### Five Shop Specializations (`data/business-tracks.json`)
 See [`docs/business-tracks.md`](business-tracks.md) for full modifier formulas.
 
-| Track | Guild Title | District | Patron Confidant | World Role |
+| Track | Guild Title | District | Patron Confidant | History & Voice |
 |---|---|---|---|---|
-| **Smithing** | Iron & Steel Forge | `vault-steps` | Orin Vane | Equips patrols against wet-stone rust and shifting locks. |
-| **Tailoring** | Loom & Haberdashery | `lower-market` | Sera Halvors | Draws bustling plaza foot traffic through everyday goods. |
-| **Enchanting** | Arcane Sigil Desk | `high-ward` | Lord Bramwell Ashcroft | Appraises and wards rare vault curios and charters. |
-| **Mining** | Deep Vein Extraction | `south-toll` | Tamsin Rook | Pulls low-cost salvage straight from unstable veins. |
-| **Jeweller** | Facet & Signet Bench | `guild-square` | Doran Kestrel | Cuts signets, relic settings, and heirloom tokens that deepen bonds. |
+| **Smithing** | **Iron & Steel Forge** | `vault-steps` | Orin Vane | Born from the original bell-founders' quench tubs above the cellar gate. *Voice:* blunt, measured, rhythmic—judges a tool by how it sounds in rain. |
+| **Tailoring** | **Loom & Haberdashery** | `lower-market` | Sera Halvors | Grew out of ferry-coat and awning menders lining Lantern Row. *Voice:* brisk, observant, warm—remembers every buyer's sleeve and every rumor. |
+| **Enchanting** | **Arcane Sigil Desk** | `high-ward` | Lord Bramwell Ashcroft | Keeps old appraisal lenses and quiet ward-charms for fragile relics. *Voice:* hushed, precise, dryly ironic—never trusts a seal until the wax cools. |
+| **Mining** | **Deep Vein Extraction** | `south-toll` | Tamsin Rook | Traces back to the drainage-arch stonecutters and cartage hands. *Voice:* practical, quick, chalk-dusty—values clean ropes over grand speeches. |
+| **Jeweller** | **Facet & Signet Bench** | `guild-square` | Doran Kestrel | Cut the town's earliest owl signets and brass sprig pins. *Voice:* patient, tactile, nostalgic—treats every heirloom as a promise between generations. |
+
+### JSON-Ready Notice Board Rumors & District Ambience
+- Canonical machine-readable snippets live in **[`data/lore-snippets.json`](../data/lore-snippets.json)** (synced to **[`godot/data/lore-snippets.json`](../godot/data/lore-snippets.json)**), validated by **[`tests/lore-snippets.test.mjs`](../tests/lore-snippets.test.mjs)**.
+- Contains **10 Notice Board rumor lines** mapped to valid districts and categories plus **Dawn / Daylight / Dusk ambience lines** for all **5 districts**.
+
+### Continuity Audit (2026-12-29)
+- Audited `data/town.json` (**25 NPCs**), `data/cast.json` (**5 core Confidants**), `data/extended-cast.json` (**18 extended arcs**), and `data/goods.json` (**9 goods**) without modifying any existing IDs.
+- **Result:** **0 missing IDs** and **0 name mismatches** across all four canonical datasets.
+- `vault-landing`, `moonstone-seal`, and `sunbloom-elixir` align cleanly across `town.json`, `goods.json`, `cast.json`, and `town-history.json`.
+- `ashcroft-house` Bram R2 unlock gate matches consistently across `town.json`, `bramblewick_map.gd`, and `game_state.gd`.
 
 ---
 

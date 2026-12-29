@@ -25,6 +25,7 @@ export const SYNC_FILES = [
   'bodyguards.json',
   'legacy.json',
   'magic.json',
+  'lore-snippets.json',
 ];
 
 function sha256(filePath) {
