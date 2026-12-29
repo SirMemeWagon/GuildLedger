@@ -12,6 +12,8 @@ signal audit_due(cycle: int, due_cents: int)
 signal npc_schedule_updated(placements: Array)
 signal visitors_updated(visitors: Array)
 signal unlocks_changed(unlock_states: Dictionary)
+signal action_resolved(result: Dictionary)
+signal audit_resolved(result: Dictionary)
 
 const CYCLE_DAYS := 14
 const SLOTS := ["Daylight", "Dusk"]
@@ -47,7 +49,20 @@ var slot: String = "Daylight"
 var audit_pending: bool = false
 
 var gold_cents: int = 30000
+var starting_gold_cents: int = 30000
 var audit_gross_target_cents: int = 400000
+
+var inventory: Dictionary = {} # good_id -> qty
+var gross_sales_cents: int = 0
+var sold_categories: Dictionary = {} # category -> units sold
+var ledger: Array[Dictionary] = [] # reconciled cash movements
+var active_track_id: String = "tailoring"
+var hired_bodyguard_id: String = ""
+var bond_visits_today: Dictionary = {} # character_id -> day
+var probation_active: bool = false
+var game_over: bool = false
+var last_audit_result: Dictionary = {}
+var action_log: Array[Dictionary] = []
 
 var trust: Dictionary = {
 	"orin": 0,
@@ -92,6 +107,21 @@ func initialize(loader: Node = null, seed_value: int = 1337) -> void:
 	slot = SLOTS[0]
 	audit_pending = false
 	gold_cents = 30000
+	starting_gold_cents = 30000
+	inventory = {
+		"herb-tonic": 1,
+		"iron-dagger": 1,
+	}
+	gross_sales_cents = 0
+	sold_categories.clear()
+	ledger.clear()
+	active_track_id = "tailoring"
+	hired_bodyguard_id = ""
+	bond_visits_today.clear()
+	probation_active = false
+	game_over = false
+	last_audit_result.clear()
+	action_log.clear()
 	trust = {"orin": 0, "sera": 0, "bram": 0, "tamsin": 0, "doran": 0}
 	seen_scenes.clear()
 	pending_scenes.clear()
@@ -225,6 +255,13 @@ func get_hud_snapshot() -> Dictionary:
 		"slot": slot,
 		"gold_cents": gold_cents,
 		"gold_text": format_gold_cents(gold_cents),
+		"gross_sales_cents": gross_sales_cents,
+		"stock_units": get_total_stock_units(),
+		"active_track_id": active_track_id,
+		"hired_bodyguard_id": hired_bodyguard_id,
+		"ledger_reconciled": is_ledger_reconciled(),
+		"probation_active": probation_active,
+		"game_over": game_over,
 		"audit_target_cents": audit_gross_target_cents,
 		"audit_due_cents": get_due_audit_cents(),
 		"audit_target_text": format_whole_gold(audit_gross_target_cents),
@@ -453,3 +490,561 @@ func _resolve_mood(moods: Array, score: int) -> Dictionary:
 		if clamped >= int(m.get("minScore", 0)):
 			best = m
 	return best
+
+
+# --- Reconciled Vertical-Slice Actions ---
+
+func _record_ledger(kind: String, delta_cents: int, note: String) -> Dictionary:
+	gold_cents += delta_cents
+	var entry := {
+		"id": ledger.size() + 1,
+		"cycle": cycle,
+		"day": day,
+		"slot": slot,
+		"kind": kind,
+		"delta_cents": delta_cents,
+		"balance_after_cents": gold_cents,
+		"note": note,
+	}
+	ledger.append(entry)
+	return entry
+
+
+func get_ledger_balance_cents() -> int:
+	var total := starting_gold_cents
+	for entry in ledger:
+		total += int(entry.get("delta_cents", 0))
+	return total
+
+
+func is_ledger_reconciled() -> bool:
+	return get_ledger_balance_cents() == gold_cents
+
+
+func get_stock_qty(good_id: String) -> int:
+	return int(inventory.get(good_id, 0))
+
+
+func get_total_stock_units() -> int:
+	var total := 0
+	for gid in inventory.keys():
+		total += maxi(0, int(inventory[gid]))
+	return total
+
+
+func _get_goods_data() -> Dictionary:
+	return _loader.get("goods_data") if _loader != null and "goods_data" in _loader else {}
+
+
+func _get_good(good_id: String) -> Dictionary:
+	if _loader != null and _loader.has_method("get_good"):
+		return _loader.call("get_good", good_id)
+	for g in _get_goods_data().get("goods", []):
+		if str(g.get("id", "")) == good_id:
+			return g
+	return {}
+
+
+func _get_track(track_id: String) -> Dictionary:
+	if _loader != null and _loader.has_method("get_business_track"):
+		return _loader.call("get_business_track", track_id)
+	return {}
+
+
+func get_business_track_modifiers() -> Dictionary:
+	var tr := _get_track(active_track_id)
+	return tr.get("modifiers", {})
+
+
+func set_business_track(track_id: String, charge_switch_fee: bool = false) -> Dictionary:
+	var tr := _get_track(track_id)
+	if tr.is_empty():
+		return _finish_action({"ok": false, "action": "TRACK", "title": "Unknown Track", "message": "Business track '%s' not found." % track_id})
+	var fee := int(tr.get("switchCostCents", 0)) if charge_switch_fee and track_id != active_track_id else 0
+	if fee > gold_cents:
+		return _finish_action({"ok": false, "action": "TRACK", "title": "Insufficient Gold", "message": "Need %s to switch to %s." % [format_gold_cents(fee), str(tr.get("name", track_id))]})
+	active_track_id = track_id
+	if fee > 0:
+		_record_ledger("TRACK_SWITCH", -fee, "Switched business track to %s" % track_id)
+	state_changed.emit()
+	return _finish_action({
+		"ok": true,
+		"action": "TRACK",
+		"track_id": track_id,
+		"fee_cents": fee,
+		"title": "Track: %s" % str(tr.get("name", track_id)),
+		"message": "Active track set to %s." % str(tr.get("guildTitle", track_id)),
+	})
+
+
+func _get_bodyguard(bodyguard_id: String) -> Dictionary:
+	if _loader != null and _loader.has_method("get_bodyguard"):
+		return _loader.call("get_bodyguard", bodyguard_id)
+	return {}
+
+
+func get_wholesale_price_cents(good_id: String) -> int:
+	var good := _get_good(good_id)
+	if good.is_empty():
+		return 0
+	var goods_root := _get_goods_data()
+	var base_cents := int(good.get("baseCents", 0))
+	var ratio := float(good.get("wholesaleRatio", goods_root.get("defaultWholesaleRatio", 0.82)))
+	var mods := get_business_track_modifiers()
+	ratio += float(mods.get("wholesaleRatioDelta", 0.0))
+	# Bram R1 preserves lower wholesale ratio (capped at 0.72 unless track makes it lower)
+	if get_bond_rank("bram") >= 1:
+		var bram_ratio := float(goods_root.get("bramR1WholesaleRatio", 0.72))
+		ratio = minf(ratio, bram_ratio)
+	ratio = clampf(ratio, 0.45, 1.15)
+	return int(round(float(base_cents) * ratio))
+
+
+func _pick_default_wholesale_good() -> String:
+	var goods_list: Array = _get_goods_data().get("goods", [])
+	# Prefer a stocked-out category item first so Audit assortment stays balanced.
+	for pref_id in ["herb-tonic", "iron-dagger", "copper-reliquary", "scrap-tonic"]:
+		if get_stock_qty(pref_id) == 0 and not _get_good(pref_id).is_empty():
+			var cost := get_wholesale_price_cents(pref_id)
+			if cost > 0 and cost <= gold_cents:
+				return pref_id
+	for g in goods_list:
+		var gid := str(g.get("id", ""))
+		var cost := get_wholesale_price_cents(gid)
+		if cost > 0 and cost <= gold_cents:
+			return gid
+	return "scrap-tonic" if not _get_good("scrap-tonic").is_empty() else "herb-tonic"
+
+
+func buy_wholesale(good_id: String = "", qty: int = 1) -> Dictionary:
+	if qty <= 0:
+		return _finish_action({"ok": false, "action": "WHOLESALE", "title": "Invalid Quantity", "message": "Quantity must be at least 1."})
+	var gid := good_id if not good_id.is_empty() else _pick_default_wholesale_good()
+	var good := _get_good(gid)
+	if good.is_empty():
+		return _finish_action({"ok": false, "action": "WHOLESALE", "title": "Unknown Good", "message": "No catalog entry for '%s'." % gid})
+
+	var unit_cost := get_wholesale_price_cents(gid)
+	var total_cost := unit_cost * qty
+	if total_cost > gold_cents:
+		return _finish_action({
+			"ok": false,
+			"action": "WHOLESALE",
+			"good_id": gid,
+			"cost_cents": total_cost,
+			"title": "Wholesale Blocked",
+			"message": "Need %s to buy %dx %s (have %s)." % [format_gold_cents(total_cost), qty, str(good.get("name", gid)), format_gold_cents(gold_cents)],
+		})
+
+	inventory[gid] = get_stock_qty(gid) + qty
+	_record_ledger("WHOLESALE", -total_cost, "Bought %dx %s" % [qty, gid])
+	state_changed.emit()
+	return _finish_action({
+		"ok": true,
+		"action": "WHOLESALE",
+		"good_id": gid,
+		"qty": qty,
+		"unit_cost_cents": unit_cost,
+		"total_cost_cents": total_cost,
+		"bram_discount_applied": get_bond_rank("bram") >= 1,
+		"track_id": active_track_id,
+		"title": "Wholesale Purchase",
+		"message": "Bought %dx %s for %s (%s each). Balance: %s." % [
+			qty,
+			str(good.get("name", gid)),
+			format_gold_cents(total_cost),
+			format_gold_cents(unit_cost),
+			format_gold_cents(gold_cents),
+		],
+	})
+
+
+func _pick_default_sell_good() -> String:
+	for gid in inventory.keys():
+		if int(inventory[gid]) > 0:
+			return str(gid)
+	return ""
+
+
+func sell_counter_item(good_id: String = "", price_stance: String = "standard") -> Dictionary:
+	var gid := good_id if not good_id.is_empty() else _pick_default_sell_good()
+	if gid.is_empty() or get_stock_qty(gid) <= 0:
+		return _finish_action({
+			"ok": false,
+			"action": "COUNTER",
+			"title": "Empty Shelf",
+			"message": "No stock available to sell. Visit Wholesale or Delve first.",
+		})
+	var good := _get_good(gid)
+	if good.is_empty():
+		return _finish_action({"ok": false, "action": "COUNTER", "title": "Unknown Good", "message": "Cannot price unknown good '%s'." % gid})
+
+	var cat := str(good.get("category", "curios"))
+	var base_cents := int(good.get("baseCents", 0))
+	var stances: Dictionary = _get_goods_data().get("pricingStances", {})
+	var stance_dict: Dictionary = stances.get(price_stance, {"mult": 1.2})
+	var mult := float(stance_dict.get("mult", 1.2))
+
+	var trend_cat := str(current_trend.get("category", "none"))
+	if trend_cat == "all" or trend_cat == cat:
+		mult *= float(current_trend.get("mult", 1.0))
+
+	var mods := get_business_track_modifiers()
+	mult *= float(mods.get("valuationMult", 1.0))
+	var cat_mults: Dictionary = mods.get("categoryValuationMult", {})
+	if cat_mults.has(cat):
+		mult *= float(cat_mults[cat])
+	if get_bond_rank("sera") >= 2:
+		mult *= 1.10
+
+	var sale_cents := maxi(100, int(round(float(base_cents) * mult)))
+	inventory[gid] = get_stock_qty(gid) - 1
+	gross_sales_cents += sale_cents
+	sold_categories[cat] = int(sold_categories.get(cat, 0)) + 1
+	_record_ledger("SALE", sale_cents, "Sold 1x %s (%s)" % [gid, price_stance])
+	state_changed.emit()
+	return _finish_action({
+		"ok": true,
+		"action": "COUNTER",
+		"good_id": gid,
+		"category": cat,
+		"price_stance": price_stance,
+		"sale_cents": sale_cents,
+		"title": "Counter Sale",
+		"message": "Sold 1x %s for %s. Gold: %s (Audit gross: %s)." % [
+			str(good.get("name", gid)),
+			format_gold_cents(sale_cents),
+			format_gold_cents(gold_cents),
+			format_gold_cents(gross_sales_cents),
+		],
+	})
+
+
+func hire_bodyguard(bodyguard_id: String = "copper-escort") -> Dictionary:
+	if not hired_bodyguard_id.is_empty():
+		return _finish_action({
+			"ok": false,
+			"action": "BODYGUARD",
+			"bodyguard_id": hired_bodyguard_id,
+			"title": "Contract Active",
+			"message": "Bodyguard '%s' is already contracted for your next delve." % hired_bodyguard_id,
+		})
+	var bg := _get_bodyguard(bodyguard_id)
+	if bg.is_empty():
+		return _finish_action({"ok": false, "action": "BODYGUARD", "title": "Unknown Escort", "message": "Bodyguard '%s' not found." % bodyguard_id})
+	var fee := int(bg.get("feeCents", 0))
+	if fee > gold_cents:
+		return _finish_action({
+			"ok": false,
+			"action": "BODYGUARD",
+			"bodyguard_id": bodyguard_id,
+			"fee_cents": fee,
+			"title": "Cannot Hire Escort",
+			"message": "Need %s to hire %s." % [format_gold_cents(fee), str(bg.get("name", bodyguard_id))],
+		})
+	hired_bodyguard_id = bodyguard_id
+	_record_ledger("BODYGUARD", -fee, "Hired %s" % bodyguard_id)
+	state_changed.emit()
+	return _finish_action({
+		"ok": true,
+		"action": "BODYGUARD",
+		"bodyguard_id": bodyguard_id,
+		"fee_cents": fee,
+		"title": "Escort Contracted",
+		"message": "Hired %s for %s (single-use delve contract)." % [str(bg.get("name", bodyguard_id)), format_gold_cents(fee)],
+	})
+
+
+func run_delve(mode: String = "avoid", tier: int = 1, bodyguard_id: String = "") -> Dictionary:
+	var active_bg_id := hired_bodyguard_id
+	if mode == "bodyguard" and active_bg_id.is_empty():
+		var hire_id := bodyguard_id if not bodyguard_id.is_empty() else ("shieldbearer" if tier >= 2 else "copper-escort")
+		var hire_res := hire_bodyguard(hire_id)
+		if not bool(hire_res.get("ok", false)):
+			return hire_res
+		active_bg_id = hired_bodyguard_id
+
+	var bg := _get_bodyguard(active_bg_id) if not active_bg_id.is_empty() else {}
+	var mods := get_business_track_modifiers()
+	var hazard_chance := 0.35 if tier == 1 else 0.50
+	if mode == "fight":
+		hazard_chance *= 0.70
+	elif mode == "avoid":
+		hazard_chance *= 0.90
+	if not bg.is_empty():
+		hazard_chance *= float(bg.get("hazardChanceMult", 1.0))
+	if get_bond_rank("tamsin") >= 1:
+		hazard_chance *= 0.75
+	hazard_chance = clampf(hazard_chance + float(mods.get("delveHazardDelta", 0.0)), 0.05, 0.90)
+
+	var roll := _rng.randf()
+	var hazard_hit := roll < hazard_chance
+	var loot_id := "copper-reliquary" if tier >= 2 else "scrap-tonic"
+	if mode == "fight" and not hazard_hit:
+		loot_id = "sunbloom-elixir" if not _get_good("sunbloom-elixir").is_empty() else "iron-dagger"
+	if not bg.is_empty() and bool(bg.get("guaranteesRare", false)):
+		loot_id = "copper-reliquary"
+	elif not hazard_hit and tier >= 1 and _rng.randf() < (0.25 + float(mods.get("rareFindDelta", 0.0))):
+		loot_id = "copper-reliquary"
+
+	var penalty_cents := 0
+	if hazard_hit:
+		penalty_cents = mini(gold_cents, 1500 if tier == 1 else 3000)
+		if penalty_cents > 0:
+			_record_ledger("DELVE_HAZARD", -penalty_cents, "Delve hazard (%s, tier %d)" % [mode, tier])
+
+	if not _get_good(loot_id).is_empty():
+		inventory[loot_id] = get_stock_qty(loot_id) + 1
+
+	var consumed_bg := active_bg_id
+	hired_bodyguard_id = "" # single-use contract consumed
+	state_changed.emit()
+
+	var loot_name := str(_get_good(loot_id).get("name", loot_id))
+	var msg := "Delve (%s, T%d) recovered 1x %s." % [mode, tier, loot_name]
+	if penalty_cents > 0:
+		msg += " Hazard cost %s." % format_gold_cents(penalty_cents)
+	if not consumed_bg.is_empty():
+		msg += " Bodyguard contract consumed."
+	return _finish_action({
+		"ok": true,
+		"action": "DELVE",
+		"mode": mode,
+		"tier": tier,
+		"loot_id": loot_id,
+		"hazard_hit": hazard_hit,
+		"penalty_cents": penalty_cents,
+		"consumed_bodyguard_id": consumed_bg,
+		"title": "Dungeon Delve",
+		"message": msg,
+	})
+
+
+func _find_confidant_at_venue(venue_id: String) -> String:
+	for p in npc_placements:
+		if str(p.get("kind", "")) == "confidant" and str(p.get("locationId", "")) == venue_id:
+			return str(p.get("npcId", ""))
+	if venue_id == "coffee-stall":
+		return "sera"
+	if venue_id == "quartermaster-bench" or venue_id == "cellar-gate" or venue_id == "vault-landing":
+		return "orin"
+	if venue_id == "high-ward-parlor" or venue_id == "ashcroft-house":
+		return "bram"
+	if venue_id == "customs-gate" or venue_id == "wagon-yard":
+		return "doran"
+	return "orin"
+
+
+func visit_confidant(character_id: String = "", venue_id: String = "") -> Dictionary:
+	var cid := character_id if not character_id.is_empty() else _find_confidant_at_venue(venue_id)
+	if not trust.has(cid):
+		return _finish_action({"ok": false, "action": "BOND", "title": "No Confidant", "message": "No bond track found for '%s'." % cid})
+
+	var mods := get_business_track_modifiers()
+	var gain := maxi(1, int(round(2.0 * float(mods.get("bondGainMult", 1.0)))))
+	var prev_rank := get_bond_rank(cid)
+	var new_rank := add_trust(cid, gain)
+	bond_visits_today[cid] = day
+	var pending_sid := get_pending_scene_id(cid)
+	if not pending_sid.is_empty():
+		mark_scene_seen(cid, pending_sid)
+
+	var msg := "Spent time with %s (+%d trust, Rank %d)." % [cid.capitalize(), gain, new_rank]
+	if new_rank > prev_rank:
+		msg += " Rank up!"
+	if not pending_sid.is_empty():
+		msg += " Experienced scene %s." % pending_sid
+	return _finish_action({
+		"ok": true,
+		"action": "BOND",
+		"character_id": cid,
+		"trust_gain": gain,
+		"new_rank": new_rank,
+		"scene_seen": pending_sid,
+		"title": "Confidant Visit",
+		"message": msg,
+	})
+
+
+func read_notice_board() -> Dictionary:
+	var next_trend := _get_trend_for_day(mini(CYCLE_DAYS, day + 1))
+	return _finish_action({
+		"ok": true,
+		"action": "NOTICE_BOARD",
+		"current_trend": current_trend.duplicate(true),
+		"next_trend": next_trend,
+		"title": "Market Trend Board",
+		"message": "Today: %s. Tomorrow: %s. Town mood: %s (%d)." % [
+			str(current_trend.get("label", "Calm")),
+			str(next_trend.get("label", "Unknown")),
+			avg_mood_label,
+			prosperity,
+		],
+	})
+
+
+func gather_rumors(venue_id: String = "") -> Dictionary:
+	var next_trend := _get_trend_for_day(mini(CYCLE_DAYS, day + 1))
+	var hint := "Next shift trend hints at %s." % str(next_trend.get("label", "calm trade"))
+	if not is_location_unlocked("vault-landing"):
+		hint += " Orin R1 or Day 4 unseals the Sunken Vault."
+	elif not is_location_unlocked("ashcroft-house"):
+		hint += " Bram R2 opens Ashcroft Library."
+	return _finish_action({
+		"ok": true,
+		"action": "RUMOR",
+		"venue_id": venue_id,
+		"title": "Bramblewick Rumors",
+		"message": hint,
+	})
+
+
+func trade_consignment(venue_id: String = "") -> Dictionary:
+	var commission_cents := 2500
+	_record_ledger("CONSIGNMENT", commission_cents, "Caravan consignment fee (%s)" % venue_id)
+	state_changed.emit()
+	return _finish_action({
+		"ok": true,
+		"action": "CONSIGNMENT",
+		"commission_cents": commission_cents,
+		"title": "Caravan Consignment",
+		"message": "Brokered a passing crate for +%s commission. Gold: %s." % [
+			format_gold_cents(commission_cents),
+			format_gold_cents(gold_cents),
+		],
+	})
+
+
+func _check_stock_assortment() -> Dictionary:
+	var audit_data := _get_audit_data()
+	var req: Dictionary = audit_data.get("stockRequirement", {})
+	var required_cats: Array = req.get("requiredCategories", ["apothecary", "smithy", "curios"])
+	var min_base := int(req.get("minBaseValueCents", 26000))
+	var shelf_cats: Dictionary = {}
+	var shelf_base := 0
+	for gid in inventory.keys():
+		var q := int(inventory[gid])
+		if q <= 0:
+			continue
+		var g := _get_good(str(gid))
+		if g.is_empty():
+			continue
+		var c := str(g.get("category", ""))
+		shelf_cats[c] = int(shelf_cats.get(c, 0)) + q
+		shelf_base += int(g.get("baseCents", 0)) * q
+
+	var has_all_shelf := true
+	var has_all_sold := true
+	for raw_cat in required_cats:
+		var c := str(raw_cat)
+		if int(shelf_cats.get(c, 0)) < 1:
+			has_all_shelf = false
+		if int(sold_categories.get(c, 0)) < 1:
+			has_all_sold = false
+	if has_all_shelf and shelf_base >= min_base:
+		return {"status": "fullDisplayBonus", "shelf_base_cents": shelf_base, "rebate_cents": 10000}
+	if has_all_sold:
+		return {"status": "proofOfTradePass", "shelf_base_cents": shelf_base, "rebate_cents": 0}
+	return {"status": "unbalancedLedgerWarning", "shelf_base_cents": shelf_base, "rebate_cents": 0}
+
+
+func evaluate_audit() -> Dictionary:
+	var due_cents := get_due_audit_cents()
+	var audit_data := _get_audit_data()
+	var ft: Dictionary = audit_data.get("financialTarget", {})
+	var honorary_threshold := int(round(float(due_cents) * float(ft.get("honoraryMult", 1.25))))
+	var grace_floor := int(round(float(due_cents) * float(ft.get("graceFloorFrac", 0.85))))
+	var assortment := _check_stock_assortment()
+
+	var grade := "FAIL"
+	var summary := "Missed Guild Audit target (%s / %s)." % [format_gold_cents(gross_sales_cents), format_gold_cents(due_cents)]
+	if gross_sales_cents >= honorary_threshold:
+		grade = "HONORARY"
+		probation_active = false
+		game_over = false
+		audit_pending = false
+		summary = "HONORARY PASS! Gross %s beat %s." % [format_gold_cents(gross_sales_cents), format_gold_cents(honorary_threshold)]
+	elif gross_sales_cents >= due_cents:
+		grade = "PASS"
+		probation_active = false
+		game_over = false
+		audit_pending = false
+		summary = "AUDIT PASSED! Gross %s met %s due." % [format_gold_cents(gross_sales_cents), format_gold_cents(due_cents)]
+	elif get_bond_rank("bram") >= 2 and gross_sales_cents >= grace_floor:
+		grade = "PROBATION_GRACE"
+		probation_active = true
+		game_over = false
+		audit_pending = false
+		summary = "PROBATION (GRACE): Bram R2 grace token covered shortfall (%s / %s)." % [format_gold_cents(gross_sales_cents), format_gold_cents(due_cents)]
+	elif gross_sales_cents >= int(round(float(due_cents) * 0.5)):
+		grade = "PROBATION_PAWN"
+		probation_active = true
+		game_over = false
+		audit_pending = false
+		summary = "PROBATION (PAWN): Shortfall covered with +5%% next-cycle surcharge (%s / %s)." % [format_gold_cents(gross_sales_cents), format_gold_cents(due_cents)]
+	else:
+		grade = "FAIL"
+		probation_active = false
+		game_over = true
+		audit_pending = false
+		summary = "AUDIT FAILED: Charter revoked (%s / %s)." % [format_gold_cents(gross_sales_cents), format_gold_cents(due_cents)]
+
+	var result := {
+		"ok": true,
+		"action": "AUDIT",
+		"grade": grade,
+		"due_cents": due_cents,
+		"gross_sales_cents": gross_sales_cents,
+		"assortment": assortment,
+		"probation_active": probation_active,
+		"game_over": game_over,
+		"title": "Guild Audit: %s" % grade,
+		"message": "%s Assortment: %s." % [summary, str(assortment.get("status", ""))],
+	}
+	last_audit_result = result.duplicate(true)
+	audit_resolved.emit(last_audit_result)
+	state_changed.emit()
+	return _finish_action(result)
+
+
+func perform_venue_action(venue_id: String, action_id: String, params: Dictionary = {}) -> Dictionary:
+	if not is_location_unlocked(venue_id):
+		return _finish_action({
+			"ok": false,
+			"action": action_id,
+			"venue_id": venue_id,
+			"title": "Venue Locked",
+			"message": "%s is currently sealed." % venue_id,
+		})
+	match action_id:
+		"WHOLESALE":
+			return buy_wholesale(str(params.get("good_id", "")), int(params.get("qty", 1)))
+		"COUNTER":
+			return sell_counter_item(str(params.get("good_id", "")), str(params.get("price_stance", "standard")))
+		"DELVE":
+			var tier := 2 if venue_id == "vault-landing" else 1
+			return run_delve(str(params.get("mode", "avoid")), tier, str(params.get("bodyguard_id", "")))
+		"BOND":
+			return visit_confidant(str(params.get("character_id", "")), venue_id)
+		"NOTICE_BOARD":
+			return read_notice_board()
+		"RUMOR":
+			return gather_rumors(venue_id)
+		"CONSIGNMENT":
+			return trade_consignment(venue_id)
+		"AUDIT":
+			return evaluate_audit()
+		_:
+			return _finish_action({
+				"ok": false,
+				"action": action_id,
+				"venue_id": venue_id,
+				"title": "Unsupported Action",
+				"message": "Action '%s' is not yet wired." % action_id,
+			})
+
+
+func _finish_action(result: Dictionary) -> Dictionary:
+	action_log.append(result.duplicate(true))
+	action_resolved.emit(result.duplicate(true))
+	return result

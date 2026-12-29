@@ -8,6 +8,8 @@ const DATA_FILES := {
 	"goods": "res://data/goods.json",
 	"economy": "res://data/economy.json",
 	"audit_cycle_1": "res://data/audit-cycle-1.json",
+	"business_tracks": "res://data/business-tracks.json",
+	"bodyguards": "res://data/bodyguards.json",
 }
 
 var town: Dictionary = {}
@@ -15,12 +17,16 @@ var cast_data: Dictionary = {}
 var goods_data: Dictionary = {}
 var economy: Dictionary = {}
 var audit_cycle_1: Dictionary = {}
+var business_tracks_data: Dictionary = {}
+var bodyguards_data: Dictionary = {}
 
 var districts_by_id: Dictionary = {}
 var locations_by_id: Dictionary = {}
 var npcs_by_id: Dictionary = {}
 var goods_by_id: Dictionary = {}
 var characters_by_id: Dictionary = {}
+var tracks_by_id: Dictionary = {}
+var bodyguards_by_id: Dictionary = {}
 
 var load_errors: PackedStringArray = PackedStringArray()
 var is_loaded: bool = false
@@ -37,6 +43,8 @@ func load_all() -> Dictionary:
 	goods_data = _load_json(DATA_FILES["goods"])
 	economy = _load_json(DATA_FILES["economy"])
 	audit_cycle_1 = _load_json(DATA_FILES["audit_cycle_1"])
+	business_tracks_data = _load_json(DATA_FILES["business_tracks"])
+	bodyguards_data = _load_json(DATA_FILES["bodyguards"])
 
 	_index_all()
 	is_loaded = load_errors.is_empty()
@@ -75,6 +83,8 @@ func _index_all() -> void:
 	npcs_by_id.clear()
 	goods_by_id.clear()
 	characters_by_id.clear()
+	tracks_by_id.clear()
+	bodyguards_by_id.clear()
 
 	for d in town.get("districts", []):
 		if typeof(d) == TYPE_DICTIONARY and d.has("id"):
@@ -91,6 +101,12 @@ func _index_all() -> void:
 	for ch in cast_data.get("characters", []):
 		if typeof(ch) == TYPE_DICTIONARY and ch.has("id"):
 			characters_by_id[str(ch["id"])] = ch
+	for tr in business_tracks_data.get("tracks", []):
+		if typeof(tr) == TYPE_DICTIONARY and tr.has("id"):
+			tracks_by_id[str(tr["id"])] = tr
+	for bg in bodyguards_data.get("bodyguards", []):
+		if typeof(bg) == TYPE_DICTIONARY and bg.has("id"):
+			bodyguards_by_id[str(bg["id"])] = bg
 
 
 func get_district(district_id: String) -> Dictionary:
@@ -111,6 +127,14 @@ func get_good(good_id: String) -> Dictionary:
 
 func get_character(character_id: String) -> Dictionary:
 	return characters_by_id.get(character_id, {})
+
+
+func get_business_track(track_id: String) -> Dictionary:
+	return tracks_by_id.get(track_id, {})
+
+
+func get_bodyguard(bodyguard_id: String) -> Dictionary:
+	return bodyguards_by_id.get(bodyguard_id, {})
 
 
 func get_counts() -> Dictionary:

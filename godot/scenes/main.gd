@@ -6,8 +6,14 @@ class_name GuildLedgerMain
 @onready var bramblewick_map: Node2D = $BramblewickMap
 @onready var player: CharacterBody2D = $Player
 @onready var venue_panel: CanvasLayer = $VenuePanel
+@onready var hud: CanvasLayer = get_node_or_null("Hud")
 
+var last_action_result: Dictionary = {}
 var _wired: bool = false
+var _feedback_layer: CanvasLayer = null
+var _feedback_panel: PanelContainer = null
+var _feedback_title: Label = null
+var _feedback_body: Label = null
 
 
 func _ready() -> void:
@@ -22,11 +28,18 @@ func wire_world() -> void:
 		player.venue_interacted.connect(_on_player_venue_interacted)
 		bramblewick_map.venue_selected.connect(_on_map_venue_selected)
 		bramblewick_map.unlock_states_updated.connect(_on_unlock_states_updated)
+		if not venue_panel.action_selected.is_connected(_on_venue_action_selected):
+			venue_panel.action_selected.connect(_on_venue_action_selected)
 
 		var gs := get_node_or_null("/root/GameState")
-		if gs != null and gs.has_signal("state_changed"):
-			if not gs.state_changed.is_connected(_sync_unlocks_from_game_state):
+		if gs != null:
+			if gs.has_signal("state_changed") and not gs.state_changed.is_connected(_sync_unlocks_from_game_state):
 				gs.state_changed.connect(_sync_unlocks_from_game_state)
+			if gs.has_signal("audit_due") and not gs.audit_due.is_connected(_on_audit_due):
+				gs.audit_due.connect(_on_audit_due)
+			if hud != null and hud.has_method("bind_game_state"):
+				hud.bind_game_state(gs)
+		_ensure_feedback_ui()
 		_wired = true
 
 	_sync_unlocks_from_game_state()
@@ -96,3 +109,81 @@ func _on_unlock_states_updated(states: Dictionary) -> void:
 				not bool(state_entry.get("locked", false)),
 				str(state_entry.get("reason", ""))
 			)
+
+
+func _on_venue_action_selected(venue_id: String, action_id: String) -> void:
+	var gs := get_node_or_null("/root/GameState")
+	if gs == null or not gs.has_method("perform_venue_action"):
+		return
+	var result: Dictionary = gs.call("perform_venue_action", venue_id, action_id)
+	last_action_result = result.duplicate(true)
+	_sync_unlocks_from_game_state()
+	if hud != null and hud.has_method("apply_snapshot") and gs.has_method("get_hud_snapshot"):
+		hud.call("apply_snapshot", gs.call("get_hud_snapshot"))
+	_show_feedback(str(result.get("title", action_id)), str(result.get("message", "")))
+
+
+func _on_audit_due(_cycle: int, _due_cents: int) -> void:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("evaluate_audit"):
+		var res: Dictionary = gs.call("evaluate_audit")
+		last_action_result = res.duplicate(true)
+		_show_feedback(str(res.get("title", "Guild Audit")), str(res.get("message", "")))
+
+
+func get_last_action_result() -> Dictionary:
+	return last_action_result.duplicate(true)
+
+
+func is_feedback_visible() -> bool:
+	return _feedback_panel != null and _feedback_panel.visible
+
+
+func get_feedback_text() -> String:
+	return _feedback_body.text if _feedback_body != null else ""
+
+
+func _ensure_feedback_ui() -> void:
+	if _feedback_layer != null:
+		return
+	_feedback_layer = CanvasLayer.new()
+	_feedback_layer.name = "ActionFeedbackLayer"
+	_feedback_layer.layer = 12
+	add_child(_feedback_layer)
+
+	_feedback_panel = PanelContainer.new()
+	_feedback_panel.name = "ActionFeedbackPanel"
+	_feedback_panel.position = Vector2(24, 900)
+	_feedback_panel.custom_minimum_size = Vector2(620, 96)
+	_feedback_panel.visible = false
+	_feedback_layer.add_child(_feedback_panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 14)
+	margin.add_theme_constant_override("margin_right", 14)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	_feedback_panel.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	margin.add_child(vbox)
+
+	_feedback_title = Label.new()
+	_feedback_title.name = "FeedbackTitle"
+	_feedback_title.modulate = Color(0.95, 0.80, 0.36)
+	vbox.add_child(_feedback_title)
+
+	_feedback_body = Label.new()
+	_feedback_body.name = "FeedbackBody"
+	_feedback_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(_feedback_body)
+
+
+func _show_feedback(title: String, body: String) -> void:
+	_ensure_feedback_ui()
+	if _feedback_title != null:
+		_feedback_title.text = title
+	if _feedback_body != null:
+		_feedback_body.text = body
+	if _feedback_panel != null:
+		_feedback_panel.visible = true
