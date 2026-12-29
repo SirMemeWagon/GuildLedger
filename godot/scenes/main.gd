@@ -20,6 +20,7 @@ var _feedback_layer: CanvasLayer = null
 var _feedback_panel: PanelContainer = null
 var _feedback_title: Label = null
 var _feedback_body: Label = null
+var _next_cycle_button: Button = null
 
 
 func _ready() -> void:
@@ -190,6 +191,28 @@ func _on_audit_due(_cycle: int, _due_cents: int) -> void:
 		_show_feedback(str(res.get("title", "Guild Audit")), str(res.get("message", "")))
 
 
+func _on_next_cycle_pressed() -> void:
+	trigger_next_cycle()
+
+
+func trigger_next_cycle() -> Dictionary:
+	var gs := get_node_or_null("/root/GameState")
+	if gs == null or not gs.has_method("start_next_cycle"):
+		return {"ok": false}
+	var res: Dictionary = gs.call("start_next_cycle")
+	last_action_result = res.duplicate(true)
+	_sync_unlocks_from_game_state()
+	if hud != null and hud.has_method("apply_snapshot") and gs.has_method("get_hud_snapshot"):
+		hud.call("apply_snapshot", gs.call("get_hud_snapshot"))
+	_show_feedback(str(res.get("title", "Cycle")), str(res.get("message", "")))
+	return res
+
+
+func get_next_cycle_button() -> Button:
+	_ensure_feedback_ui()
+	return _next_cycle_button
+
+
 func get_last_action_result() -> Dictionary:
 	return last_action_result.duplicate(true)
 
@@ -242,6 +265,13 @@ func _ensure_feedback_ui() -> void:
 	_feedback_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(_feedback_body)
 
+	_next_cycle_button = Button.new()
+	_next_cycle_button.name = "NextCycleButton"
+	_next_cycle_button.text = "Start Next Cycle"
+	_next_cycle_button.visible = false
+	_next_cycle_button.pressed.connect(_on_next_cycle_pressed)
+	vbox.add_child(_next_cycle_button)
+
 
 func _show_feedback(title: String, body: String) -> void:
 	_ensure_feedback_ui()
@@ -249,5 +279,9 @@ func _show_feedback(title: String, body: String) -> void:
 		_feedback_title.text = title
 	if _feedback_body != null:
 		_feedback_body.text = body
+	if _next_cycle_button != null:
+		var gs := get_node_or_null("/root/GameState")
+		var can_advance: bool = gs != null and bool(gs.get("audit_resolved_this_cycle")) and not bool(gs.get("game_over"))
+		_next_cycle_button.visible = can_advance
 	if _feedback_panel != null:
 		_feedback_panel.visible = true

@@ -586,6 +586,12 @@ func get_business_track_modifiers() -> Dictionary:
 
 
 func set_business_track(track_id: String, charge_switch_fee: bool = false) -> Dictionary:
+	if game_over:
+		return _finish_action({"ok": false, "action": "TRACK", "title": "Charter Revoked", "message": "Cannot change trade after Guild Audit failure."})
+	if audit_pending:
+		return _finish_action({"ok": false, "action": "TRACK", "title": "Audit Pending", "message": "Cannot change trade while the Guild Audit is pending."})
+	if audit_resolved_this_cycle:
+		return _finish_action({"ok": false, "action": "TRACK", "title": "Cycle Complete", "message": "Start the next cycle before changing trade."})
 	var tr := _get_track(track_id)
 	if tr.is_empty():
 		return _finish_action({"ok": false, "action": "TRACK", "title": "Unknown Track", "message": "Business track '%s' not found." % track_id})
@@ -750,6 +756,12 @@ func sell_counter_item(good_id: String = "", price_stance: String = "standard") 
 
 
 func hire_bodyguard(bodyguard_id: String = "copper-escort") -> Dictionary:
+	if game_over:
+		return _finish_action({"ok": false, "action": "BODYGUARD", "title": "Charter Revoked", "message": "Cannot hire an escort after Guild Audit failure."})
+	if audit_pending:
+		return _finish_action({"ok": false, "action": "BODYGUARD", "title": "Audit Pending", "message": "Cannot hire an escort while the Guild Audit is pending."})
+	if audit_resolved_this_cycle:
+		return _finish_action({"ok": false, "action": "BODYGUARD", "title": "Cycle Complete", "message": "Start the next cycle before hiring an escort."})
 	if not hired_bodyguard_id.is_empty():
 		return _finish_action({
 			"ok": false,

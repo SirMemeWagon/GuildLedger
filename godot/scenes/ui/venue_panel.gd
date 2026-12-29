@@ -126,7 +126,14 @@ func _refresh_copy() -> void:
 	district_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	description_label.text = (str(current_venue.get("description", "")) + "\n" + line).strip_edges()
 	var shop := current_venue_id == "player-shop"
-	contract.visible = current_unlocked and not gs.game_over and (shop or "DELVE" in current_venue.get("actions", []))
+	var audit_locked: bool = bool(gs.game_over) or bool(gs.audit_pending) or bool(gs.audit_resolved_this_cycle)
+	contract.visible = current_unlocked and not audit_locked and (shop or "DELVE" in current_venue.get("actions", []))
+	if _bodyguard_select != null:
+		if not shop and not str(gs.hired_bodyguard_id).is_empty():
+			set_bodyguard_id(str(gs.hired_bodyguard_id))
+			_bodyguard_select.disabled = true
+		else:
+			_bodyguard_select.disabled = not current_unlocked or audit_locked
 	if not contract.visible:
 		return
 	var entries: Dictionary = loader.tracks_by_id if shop else loader.bodyguards_by_id
@@ -137,6 +144,12 @@ func _refresh_copy() -> void:
 		choice.set_item_metadata(choice.item_count - 1, id)
 		if id == active:
 			choice.select(choice.item_count - 1)
+	if not shop and active.is_empty():
+		set_bodyguard_id(selected_bodyguard_id)
+		for i in range(choice.item_count):
+			if str(choice.get_item_metadata(i)) == selected_bodyguard_id:
+				choice.select(i)
+				break
 	choice.disabled = not shop and not active.is_empty()
 	if choice.item_count > 0:
 		_preview_choice(choice.selected)
@@ -151,18 +164,24 @@ func _preview_choice(index: int) -> void:
 	terms.text = TERMS.get(id, "")
 	if current_venue_id == "player-shop":
 		var fee: int = loader.get_business_track(id).switchCostCents
-		confirm.disabled = id == gs.active_track_id
-		confirm.text = "Your trade" if confirm.disabled else "Change trade for %s" % gs.format_gold_cents(fee)
+		confirm.disabled = id == gs.active_track_id or gs.game_over or gs.audit_pending or gs.audit_resolved_this_cycle
+		confirm.text = "Your trade" if id == gs.active_track_id else "Change trade for %s" % gs.format_gold_cents(fee)
 	else:
 		var fee: int = loader.get_bodyguard(id).feeCents
-		confirm.disabled = not gs.hired_bodyguard_id.is_empty()
-		confirm.text = "Hired for next delve" if confirm.disabled else "Hire for %s" % gs.format_gold_cents(fee)
+		var has_active := not str(gs.hired_bodyguard_id).is_empty()
+		if not has_active:
+			set_bodyguard_id(id)
+		confirm.disabled = has_active or gs.game_over or gs.audit_pending or gs.audit_resolved_this_cycle
+		confirm.text = "Hired for next delve" if has_active else "Hire for %s" % gs.format_gold_cents(fee)
 
 
 func _sign_contract() -> void:
 	if not current_unlocked or not contract.is_visible_in_tree() or confirm.disabled:
 		return
 	var gs := get_node("/root/GameState")
+	if gs.game_over or gs.audit_pending or gs.audit_resolved_this_cycle:
+		terms.text = "Contracts are closed until the next cycle."
+		return
 	var id: String = choice.get_item_metadata(choice.selected)
 	var result: Dictionary
 	if current_venue_id == "player-shop":
@@ -207,16 +226,27 @@ func set_bodyguard_id(bodyguard_id: String) -> void:
 			selected_bodyguard_id = bodyguard_id
 			if _bodyguard_select != null:
 				_bodyguard_select.select(i)
+			if choice != null and current_venue_id != "player-shop":
+				for j in range(choice.item_count):
+					if str(choice.get_item_metadata(j)) == bodyguard_id:
+						choice.select(j)
+						break
 			return
 
 
 func _build_action_params(action_id: String, overrides: Dictionary = {}) -> Dictionary:
 	var params := overrides.duplicate(true)
 	if action_id == "DELVE":
-		if not params.has("mode") or str(params["mode"]).is_empty():
-			params["mode"] = selected_delve_mode
-		if str(params["mode"]) == "bodyguard" and (not params.has("bodyguard_id") or str(params["bodyguard_id"]).is_empty()):
-			params["bodyguard_id"] = selected_bodyguard_id
+		var gs := get_node_or_null("/root/GameState")
+		var active_bg := str(gs.get("hired_bodyguard_id")) if gs != null else ""
+		if not active_bg.is_empty():
+			params["mode"] = "bodyguard"
+			params["bodyguard_id"] = active_bg
+		else:
+			if not params.has("mode") or str(params["mode"]).is_empty():
+				params["mode"] = selected_delve_mode
+			if str(params["mode"]) == "bodyguard" and (not params.has("bodyguard_id") or str(params["bodyguard_id"]).is_empty()):
+				params["bodyguard_id"] = selected_bodyguard_id
 	return params
 
 
@@ -292,7 +322,7 @@ func _rebuild_action_buttons(actions: Array) -> void:
 			bg_select.item_selected.connect(func(idx: int):
 				var meta = bg_select.get_item_metadata(idx)
 				if meta != null:
-					selected_bodyguard_id = str(meta)
+					set_bodyguard_id(str(meta))
 			)
 			actions_box.add_child(bg_select)
 			_bodyguard_select = bg_select

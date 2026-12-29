@@ -125,6 +125,40 @@ func _run_tests() -> void:
 	_assert(panel.trigger_action("AUDIT"), "VenuePanel triggers guild-hall AUDIT button")
 	_assert(not bool(main_node.get_last_action_result().get("ok", false)), "main.tscn Day 1 guild-hall AUDIT is blocked")
 	_assert(main_node.is_feedback_visible(), "ActionFeedbackPanel shows Audit Not Due message")
+
+	# Main-scene regression: hired escort locks BOTH selectors to paid contract
+	if root_gs != null:
+		root_gs.initialize(root.get_node_or_null("/root/DataLoader"), 7777)
+		var hire_res: Dictionary = root_gs.hire_bodyguard("copper-escort")
+		_assert(bool(hire_res.get("ok", false)), "Paid copper-escort contract active")
+		panel.show_venue(cellar_data, true, "")
+		_assert(panel.choice.disabled and str(panel.choice.get_item_metadata(panel.choice.selected)) == "copper-escort", "VenuePanel contract choice locked to copper-escort")
+		_assert(panel._bodyguard_select != null and panel._bodyguard_select.disabled and str(panel._bodyguard_select.get_item_metadata(panel._bodyguard_select.selected)) == "copper-escort", "BodyguardSelect locked to copper-escort")
+		_assert(panel.trigger_action("DELVE"), "DELVE executes with locked copper-escort")
+		_assert(str(main_node.get_last_action_result().get("consumed_bodyguard_id", "")) == "copper-escort", "DELVE consumed paid copper-escort")
+
+		# Main-scene regression: 27 advances with sufficient gold -> PASS -> block contracts -> NextCycleButton -> Cycle 2 Day 1
+		root_gs.initialize(root.get_node_or_null("/root/DataLoader"), 8888)
+		root_gs.gold_cents = 450000
+		root_gs.starting_gold_cents = 450000
+		for _i in range(27):
+			root_gs.advance_slot()
+		_assert(bool(root_gs.audit_resolved_this_cycle) and not bool(root_gs.game_over), "27 HUD advances resolved Audit cleanly")
+		_assert(str(root_gs.last_audit_result.get("grade", "")) == "CLEAN PASS", "Sufficient gold resolves CLEAN PASS")
+		var gold_after_pass: int = root_gs.gold_cents
+		var blocked_track: Dictionary = root_gs.set_business_track("smithing", true)
+		_assert(not bool(blocked_track.get("ok", false)) and root_gs.gold_cents == gold_after_pass, "set_business_track blocked after pass without charging 12000c")
+		var blocked_bg: Dictionary = root_gs.hire_bodyguard("copper-escort")
+		_assert(not bool(blocked_bg.get("ok", false)) and root_gs.gold_cents == gold_after_pass, "hire_bodyguard blocked after pass")
+		panel.show_venue(main_node.player.get_venue_data("player-shop"), true, "")
+		_assert(not panel.contract.visible, "VenuePanel contract hidden after Audit resolution")
+		var next_btn: Button = main_node.get_next_cycle_button()
+		_assert(next_btn != null and next_btn.visible, "NextCycleButton visible after CLEAN PASS")
+		main_node.trigger_next_cycle()
+		_assert(root_gs.cycle == 2 and root_gs.day == 1 and root_gs.slot == "Daylight", "NextCycleButton transitions to Cycle 2 Day 1 Daylight")
+		_assert(not next_btn.visible, "NextCycleButton hides after entering Cycle 2")
+		_assert(str(hud.get_display_values().get("day", "")) == "Day 1 / 14", "HUD resets to Day 1 / 14 for Cycle 2")
+		_assert(root_gs.is_ledger_reconciled(), "Root GameState ledger reconciled through Cycle 2 transition")
 	main_node.free()
 
 	# --- AUDIT settlement parity (src/sim/audit.mjs) ---
