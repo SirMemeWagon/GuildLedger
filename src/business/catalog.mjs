@@ -219,18 +219,46 @@ export function switchBusinessTrack(state, trackId, catalog, options = {}) {
     );
   }
 
+  const nextGoldCents = currentGoldCents - costCents;
   const nextState = {
     ...state,
-    goldCents: currentGoldCents - costCents,
+    goldCents: nextGoldCents,
     businessTrackId: track.id,
     businessTrackHistory: [...(state.businessTrackHistory ?? []), track.id],
   };
+
+  let ledgerEntry = null;
+  if (costCents > 0 && Array.isArray(state.ledger)) {
+    const seq = state.nextLedgerSeq ?? state.ledger.length + 1;
+    ledgerEntry = {
+      id: `tx-${String(seq).padStart(4, '0')}`,
+      seq,
+      day: state.day ?? 1,
+      slot: state.slot ?? 'Daylight',
+      type: 'BUSINESS_TRACK_SWITCH',
+      goodId: null,
+      qty: 0,
+      unitPriceCents: 0,
+      totalCents: -costCents,
+      cogsCents: 0,
+      profitCents: 0,
+      goldBeforeCents: currentGoldCents,
+      goldAfterCents: nextGoldCents,
+      customerId: 'guild-charter',
+      note: `Business track switch: ${currentTrackId ?? 'none'} -> ${track.id} (${track.name})`,
+    };
+    nextState.ledger = [...state.ledger, ledgerEntry];
+    if (state.nextLedgerSeq !== undefined) {
+      nextState.nextLedgerSeq = seq + 1;
+    }
+  }
 
   return {
     changed: true,
     previousTrackId: currentTrackId,
     trackId: track.id,
     costCents,
+    ledgerEntry,
     state: nextState,
   };
 }

@@ -3,6 +3,15 @@
 // and Confidant scenes can all share the same state safely.
 
 import { computeWholesaleUnitCents, getGood } from './catalog.mjs';
+import { applyTrackModifiers, getBusinessTrack, loadBusinessTracks } from '../business/catalog.mjs';
+
+let _cachedBusinessTrackCatalog = null;
+function getCachedBusinessTrackCatalog() {
+  if (!_cachedBusinessTrackCatalog) {
+    _cachedBusinessTrackCatalog = loadBusinessTracks();
+  }
+  return _cachedBusinessTrackCatalog;
+}
 import { computeMarketValueCents, decideCustomerPurchase } from './demand.mjs';
 import {
   applyMultiplierCents,
@@ -144,8 +153,21 @@ export function buyStock(state, catalog, goodId, qty, context = {}) {
   }
 
   const bramRank = context.bramRank ?? state.bonds?.bram ?? 0;
+  let effectiveWholesaleRatio = context.wholesaleRatio;
+  if (effectiveWholesaleRatio === undefined && state.businessTrackId) {
+    const trackCatalog = context.businessTracks ?? getCachedBusinessTrackCatalog();
+    const activeTrack = getBusinessTrack(trackCatalog, state.businessTrackId);
+    const baseRatio =
+      bramRank >= 1
+        ? catalog.bramR1WholesaleRatio
+        : (good.wholesaleRatio ?? catalog.defaultWholesaleRatio);
+    effectiveWholesaleRatio = applyTrackModifiers(
+      { wholesaleRatio: baseRatio, category: good.category },
+      activeTrack
+    ).wholesaleRatio;
+  }
   const unitCostCents = computeWholesaleUnitCents(good, catalog, {
-    wholesaleRatio: context.wholesaleRatio,
+    wholesaleRatio: effectiveWholesaleRatio,
     bramRank,
   });
   const totalCostCents = unitCostCents * qty;

@@ -11,6 +11,8 @@ import {
   switchBusinessTrack,
   compareBusinessTracks,
 } from '../src/business/index.mjs';
+import { loadGoodsCatalog } from '../src/shop/catalog.mjs';
+import { createShopState, buyStock, getAccountingSummary } from '../src/shop/counter.mjs';
 
 const readJson = (rel) => JSON.parse(readFileSync(new URL('../' + rel, import.meta.url), 'utf8'));
 
@@ -161,5 +163,58 @@ describe('business track modifier application and atomic switching', () => {
 
     // Unknown track fails atomically.
     assert.throws(() => switchBusinessTrack(second.state, 'alchemy', catalog), /Unknown business track/);
+  });
+
+  it('records ledger-reconciled switch fees and applies track wholesale modifiers in buyStock', () => {
+    const businessCatalog = loadBusinessTracks();
+    const goodsCatalog = loadGoodsCatalog();
+
+    // Baseline buyStock with no business track active.
+    const baseShop = createShopState({ catalog: goodsCatalog, startingGoldCents: 30000 });
+    buyStock(baseShop, goodsCatalog, 'herb-tonic', 1);
+    const baseCost = 30000 - baseShop.goldCents;
+    assert.equal(baseCost, 4510);
+    assert.equal(getAccountingSummary(baseShop, goodsCatalog).reconciled, true);
+
+    // Switch smithing (0c) -> tailoring (9000c) and verify exact ledger reconciliation.
+    const shop = createShopState({ catalog: goodsCatalog, startingGoldCents: 30000 });
+    const toSmith = switchBusinessTrack(shop, 'smithing', businessCatalog);
+    assert.equal(toSmith.costCents, 0);
+    assert.equal(toSmith.ledgerEntry, null);
+
+    const toTailor = switchBusinessTrack(toSmith.state, 'tailoring', businessCatalog);
+    assert.equal(toTailor.costCents, 9000);
+    assert.equal(toTailor.state.goldCents, 21000);
+    assert.ok(toTailor.ledgerEntry);
+    assert.equal(toTailor.ledgerEntry.type, 'BUSINESS_TRACK_SWITCH');
+    assert.equal(toTailor.ledgerEntry.totalCents, -9000);
+
+    const afterSwitchSummary = getAccountingSummary(toTailor.state, goodsCatalog);
+    assert.equal(afterSwitchSummary.ledgerBalanceCents, 21000);
+    assert.equal(afterSwitchSummary.netCashFlowCents, -9000);
+    assert.equal(afterSwitchSummary.reconciled, true);
+
+    // Mining (-0.10 wholesaleRatioDelta) buys cheaper than baseline; Jeweller (+0.08) costs more.
+    const miningShop = switchBusinessTrack(
+      createShopState({ catalog: goodsCatalog, startingGoldCents: 30000 }),
+      'mining',
+      businessCatalog,
+    ).state;
+    buyStock(miningShop, goodsCatalog, 'herb-tonic', 1);
+    const miningCost = 30000 - miningShop.goldCents;
+    assert.equal(miningCost, 3960);
+    assert.ok(miningCost < baseCost);
+    assert.equal(getAccountingSummary(miningShop, goodsCatalog).reconciled, true);
+
+    const jewellerShop = switchBusinessTrack(
+      createShopState({ catalog: goodsCatalog, startingGoldCents: 30000 }),
+      'jeweller',
+      businessCatalog,
+    ).state;
+    buyStock(jewellerShop, goodsCatalog, 'herb-tonic', 1);
+    const jewellerCost = 30000 - jewellerShop.goldCents;
+    assert.equal(jewellerCost, 4950);
+    assert.ok(jewellerCost > baseCost);
+    assert.equal(getAccountingSummary(jewellerShop, goodsCatalog).reconciled, true);
   });
 });
