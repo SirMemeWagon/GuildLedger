@@ -20,6 +20,9 @@ signal move_target_changed(target: Vector2, active: bool)
 @export var camera_smoothing_speed: float = 7.0
 @export var default_spawn_venue_id: String = "player-shop"
 
+const SHOPKEEPER := "res://assets/shopkeeper.svg"
+var _portrait: Texture2D
+
 var _move_target: Vector2 = Vector2.ZERO
 var _has_move_target: bool = false
 var _pending_interact_venue_id: String = ""
@@ -32,6 +35,11 @@ var _facing: Vector2 = Vector2.DOWN
 
 
 func _ready() -> void:
+	if ResourceLoader.exists(SHOPKEEPER):
+		_portrait = load(SHOPKEEPER)
+	else:
+		# Headless runs may start before the editor imports the SVG.
+		_portrait = ImageTexture.create_from_image(Image.load_from_file(SHOPKEEPER))
 	configure_camera()
 	if _venues.is_empty():
 		var loader := get_node_or_null("/root/DataLoader")
@@ -292,15 +300,4 @@ func _update_proximity() -> void:
 
 
 func _draw() -> void:
-	# Stylized 90s hand-painted JRPG ink-outlined placeholder avatar.
-	# Ground shadow
-	draw_circle(Vector2(0, 12), 14.0, Color(0.12, 0.1, 0.08, 0.35))
-	# Ink-outlined cream cloak body
-	draw_circle(Vector2(0, 0), 15.0, Color(0.14, 0.11, 0.09))
-	draw_circle(Vector2(0, 0), 12.5, Color(0.95, 0.9, 0.78))
-	# Brass ledger satchel strap
-	draw_line(Vector2(-7, -6), Vector2(7, 8), Color(0.76, 0.56, 0.22), 3.0)
-	# Head & warm cap
-	draw_circle(Vector2(0, -14), 10.5, Color(0.14, 0.11, 0.09))
-	draw_circle(Vector2(0, -14), 8.2, Color(0.96, 0.84, 0.72))
-	draw_arc(Vector2(0, -15), 8.5, PI, TAU, 16, Color(0.25, 0.38, 0.52), 5.0)
+	draw_texture_rect(_portrait, Rect2(-24, -28, 48, 48), false)

@@ -1,11 +1,13 @@
 {
   "schemaVersion": 1,
   "taskId": "18e41391-8182-4def-b38a-ecb7add0ccfe",
-  "style": "Painterly storybook watercolor-and-gouache fantasy, golden-hour amber lighting, antique brass & cream parchment palette",
+  "style": "Sunlit Ink — 90s Hand-Painted Anime JRPG",
+  "styleId": "sunlit-ink-90s-jrpg",
   "source": "draw-cli.js (ChatGPT/Codex plan — 0 RFab tokens)",
   "assets": [
     {
       "id": "bramblewick-map",
+      "recipe": "environment",
       "path": "godot/assets/bramblewick_map.png",
       "width": 1672,
       "height": 941,
@@ -37,23 +39,25 @@
     },
     {
       "id": "brass-ledger-crest",
+      "recipe": "iconOrEmblem",
       "path": "godot/assets/brass_ledger_crest.png",
       "width": 1254,
       "height": 1254,
       "aspect": "1:1",
       "usage": "Shop crest emblem, title/loading badge, Audit seal accent",
-      "background": "#181a20 (flat dark charcoal for easy alpha cutout)",
+      "background": "Dark charcoal, target #181a20",
       "zeroText": true,
       "costRfabTokens": 0
     },
     {
       "id": "ui-icon-sheet",
+      "recipe": "iconOrEmblem",
       "path": "godot/assets/ui_icon_sheet.png",
       "width": 1672,
       "height": 941,
       "aspect": "16:9",
       "usage": "4x2 HUD/action/item icon atlas sheet (418x470px approx cell size)",
-      "background": "#181a20 (flat dark slate for easy alpha cutout)",
+      "background": "Dark charcoal, target #181a20",
       "grid": { "cols": 4, "rows": 2, "cellWidth": 418, "cellHeight": 470 },
       "zeroText": true,
       "costRfabTokens": 0,
@@ -67,6 +71,17 @@
         { "col": 2, "row": 1, "id": "warded-blade", "label": "Warded Blade / Dagger" },
         { "col": 3, "row": 1, "id": "copper-reliquary", "label": "Copper Reliquary w/ Moonstone" }
       ]
+    },
+    {
+      "id": "shopkeeper",
+      "recipe": "character",
+      "source": "Original vector art",
+      "path": "godot/assets/shopkeeper.svg",
+      "width": 192,
+      "height": 192,
+      "usage": "PlayerActor map sprite, drawn at 48 x 48",
+      "zeroText": true,
+      "costRfabTokens": 0
     }
   ]
 }

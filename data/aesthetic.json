@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "sunlit-ink-90s-jrpg",
+  "name": "Sunlit Ink — 90s Hand-Painted Anime JRPG",
+  "summary": "Hand-painted Studio Ghibli gouache and watercolor environmental warmth fused with classic Dragon Quest high-fantasy wonder and Akira Toriyama-inspired 1990s JRPG character design: bold crisp ink outlines, vibrant cel-shading, warm sunlit rim light, cerulean skies, towering cumulus clouds, and overgrown ancient shrines.",
+  "pillars": {
+    "environment": "Hand-painted gouache and watercolor background art in the style of Studio Ghibli, infused with the wild, untamed high-fantasy mystery of classic Dragon Quest. Overgrown ancient shrines, glowing magical flora, rugged jagged cliffs, and winding dirt paths under a vast cerulean sky with massive fluffy cumulus clouds. Warm dappled sunlight filtering through dense canopies, serene yet adventurous mood, rich painterly brushwork.",
+    "character": "Classic 1990s JRPG character art with Akira Toriyama-inspired proportions, sharp angular features, oversized expressive anime eyes, dynamic spiky or wind-swept hair, bold clean ink outlines, vibrant cel-shading with soft Studio Ghibli watercolor hues. Expressive heroic poses, chunky medieval fantasy gear, detailed leather straps, pouches, and ornate fantasy weapons, warm sunlit rim lighting, nostalgic hand-drawn animation cel quality.",
+    "uiAndIcons": "Crisp dark-ink outlines, vibrant flat-to-gradient 90s anime cel-shading softened with subtle watercolor wash accents. Cohesive brass, parchment cream, moss emerald, cerulean, and wax-seal crimson palette. Bold readable silhouettes with zero text baked into images.",
+    "lightingAndMood": "Cozy yet mystical golden-hour warmth balanced by crisp cerulean daylight skies and cool indigo-teal painted shadows. Never muddy, never neon cyberpunk, never photorealistic 3D CGI."
+  },
+  "palette": {
+    "sunlitSkin": "#ffdbad",
+    "inkOutline": "#231c1a",
+    "ceruleanSky": "#3f8cd6",
+    "cumulusCream": "#f7f3e8",
+    "emeraldHill": "#4d8a4b",
+    "sunlitMeadow": "#8fb858",
+    "ancientStone": "#9a9586",
+    "warmCobble": "#d6be96",
+    "terracottaRoof": "#c86544",
+    "goldenHour": "#f2b857",
+    "brassAccent": "#c9973e",
+    "parchmentCream": "#f3e6c8",
+    "waxCrimson": "#a83333",
+    "floraGlowTeal": "#5be0c2",
+    "coolShadow": "#344462",
+    "cutoutBackdrop": "#181a20"
+  },
+  "signature": "Bramblewick guild craft: repeat the two leaves of the crest sprig in brass fittings or foliage. Pair folded cream paper with a single crimson wax dot on trade goods. Reserve mint light for magic.",
+  "promptRecipes": {
+    "environment": "1990s hand-painted anime background art, Studio Ghibli gouache and watercolor warmth blended with classic Dragon Quest high-fantasy adventure, overgrown ancient stone ruins, glowing teal-mint magical flora, lush emerald hills, jagged mossy cliffs, winding sunlit dirt and cobble paths, vast cerulean sky with massive fluffy cumulus clouds, crisp hand-inked architectural accents, warm dappled golden-hour sunlight, rich painterly brushwork, nostalgic hand-painted animation frame, zero text, no letters, no labels, no logos, no photorealistic 3D CGI",
+    "character": "Classic 1990s JRPG anime character art, Akira Toriyama inspired proportions, sharp angular jawline, oversized expressive anime eyes, dynamic expressive hair, bold clean dark-brown ink outlines, vibrant cel-shading paired with soft Studio Ghibli watercolor color palette, chunky medieval fantasy gear, detailed leather straps, brass buckles, pouches, warm sunlit golden rim lighting, nostalgic hand-drawn animation cel quality, zero text, no letters, no speech bubbles, no watermark",
+    "iconOrEmblem": "Classic 1990s JRPG hand-drawn anime prop and emblem illustration, Akira Toriyama and Studio Ghibli aesthetic harmony, bold clean dark ink outlines, vibrant cel-shaded colors with subtle watercolor wash texture, warm golden-hour rim light, chunky charming medieval fantasy silhouettes, flat uniform #181a20 dark slate background for clean cutout, zero text, no letters, no numbers, no logos, no glossy 3D CGI rendering"
+  },
+  "rules": {
+    "zeroTextInArt": true,
+    "requireInkOutlines": true,
+    "forbidPhotorealism": true,
+    "forbidGlossy3DCGI": true,
+    "cutoutBackgroundHex": "#181a20",
+    "generatorPreference": "draw-cli.js (ChatGPT plan / 0 RFab tokens first)"
+  }
+}
