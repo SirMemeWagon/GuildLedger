@@ -1,0 +1,110 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
+bg_color = Color(0.16, 0.13, 0.10, 0.92)
+border_width_bottom = 2
+border_color = Color(0.76, 0.58, 0.24, 1)
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBar" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 52.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="Margin" type="MarginContainer" parent="Root/TopBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_right = 18
+
+[node name="HBox" type="HBoxContainer" parent="Root/TopBar/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="DayLabel" type="Label" parent="Root/TopBar/Margin/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.93, 0.84, 1)
+theme_override_font_sizes/font_size = 16
+text = "Day 1 / 14"
+
+[node name="SlotLabel" type="Label" parent="Root/TopBar/Margin/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Daylight"
+
+[node name="GoldLabel" type="Label" parent="Root/TopBar/Margin/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.80, 0.36, 1)
+theme_override_font_sizes/font_size = 15
+text = "Gold: 300.00g"
+
+[node name="AuditLabel" type="Label" parent="Root/TopBar/Margin/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.72, 0.64, 1)
+theme_override_font_sizes/font_size = 15
+text = "Audit: 4,000g"
+
+[node name="EconomyLabel" type="Label" parent="Root/TopBar/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+text = "Honest Trade (50) · Mood: Calm"
+
+[node name="VisitorsLabel" type="Label" parent="Root/TopBar/Margin/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.86, 0.62, 1)
+theme_override_font_sizes/font_size = 14
+text = "Visitors: 0"
+
+[node name="AdvanceButton" type="Button" parent="Root/TopBar/Margin/HBox"]
+layout_mode = 2
+text = "Next Slot"
+
+[node name="TrendBar" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 18.0
+offset_top = 58.0
+offset_right = 460.0
+offset_bottom = 84.0
+mouse_filter = 2
+
+[node name="TrendLabel" type="Label" parent="Root/TrendBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.94, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.09, 0.07, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "Trend: Calm Opening"
+
+[node name="WarningLabel" type="Label" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 58.0
+offset_right = -18.0
+offset_bottom = 84.0
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(1, 0.45, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.09, 0.07, 1)
+theme_override_constants/outline_size = 3
+text = ""

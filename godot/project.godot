@@ -13,6 +13,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 [autoload]
 
 DataLoader="*res://autoload/data_loader.gd"
+GameState="*res://autoload/game_state.gd"
 
 [display]
 
