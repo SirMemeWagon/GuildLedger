@@ -189,7 +189,9 @@ export function executeDelve(
   state,
   catalog,
   tier,
-  {
+  options = {}
+) {
+  const {
     cast = null,
     pushRoom3 = false,
     hazard = null,
@@ -198,9 +200,8 @@ export function executeDelve(
     autoAdvance = true,
     combatMode = 'avoid',
     bodyguard = null,
-    keepBodyguard = false,
-  } = {}
-) {
+  } = options;
+  const explicitAvoid = Object.hasOwn(options, 'combatMode') && combatMode === 'avoid';
   if (!['avoid', 'fight', 'bodyguard'].includes(combatMode)) {
     const err = new Error(`Unknown combatMode: ${String(combatMode)}`);
     err.code = 'INVALID_COMBAT_MODE';
@@ -209,12 +210,34 @@ export function executeDelve(
 
   let activeBodyguard = null;
   if (combatMode === 'bodyguard') {
-    activeBodyguard = bodyguard ?? state?.dungeonBodyguard ?? null;
-    if (!activeBodyguard) {
-      const err = new Error('combatMode "bodyguard" requires a hired or supplied bodyguard');
+    const liveContract = state?.dungeonBodyguard ?? null;
+    if (!liveContract || liveContract.consumed) {
+      const err = new Error('combatMode "bodyguard" requires an active, unconsumed paid contract on state');
       err.code = 'BODYGUARD_REQUIRED';
       throw err;
     }
+    if (bodyguard && bodyguard.contractId && bodyguard.contractId !== liveContract.contractId) {
+      const err = new Error('Supplied bodyguard contract does not match the active paid contract on state');
+      err.code = 'BODYGUARD_CONTRACT_MISMATCH';
+      throw err;
+    }
+    if (Array.isArray(state?.consumedBodyguardContracts) && liveContract.contractId && state.consumedBodyguardContracts.includes(liveContract.contractId)) {
+      const err = new Error('Bodyguard contract has already been consumed');
+      err.code = 'BODYGUARD_CONTRACT_CONSUMED';
+      throw err;
+    }
+    if (liveContract.ledgerEntryId && Array.isArray(state?.shop?.ledger)) {
+      const paidEntry = state.shop.ledger.find(
+        (e) => e.id === liveContract.ledgerEntryId && e.type === 'BODYGUARD_FEE' && e.totalCents < 0
+      );
+      if (!paidEntry) {
+        const err = new Error('Bodyguard contract has no matching paid BODYGUARD_FEE ledger entry');
+        err.code = 'BODYGUARD_UNPAID';
+        throw err;
+      }
+    }
+    // Always resolve stats from the live contract stored on state (never a caller copy).
+    activeBodyguard = liveContract;
   }
 
   const access = getFloorAccess(state, tier, { cast });
@@ -247,6 +270,7 @@ export function executeDelve(
   }
 
   // Optional combat adjusts effective hazard chance and rare resource access.
+  // Peaceful pushing deeper (avoid + pushRoom3 on Tier 2) adds real risk (+0.15 hazard).
   let effectiveHazardChance = activeAccess.hazardChance;
   let effectiveRecoveryRate = activeAccess.hazardRecoveryRate;
   if (combatMode === 'fight') {
@@ -254,6 +278,8 @@ export function executeDelve(
   } else if (combatMode === 'bodyguard' && activeBodyguard) {
     effectiveHazardChance = Number((effectiveHazardChance * activeBodyguard.hazardChanceMult).toFixed(4));
     effectiveRecoveryRate = Math.max(effectiveRecoveryRate, activeBodyguard.recoveryFloor ?? 0);
+  } else if (explicitAvoid && effectiveTier === 2 && pushRoom3 && floor.pushGoodId && !activeAccess.pushRoom3BonusReliable) {
+    effectiveHazardChance = Math.min(0.95, Number((effectiveHazardChance + 0.15).toFixed(4)));
   }
 
   const hazardRolled = hazard === null || hazard === undefined;
@@ -267,8 +293,10 @@ export function executeDelve(
   const safeLootCount = lootIds.length;
 
   // Under live RNG, do not double-penalize pushRoom3 by suppressing moonstone-seal
-  // AND dropping a safe-haul item on the same hazard roll. Explicit deterministic
-  // `hazard: true` without `rng` keeps legacy suppression for backwards compatibility.
+  // AND dropping a safe-haul item on the same hazard roll. Instead, peaceful pushing
+  // incurs a real hazard increase (+0.15 above) and a rare drop roll unless Tamsin's
+  // pushRoom3BonusReliable bond perk secures it. Explicit deterministic `hazard: true`
+  // without `rng` keeps legacy suppression for backwards compatibility.
   const suppressPushOnHazard =
     hazardTriggered && !hazardRolled && !activeAccess.pushRoom3BonusReliable && combatMode !== 'bodyguard';
   let rareLootObtained = false;
@@ -278,8 +306,15 @@ export function executeDelve(
     floor.pushGoodId &&
     !suppressPushOnHazard
   ) {
-    lootIds.push(floor.pushGoodId);
-    rareLootObtained = true;
+    const peacefulPushRolled =
+      explicitAvoid && hazardRolled && typeof rng === 'function' && !activeAccess.pushRoom3BonusReliable;
+    const pushSucceeded = peacefulPushRolled
+      ? rng() < Math.min(1, Math.max(0, 0.5 + (activeAccess.rareFindDelta ?? 0)))
+      : true;
+    if (pushSucceeded) {
+      lootIds.push(floor.pushGoodId);
+      rareLootObtained = true;
+    }
   } else if (
     !activeAccess.emergencyScavenge &&
     effectiveTier === 2 &&
@@ -341,7 +376,14 @@ export function executeDelve(
     }
   }
 
-  if (combatMode === 'bodyguard' && !keepBodyguard && state?.dungeonBodyguard === activeBodyguard) {
+  if (combatMode === 'bodyguard' && activeBodyguard) {
+    activeBodyguard.consumed = true;
+    if (activeBodyguard.contractId) {
+      if (!Array.isArray(state.consumedBodyguardContracts)) {
+        state.consumedBodyguardContracts = [];
+      }
+      state.consumedBodyguardContracts.push(activeBodyguard.contractId);
+    }
     state.dungeonBodyguard = null;
   }
 

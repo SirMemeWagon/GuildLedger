@@ -54,7 +54,7 @@ describe('optional combat and hireable bodyguards', () => {
     const noGuardState = makeState(catalog);
     assert.throws(
       () => executeDelve(noGuardState, catalog, 2, { combatMode: 'bodyguard' }),
-      /requires a hired or supplied bodyguard/,
+      /requires an active, unconsumed paid contract/,
     );
 
     // Rejects insufficient gold atomically.
@@ -83,5 +83,61 @@ describe('optional combat and hireable bodyguards', () => {
     assert.ok(res.lootGoodIds.includes('moonstone-seal'));
     assert.ok(res.recoveryCents > 0);
     assert.equal(state.dungeonBodyguard, null);
+
+    // Regression: replaying the returned contract copy must fail BEFORE charging or consuming a slot.
+    const goldBeforeReplay = state.shop.goldCents;
+    const actionsBeforeReplay = state.calendar.actionsRemaining;
+    const ledgerLenBeforeReplay = state.shop.ledger.length;
+    assert.throws(
+      () =>
+        executeDelve(state, catalog, 2, {
+          combatMode: 'bodyguard',
+          bodyguard: hired.bodyguard,
+          consumeSlot: true,
+        }),
+      /requires an active, unconsumed paid contract/,
+    );
+    assert.equal(state.shop.goldCents, goldBeforeReplay);
+    assert.equal(state.calendar.actionsRemaining, actionsBeforeReplay);
+    assert.equal(state.shop.ledger.length, ledgerLenBeforeReplay);
+
+    // Also verify omitting bodyguard after consumption fails cleanly.
+    assert.throws(
+      () => executeDelve(state, catalog, 2, { combatMode: 'bodyguard' }),
+      /requires an active, unconsumed paid contract/,
+    );
+  });
+
+  it('adds real hazard risk and a rare roll to peaceful avoid + pushRoom3 under live RNG', () => {
+    const catalog = loadGoodsCatalog();
+    const ordinaryState = makeState(catalog);
+    const ordinaryRes = executeDelve(ordinaryState, catalog, 2, {
+      combatMode: 'avoid',
+      pushRoom3: false,
+      rng: () => 0.9,
+    });
+
+    const pushState = makeState(catalog);
+    const pushMiss = executeDelve(pushState, catalog, 2, {
+      combatMode: 'avoid',
+      pushRoom3: true,
+      rng: () => 0.9,
+    });
+    assert.ok(pushMiss.hazardChance > ordinaryRes.hazardChance); // 0.40 > 0.25
+    assert.equal(pushMiss.rareLootObtained, false);
+    assert.ok(!pushMiss.lootGoodIds.includes('moonstone-seal'));
+
+    // With a favorable rare roll (< 0.50), peaceful push still obtains the seal (at higher hazard risk).
+    const pushHitState = makeState(catalog);
+    let i = 0;
+    const rolls = [0.95, 0.2]; // no hazard, rare roll succeeds
+    const pushHit = executeDelve(pushHitState, catalog, 2, {
+      combatMode: 'avoid',
+      pushRoom3: true,
+      rng: () => rolls[i++],
+    });
+    assert.equal(pushHit.hazard, false);
+    assert.equal(pushHit.rareLootObtained, true);
+    assert.ok(pushHit.lootGoodIds.includes('moonstone-seal'));
   });
 });

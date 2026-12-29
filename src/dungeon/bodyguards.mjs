@@ -1,6 +1,7 @@
 // Hireable dungeon bodyguards so players can keep combat optional while
 // safely pursuing rarer resources from higher-risk Vault rooms.
 
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -109,6 +110,9 @@ export function hireBodyguard(state, bodyguardId, { catalog = null } = {}) {
 
   state.dungeonBodyguard = {
     ...bg,
+    contractId: randomUUID(),
+    ledgerEntryId: record.id,
+    consumed: false,
     hiredDay: state.shop.day ?? state.calendar?.day ?? 1,
     hiredSlot: state.shop.slot ?? state.calendar?.slot ?? 'DAYLIGHT',
   };
