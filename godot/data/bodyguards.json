@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "bodyguards": [
+    {
+      "id": "copper-escort",
+      "name": "Copper-Badge Escort",
+      "feeCents": 8000,
+      "tier": 1,
+      "hazardChanceMult": 0.65,
+      "rareBonusChance": 0.15,
+      "guaranteesRare": false,
+      "recoveryFloor": 0.0,
+      "role": "Budget mercenary who wards off light cellar vermin while you scavenge.",
+      "guildNote": "Recommended for early Whispering Cellar runs."
+    },
+    {
+      "id": "shieldbearer",
+      "name": "Iron Lantern Shieldbearer",
+      "feeCents": 15000,
+      "tier": 2,
+      "hazardChanceMult": 0.35,
+      "rareBonusChance": 0.35,
+      "guaranteesRare": true,
+      "recoveryFloor": 0.25,
+      "role": "Seasoned frontline guard who clears Sunken Vault guardians so rare seals can be claimed safely.",
+      "guildNote": "Best value when pushing for Moonstone Seals without fighting yourself."
+    },
+    {
+      "id": "vault-veteran",
+      "name": "Retired Vault Veteran",
+      "feeCents": 24000,
+      "tier": 2,
+      "hazardChanceMult": 0.15,
+      "rareBonusChance": 0.6,
+      "guaranteesRare": true,
+      "recoveryFloor": 0.5,
+      "role": "Former charter delver with unmatched hazard instinct and salvage discipline.",
+      "guildNote": "Minimizes losses on high-value luxury and arcane expeditions."
+    }
+  ]
+}

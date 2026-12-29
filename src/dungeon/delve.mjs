@@ -153,8 +153,34 @@ export function executeDelve(
   state,
   catalog,
   tier,
-  { cast = null, pushRoom3 = false, hazard = null, rng = null, consumeSlot = false, autoAdvance = true } = {}
+  {
+    cast = null,
+    pushRoom3 = false,
+    hazard = null,
+    rng = null,
+    consumeSlot = false,
+    autoAdvance = true,
+    combatMode = 'avoid',
+    bodyguard = null,
+    keepBodyguard = false,
+  } = {}
 ) {
+  if (!['avoid', 'fight', 'bodyguard'].includes(combatMode)) {
+    const err = new Error(`Unknown combatMode: ${String(combatMode)}`);
+    err.code = 'INVALID_COMBAT_MODE';
+    throw err;
+  }
+
+  let activeBodyguard = null;
+  if (combatMode === 'bodyguard') {
+    activeBodyguard = bodyguard ?? state?.dungeonBodyguard ?? null;
+    if (!activeBodyguard) {
+      const err = new Error('combatMode "bodyguard" requires a hired or supplied bodyguard');
+      err.code = 'BODYGUARD_REQUIRED';
+      throw err;
+    }
+  }
+
   const access = getFloorAccess(state, tier, { cast });
   if (!access.unlocked) {
     const err = new Error(`Dungeon tier ${tier} (${access.name}) is locked`);
@@ -184,9 +210,19 @@ export function executeDelve(
     });
   }
 
+  // Optional combat adjusts effective hazard chance and rare resource access.
+  let effectiveHazardChance = activeAccess.hazardChance;
+  let effectiveRecoveryRate = activeAccess.hazardRecoveryRate;
+  if (combatMode === 'fight') {
+    effectiveHazardChance = Math.min(0.95, Number((effectiveHazardChance * 1.35).toFixed(4)));
+  } else if (combatMode === 'bodyguard' && activeBodyguard) {
+    effectiveHazardChance = Number((effectiveHazardChance * activeBodyguard.hazardChanceMult).toFixed(4));
+    effectiveRecoveryRate = Math.max(effectiveRecoveryRate, activeBodyguard.recoveryFloor ?? 0);
+  }
+
   const hazardRolled = hazard === null || hazard === undefined;
   const hazardTriggered = hazardRolled
-    ? (typeof rng === 'function' ? rng() < activeAccess.hazardChance : false)
+    ? (typeof rng === 'function' ? rng() < effectiveHazardChance : false)
     : Boolean(hazard);
 
   const lootIds = activeAccess.emergencyScavenge
@@ -198,7 +234,8 @@ export function executeDelve(
   // AND dropping a safe-haul item on the same hazard roll. Explicit deterministic
   // `hazard: true` without `rng` keeps legacy suppression for backwards compatibility.
   const suppressPushOnHazard =
-    hazardTriggered && !hazardRolled && !activeAccess.pushRoom3BonusReliable;
+    hazardTriggered && !hazardRolled && !activeAccess.pushRoom3BonusReliable && combatMode !== 'bodyguard';
+  let rareLootObtained = false;
   if (
     effectiveTier === 2 &&
     pushRoom3 &&
@@ -206,6 +243,28 @@ export function executeDelve(
     !suppressPushOnHazard
   ) {
     lootIds.push(floor.pushGoodId);
+    rareLootObtained = true;
+  } else if (
+    !activeAccess.emergencyScavenge &&
+    effectiveTier === 2 &&
+    floor.pushGoodId &&
+    !rareLootObtained
+  ) {
+    if (combatMode === 'bodyguard' && activeBodyguard) {
+      const wonRare = activeBodyguard.guaranteesRare
+        ? true
+        : (typeof rng === 'function' ? rng() < activeBodyguard.rareBonusChance : false);
+      if (wonRare) {
+        lootIds.push(floor.pushGoodId);
+        rareLootObtained = true;
+      }
+    } else if (combatMode === 'fight') {
+      const wonRare = typeof rng === 'function' ? rng() < 0.35 : !hazardTriggered;
+      if (wonRare) {
+        lootIds.push(floor.pushGoodId);
+        rareLootObtained = true;
+      }
+    }
   }
 
   if (!activeAccess.emergencyScavenge && activeAccess.bonusLootItems > 0 && activeAccess.bonusGoodId) {
@@ -224,18 +283,22 @@ export function executeDelve(
         ? Math.floor(rng() * Math.min(safeLootCount, lootIds.length))
         : 1;
     droppedGoodId = lootIds.splice(dropIndex, 1)[0];
-    if (activeAccess.hazardRecoveryRate > 0) {
+    if (effectiveRecoveryRate > 0) {
       const droppedGood = getGood(catalog, droppedGoodId);
-      recoveryCents = Math.floor(droppedGood.baseCents * activeAccess.hazardRecoveryRate);
+      recoveryCents = Math.floor(droppedGood.baseCents * effectiveRecoveryRate);
       if (recoveryCents > 0) {
         appendDungeonLedger(state.shop, {
           type: 'DELVE_RECOVERY',
           amountCents: recoveryCents,
           goodId: droppedGoodId,
-          note: `Hazard salvage recovery: ${droppedGood.name} (${Math.round(activeAccess.hazardRecoveryRate * 100)}%)`,
+          note: `Hazard salvage recovery: ${droppedGood.name} (${Math.round(effectiveRecoveryRate * 100)}%)`,
         });
       }
     }
+  }
+
+  if (combatMode === 'bodyguard' && !keepBodyguard && state?.dungeonBodyguard === activeBodyguard) {
+    state.dungeonBodyguard = null;
   }
 
   const lootItems = lootIds.map((goodId) => ({ goodId, qty: 1, unitCostCents: 0 }));
@@ -254,9 +317,13 @@ export function executeDelve(
     feeChargedCents,
     discountCents: activeAccess.discountCents,
     emergencyScavenge: activeAccess.emergencyScavenge,
+    combatMode,
+    combatResolvedBy: combatMode === 'bodyguard' ? activeBodyguard.id : (combatMode === 'fight' ? 'player' : 'none'),
+    bodyguardId: activeBodyguard ? activeBodyguard.id : null,
+    rareLootObtained,
     hazard: hazardTriggered,
     hazardRolled,
-    hazardChance: activeAccess.hazardChance,
+    hazardChance: effectiveHazardChance,
     droppedGoodId,
     recoveryCents,
     lootGoodIds: lootIds,

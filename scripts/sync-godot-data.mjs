@@ -22,6 +22,7 @@ export const SYNC_FILES = [
   'audit-cycle-1.json',
   'aesthetic.json',
   'business-tracks.json',
+  'bodyguards.json',
 ];
 
 function sha256(filePath) {
