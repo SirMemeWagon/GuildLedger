@@ -24,6 +24,7 @@ export const SYNC_FILES = [
   'business-tracks.json',
   'bodyguards.json',
   'legacy.json',
+  'magic.json',
 ];
 
 function sha256(filePath) {

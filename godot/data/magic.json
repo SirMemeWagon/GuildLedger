@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "id": "bramblewick-mundane-magic",
+  "title": "Mundane Shop Magic & Unpredictable Drift",
+  "philosophy": "Magic in Bramblewick is poorly understood and quietly capricious. Pushing spells beyond ordinary comfort invites Vault drift and strange misfires, so guildfolk restrict it to small, practical shop charms—warm kettles, dry shelves, steady scales, and blue-flame warning lamps.",
+  "rules": {
+    "visualAccentHex": "#5be0c2",
+    "baseFatiguePerRepeatCast": 0.08,
+    "maxDriftRisk": 0.85,
+    "minDriftRisk": 0.02,
+    "enchantingTrackStabilityBonus": 0.04,
+    "highSpellWarning": "Grand evocations, teleportation, and weather-bending are banned under Guild caution—not out of fear of rivals, but because every major ritual wakes the Hollow Throat."
+  },
+  "charms": [
+    {
+      "id": "warm-cup-cozy",
+      "name": "Kettle-Breath Coaster",
+      "kind": "shop-comfort",
+      "manaCostNote": "One pinch of hearth ash",
+      "baseDriftRisk": 0.05,
+      "effectSummary": "Keeps tea warm and softens counter haggling nerves.",
+      "modifiers": { "acceptBonus": 0.03, "valuationBonus": 0.0, "visitorDelta": 0 },
+      "quirkIds": ["lukewarm-kettle", "harmless-sparks"]
+    },
+    {
+      "id": "dust-sweep-broom",
+      "name": "Bristle-Hum Broom",
+      "kind": "shop-upkeep",
+      "manaCostNote": "Humming a three-note tune",
+      "baseDriftRisk": 0.06,
+      "effectSummary": "Keeps shelves crisp and dust-free so displayed goods shine.",
+      "modifiers": { "acceptBonus": 0.0, "valuationBonus": 0.02, "visitorDelta": 0 },
+      "quirkIds": ["wandering-dust", "harmless-sparks"]
+    },
+    {
+      "id": "scale-whisper",
+      "name": "Penny-Balance Hush",
+      "kind": "shop-appraisal",
+      "manaCostNote": "A single rubbed copper penny",
+      "baseDriftRisk": 0.12,
+      "effectSummary": "Steadies brass scales and catches hairline flaws in glass or coin.",
+      "modifiers": { "acceptBonus": 0.02, "valuationBonus": 0.02, "visitorDelta": 0 },
+      "quirkIds": ["chattering-scales", "harmless-sparks"]
+    },
+    {
+      "id": "damp-ward-bell",
+      "name": "Dry-Lintel Chime",
+      "kind": "shop-preservation",
+      "manaCostNote": "One soft strike at Dawn",
+      "baseDriftRisk": 0.1,
+      "effectSummary": "Drives cellar damp off stored blades, cloth, and apothecary corks.",
+      "modifiers": { "acceptBonus": 0.0, "valuationBonus": 0.02, "visitorDelta": 0 },
+      "quirkIds": ["wandering-dust", "chattering-scales"]
+    },
+    {
+      "id": "wax-bloom-seal",
+      "name": "Bloom-Stamp Seal",
+      "kind": "shop-presentation",
+      "manaCostNote": "Warm candle drippings",
+      "baseDriftRisk": 0.14,
+      "effectSummary": "Sets crisp crimson sprig seals quickly, catching passersby's eyes.",
+      "modifiers": { "acceptBonus": 0.01, "valuationBonus": 0.0, "visitorDelta": 1 },
+      "quirkIds": ["backwards-wax", "harmless-sparks"]
+    },
+    {
+      "id": "blue-wick-lantern",
+      "name": "Steady Blue-Wick",
+      "kind": "vault-ward",
+      "manaCostNote": "Tallow mixed with dried sunbloom",
+      "baseDriftRisk": 0.18,
+      "effectSummary": "Calms Dusk shoppers and bends blue if Vault vapor drifts up the lane.",
+      "modifiers": { "acceptBonus": 0.03, "valuationBonus": 0.0, "visitorDelta": 0 },
+      "quirkIds": ["overbright-wick", "harmless-sparks"]
+    }
+  ],
+  "quirks": [
+    {
+      "id": "harmless-sparks",
+      "name": "Mint Motes",
+      "severity": "harmless",
+      "description": "Tiny mint-teal sparks hop across the brass counter; shoppers laugh and linger.",
+      "modifiers": { "acceptBonus": 0.01, "valuationBonus": 0.0, "visitorDelta": 0 },
+      "omenTriggered": false
+    },
+    {
+      "id": "lukewarm-kettle",
+      "name": "Sulked Kettle",
+      "severity": "minor",
+      "description": "The coaster cools the cup instead of warming it, leaving buyers slightly impatient.",
+      "modifiers": { "acceptBonus": -0.02, "valuationBonus": 0.0, "visitorDelta": 0 },
+      "omenTriggered": false
+    },
+    {
+      "id": "chattering-scales",
+      "name": "Chattering Scales",
+      "severity": "minor",
+      "description": "The brass pans hum a flat note out of key, making cautious buyers double-check prices.",
+      "modifiers": { "acceptBonus": 0.0, "valuationBonus": -0.03, "visitorDelta": 0 },
+      "omenTriggered": false
+    },
+    {
+      "id": "wandering-dust",
+      "name": "Spiral Dust",
+      "severity": "harmless",
+      "description": "Swept lint gathers into a tidy spiral on the doorstep and refuses to leave until Dusk.",
+      "modifiers": { "acceptBonus": 0.0, "valuationBonus": 0.0, "visitorDelta": 0 },
+      "omenTriggered": false
+    },
+    {
+      "id": "backwards-wax",
+      "name": "Reversed Sprig",
+      "severity": "harmless",
+      "description": "The wax seal stamps its two leaves upside down; oddities collectors smile anyway.",
+      "modifiers": { "acceptBonus": 0.0, "valuationBonus": 0.01, "visitorDelta": 0 },
+      "omenTriggered": false
+    },
+    {
+      "id": "overbright-wick",
+      "name": "Vault Flare",
+      "severity": "omen",
+      "description": "The lantern flashes sharp mint-bright, reminding everyone on the plaza how thin the stone is below.",
+      "modifiers": { "acceptBonus": -0.03, "valuationBonus": 0.0, "visitorDelta": 0 },
+      "omenTriggered": true
+    }
+  ]
+}
