@@ -54,11 +54,21 @@ export function validateLegacyConfig(raw) {
     if (lifeStagesById.has(s.id)) {
       throw new Error(`Duplicate life stage id: "${s.id}"`);
     }
-    if (s.maxAge < 18 && s.romanceEligible) {
-      throw new Error(`Underage life stage "${s.id}" cannot be romanceEligible`);
+    if (!Number.isSafeInteger(s.minAge) || s.minAge < 0) {
+      throw new RangeError(`lifeStages[${s.id}].minAge must be a non-negative integer`);
     }
-    if (s.maxAge < 18 && s.canInherit) {
-      throw new Error(`Underage life stage "${s.id}" cannot be allowed to inherit`);
+    if (!Number.isSafeInteger(s.maxAge) || s.maxAge < s.minAge) {
+      throw new RangeError(`lifeStages[${s.id}].maxAge must be an integer >= minAge`);
+    }
+    if (s.romanceEligible && s.minAge < cal.minRomanceAge) {
+      throw new Error(
+        `Life stage "${s.id}" (minAge ${s.minAge}) cannot be romanceEligible below minRomanceAge (${cal.minRomanceAge})`
+      );
+    }
+    if (s.canInherit && s.minAge < cal.minHeirAge) {
+      throw new Error(
+        `Life stage "${s.id}" (minAge ${s.minAge}) cannot allow inheritance below minHeirAge (${cal.minHeirAge})`
+      );
     }
     const frozen = Object.freeze({
       ...s,
@@ -68,6 +78,24 @@ export function validateLegacyConfig(raw) {
     lifeStages.push(frozen);
   }
   lifeStages.sort((a, b) => a.minAge - b.minAge);
+
+  if (lifeStages[0].minAge !== 0) {
+    throw new RangeError(`lifeStages must start at minAge 0, got ${lifeStages[0].minAge}`);
+  }
+  for (let i = 1; i < lifeStages.length; i += 1) {
+    const prev = lifeStages[i - 1];
+    const curr = lifeStages[i];
+    if (curr.minAge < prev.maxAge + 1) {
+      throw new RangeError(
+        `Overlapping life stages: "${prev.id}" (${prev.minAge}-${prev.maxAge}) and "${curr.id}" (${curr.minAge}-${curr.maxAge})`
+      );
+    }
+    if (curr.minAge > prev.maxAge + 1) {
+      throw new RangeError(
+        `Gap between life stages: "${prev.id}" ends at ${prev.maxAge} and "${curr.id}" starts at ${curr.minAge}`
+      );
+    }
+  }
 
   const traitsById = new Map();
   const traits = [];
@@ -123,5 +151,9 @@ export function getLifeStage(config, ageYears) {
       return stage;
     }
   }
-  return config.lifeStages[config.lifeStages.length - 1];
+  const last = config.lifeStages[config.lifeStages.length - 1];
+  if (last && whole > last.maxAge) {
+    return last;
+  }
+  throw new RangeError(`No life stage matches age ${whole}`);
 }

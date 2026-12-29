@@ -103,60 +103,63 @@ export function advanceLegacyCycles(state, config, deltaCycles = 1) {
   const cpy = config.calendar.cyclesPerYear;
   const events = [];
 
-  state.currentCycle += deltaCycles;
+  // Step one cycle at a time so batch and single-cycle advances emit identical milestones at exact cycles.
+  for (let step = 0; step < deltaCycles; step += 1) {
+    state.currentCycle += 1;
 
-  // Age active shopkeeper
-  const keeper = state.activeShopkeeper;
-  keeper.ageCycles += deltaCycles;
-  const prevKeeperStage = keeper.lifeStageId;
-  keeper.ageYears = ageFromCycles(keeper.ageCycles, cpy);
-  keeper.lifeStageId = getLifeStage(config, keeper.ageYears).id;
-  if (keeper.lifeStageId !== prevKeeperStage) {
-    const ev = {
-      cycle: state.currentCycle,
-      type: 'stage_up',
-      personId: keeper.id,
-      personName: keeper.name,
-      fromStage: prevKeeperStage,
-      toStage: keeper.lifeStageId,
-      ageYears: keeper.ageYears,
-    };
-    state.milestones.push(ev);
-    events.push(ev);
-  }
-  if (
-    keeper.ageYears >= config.calendar.elderThresholdAge &&
-    !state.milestones.some((m) => m.type === 'elder_reached' && m.personId === keeper.id)
-  ) {
-    const ev = {
-      cycle: state.currentCycle,
-      type: 'elder_reached',
-      personId: keeper.id,
-      personName: keeper.name,
-      ageYears: keeper.ageYears,
-    };
-    state.milestones.push(ev);
-    events.push(ev);
-  }
-
-  // Age every child
-  for (const child of state.children) {
-    child.ageCycles += deltaCycles;
-    const prevStage = child.lifeStageId;
-    child.ageYears = ageFromCycles(child.ageCycles, cpy);
-    child.lifeStageId = getLifeStage(config, child.ageYears).id;
-    if (child.lifeStageId !== prevStage) {
+    // Age active shopkeeper
+    const keeper = state.activeShopkeeper;
+    keeper.ageCycles += 1;
+    const prevKeeperStage = keeper.lifeStageId;
+    keeper.ageYears = ageFromCycles(keeper.ageCycles, cpy);
+    keeper.lifeStageId = getLifeStage(config, keeper.ageYears).id;
+    if (keeper.lifeStageId !== prevKeeperStage) {
       const ev = {
         cycle: state.currentCycle,
         type: 'stage_up',
-        personId: child.id,
-        personName: child.name,
-        fromStage: prevStage,
-        toStage: child.lifeStageId,
-        ageYears: child.ageYears,
+        personId: keeper.id,
+        personName: keeper.name,
+        fromStage: prevKeeperStage,
+        toStage: keeper.lifeStageId,
+        ageYears: keeper.ageYears,
       };
       state.milestones.push(ev);
       events.push(ev);
+    }
+    if (
+      keeper.ageYears >= config.calendar.elderThresholdAge &&
+      !state.milestones.some((m) => m.type === 'elder_reached' && m.personId === keeper.id)
+    ) {
+      const ev = {
+        cycle: state.currentCycle,
+        type: 'elder_reached',
+        personId: keeper.id,
+        personName: keeper.name,
+        ageYears: keeper.ageYears,
+      };
+      state.milestones.push(ev);
+      events.push(ev);
+    }
+
+    // Age every child
+    for (const child of state.children) {
+      child.ageCycles += 1;
+      const prevStage = child.lifeStageId;
+      child.ageYears = ageFromCycles(child.ageCycles, cpy);
+      child.lifeStageId = getLifeStage(config, child.ageYears).id;
+      if (child.lifeStageId !== prevStage) {
+        const ev = {
+          cycle: state.currentCycle,
+          type: 'stage_up',
+          personId: child.id,
+          personName: child.name,
+          fromStage: prevStage,
+          toStage: child.lifeStageId,
+          ageYears: child.ageYears,
+        };
+        state.milestones.push(ev);
+        events.push(ev);
+      }
     }
   }
 
@@ -183,14 +186,20 @@ export function getLegacyHouseholdBonuses(state, config) {
     counterValuationBonus: Number(counterValuationBonus.toFixed(4)),
     auditReliefCents,
     eligibleHeirs: state.children
-      .filter((c) => getLifeStage(config, c.ageYears).canInherit)
+      .filter(
+        (c) =>
+          c.generationBorn === state.generation &&
+          getLifeStage(config, c.ageYears).canInherit &&
+          c.ageYears >= config.calendar.minHeirAge
+      )
       .map((c) => c.id),
   };
 }
 
 /**
- * Atomically pass The Brass Ledger to an eligible adult child (age >= minHeirAge).
- * Throws without mutating state if the heir is missing or underage.
+ * Atomically pass The Brass Ledger to an eligible adult child (age >= minHeirAge)
+ * born to the current generation. Throws without mutating state if the heir is
+ * missing, underage, or from a different generation (e.g. a sibling).
  */
 export function passLedgerToHeir(
   state,
@@ -205,6 +214,13 @@ export function passLedgerToHeir(
     throw err;
   }
   const heir = state.children[heirIndex];
+  if (heir.generationBorn !== state.generation) {
+    const err = new Error(
+      `Child "${heir.name}" (born to generation ${heir.generationBorn}) cannot inherit from generation ${state.generation}`
+    );
+    err.code = 'HEIR_WRONG_GENERATION';
+    throw err;
+  }
   const stage = getLifeStage(config, heir.ageYears);
   if (!stage.canInherit || heir.ageYears < config.calendar.minHeirAge) {
     const err = new Error(

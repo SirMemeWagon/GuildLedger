@@ -45,7 +45,7 @@ describe('legacy config and Godot parity', () => {
     assert.equal(getLifeStage(config, 18).canInherit, true);
   });
 
-  it('rejects underage romance or inheritance stages in malformed configs', () => {
+  it('rejects underage romance/inheritance stages, gaps, overlaps, and unmatched getLifeStage fallback', () => {
     const raw = JSON.parse(readFileSync(DATA_LEGACY_PATH, 'utf8'));
     assert.throws(
       () =>
@@ -65,7 +65,84 @@ describe('legacy config and Godot parity', () => {
             s.id === 'apprentice' ? { ...s, canInherit: true } : s
           ),
         }),
-      /cannot be allowed to inherit/
+      /cannot allow inheritance/
+    );
+    assert.throws(
+      () =>
+        validateLegacyConfig({
+          ...raw,
+          lifeStages: raw.lifeStages.map((s) =>
+            s.id === 'youth' ? { ...s, maxAge: 16 } : s
+          ),
+        }),
+      /Gap between life stages/
+    );
+    assert.throws(
+      () =>
+        validateLegacyConfig({
+          ...raw,
+          lifeStages: raw.lifeStages.map((s) =>
+            s.id === 'child' ? { ...s, maxAge: 8 } : s
+          ),
+        }),
+      /Overlapping life stages/
+    );
+    assert.throws(
+      () =>
+        getLifeStage(
+          {
+            ...config,
+            lifeStages: config.lifeStages.map((s) =>
+              s.id === 'youth' ? { ...s, maxAge: 16 } : s
+            ),
+          },
+          17
+        ),
+      /No life stage matches age 17/
+    );
+  });
+
+  it('prevents siblings from succeeding each other into generation 3 and preserves state on rejection', () => {
+    const state = createLegacyState(config, { founderName: 'Rowan Ledger', founderAge: 24 });
+    addChild(state, config, { id: 'sib-a', name: 'Asha Ledger', otherParentId: 'orin' });
+    addChild(state, config, { id: 'sib-b', name: 'Bram Ledger', otherParentId: 'orin' });
+    advanceLegacyCycles(state, config, 72);
+
+    assert.deepEqual(getLegacyHouseholdBonuses(state, config).eligibleHeirs, ['sib-a', 'sib-b']);
+    passLedgerToHeir(state, config, 'sib-a', { goldCents: 100000 });
+    assert.equal(state.generation, 2);
+    assert.deepEqual(getLegacyHouseholdBonuses(state, config).eligibleHeirs, []);
+
+    const beforeSnapshot = JSON.stringify(state);
+    assert.throws(
+      () => passLedgerToHeir(state, config, 'sib-b', { goldCents: 100000 }),
+      (err) => err.code === 'HEIR_WRONG_GENERATION'
+    );
+    assert.equal(JSON.stringify(state), beforeSnapshot);
+  });
+
+  it('emits identical stage milestones at exact cycles for batch 72-cycle and single-step advances', () => {
+    const batchState = createLegacyState(config, { founderName: 'Rowan Ledger', founderAge: 24 });
+    const stepState = createLegacyState(config, { founderName: 'Rowan Ledger', founderAge: 24 });
+    addChild(batchState, config, { id: 'kid', name: 'Mira Ledger' });
+    addChild(stepState, config, { id: 'kid', name: 'Mira Ledger' });
+
+    const batchEvents = advanceLegacyCycles(batchState, config, 72);
+    const stepEvents = [];
+    for (let i = 0; i < 72; i += 1) {
+      stepEvents.push(...advanceLegacyCycles(stepState, config, 1));
+    }
+
+    assert.deepEqual(batchEvents, stepEvents);
+    assert.deepEqual(batchState.milestones, stepState.milestones);
+    assert.deepEqual(
+      batchEvents.map((e) => [e.toStage, e.cycle]),
+      [
+        ['child', 13],
+        ['apprentice', 33],
+        ['youth', 57],
+        ['adult', 73],
+      ]
     );
   });
 });
