@@ -3,6 +3,8 @@
 A fantasy shop-management and calendar-driven social sim fusing the risk/reward counter haggling of *Recettear* with the tight deadline loop of *Persona*.
 
 ## Key Docs
+- [Master Lore Bible](docs/lore-bible.md)
+- [Town History, Mysteries & Ancient Threats](docs/town-history-and-mysteries.md)
 - [Day Loop & Audit Calendar (Locked Spec v1.0)](docs/day-loop-and-audit-calendar.md)
 - [Town Cast & First Audit](docs/town-cast-and-first-audit.md)
 - [Extended Cast Bible (18 Characters)](docs/extended-cast-bible.md)
