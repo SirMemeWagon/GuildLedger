@@ -93,8 +93,8 @@ See [`docs/town-layout.md`](town-layout.md) for the full map graph, coordinates,
 - **Cycle 1 Reckoning (Day 14 Dusk):** Gross liquid target is **`4,000.00g`**, reduced by **`80.00g` per core Confidant bond rank** (capped at `15%` / **`600.00g`**).
 - **`HONORARY PASS` (`>= 125%` of Due):** Earns Guild prestige and public confidence across Guild Square.
 - **`CLEAN PASS` (`>= 100%` of Due):** Keeps shutters open cleanly with no penalty.
-- **`PROBATION (GRACE)` (`>= 85%` of Due with Bram R2 token):** Lord Bramwell invokes an Ashcroft voucher, rolling the shortfall onto Cycle `c + 1` at `1.20×` interest.
-- **`PROBATION (PAWN)` (shortfall covered by emergency `50%` pawn liquidation):** Applies a `+5%` Cycle 2 surcharge, `110g` stipend, and **Final Notice**—meaning a second missed reckoning triggers foreclosure.
+- **`PROBATION (PAWN)` (shortfall covered by emergency `50%` pawn liquidation):** Evaluated **before** Grace. When liquid gold plus pawnable stock (liquidated lowest base value first at `50%`) covers `Due`, applies a `+5%` next-cycle surcharge, `110g` working-capital stipend, and **Final Notice**—any shortfall at the next Audit triggers foreclosure.
+- **`PROBATION (GRACE)` (`>= 85%` of Due with unused Bram R2 token):** Triggered **only** when emergency pawn cannot cover the shortfall and liquid gold reaches at least `85%` of `Due`. Consumes Lord Bramwell's Ashcroft voucher token, rolls the shortfall onto Cycle `c + 1` at `1.20×` interest, and sets **Final Notice**—any shortfall at the next Audit triggers foreclosure.
 - **`GAME_OVER` (`FAIL`):** The Brass Ledger is shuttered and the Lower Market ward faces buyout by Auditor Corvus's monopoly deeds.
 
 ### Ashcroft House Library & Bram R2 Gate
