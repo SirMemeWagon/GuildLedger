@@ -20,13 +20,17 @@ export function computeDriftRisk(
 
 /**
  * Cast a mundane shop charm with optional Vault tide pressure & daily repeat fatigue.
- * Always deterministic when a seeded `rng` function returning [0, 1) is provided.
+ * Uses `Math.random` by default so drift risk behaves unpredictably in live play;
+ * pass a seeded `rng` function returning [0, 1) for deterministic tests or runs.
  */
 export function castShopCharm(
   config,
   charmId,
-  { rng = () => 0.99, castsToday = 0, tidePressure = 0, enchantedTrack = false } = {}
+  { rng = Math.random, castsToday = 0, tidePressure = 0, enchantedTrack = false } = {}
 ) {
+  if (typeof rng !== 'function') {
+    throw new TypeError('castShopCharm rng must be a function returning [0, 1)');
+  }
   const charm = getCharm(config, charmId);
   const driftRisk = computeDriftRisk(config, charm, {
     castsToday,

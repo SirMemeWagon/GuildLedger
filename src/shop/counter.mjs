@@ -4,6 +4,74 @@
 
 import { computeWholesaleUnitCents, getGood } from './catalog.mjs';
 import { applyTrackModifiers, getBusinessTrack, loadBusinessTracks } from '../business/catalog.mjs';
+import { loadMagicConfig } from '../magic/catalog.mjs';
+import { aggregateCharmModifiers, castShopCharm } from '../magic/engine.mjs';
+
+let _cachedMagicConfig = null;
+function getCachedMagicConfig() {
+  if (!_cachedMagicConfig) {
+    _cachedMagicConfig = loadMagicConfig();
+  }
+  return _cachedMagicConfig;
+}
+
+export function createEmptyMagicState() {
+  return {
+    castsToday: 0,
+    activeCharms: [],
+    activeModifiers: {
+      acceptBonus: 0,
+      valuationBonus: 0,
+      visitorDelta: 0,
+      quirksCount: 0,
+      omenTriggered: false,
+    },
+    quirksToday: [],
+  };
+}
+
+export function resetDailyShopMagic(state) {
+  state.magic = createEmptyMagicState();
+  return state.magic;
+}
+
+/**
+ * Cast a mundane shop charm inside the active shop state.
+ * Tracks daily repeat casts for fatigue, aggregates active modifiers, and surfaces quirks/omens.
+ */
+export function castCharmInShop(
+  state,
+  charmId,
+  { magicConfig = null, rng = Math.random, tidePressure = 0, enchantedTrack = null } = {}
+) {
+  if (!state.magic) {
+    state.magic = createEmptyMagicState();
+  }
+  const config = magicConfig ?? getCachedMagicConfig();
+  const isEnchanted = enchantedTrack ?? state.businessTrackId === 'enchanting';
+  const result = castShopCharm(config, charmId, {
+    rng,
+    castsToday: state.magic.castsToday,
+    tidePressure,
+    enchantedTrack: isEnchanted,
+  });
+
+  state.magic.castsToday += 1;
+  state.magic.activeCharms.push(result);
+  state.magic.activeModifiers = aggregateCharmModifiers(state.magic.activeCharms);
+  if (result.outcome === 'quirk' && result.quirk) {
+    state.magic.quirksToday.push({
+      charmId: result.charmId,
+      charmName: result.charmName,
+      quirkId: result.quirk.id,
+      quirkName: result.quirk.name,
+      severity: result.quirk.severity,
+      description: result.quirk.description,
+      omenTriggered: result.omenTriggered,
+    });
+  }
+  return result;
+}
 
 let _cachedBusinessTrackCatalog = null;
 function getCachedBusinessTrackCatalog() {
@@ -125,6 +193,7 @@ export function createShopState({
     rareStockUnlocked: [],
     enforceRareStockGating: false,
     countersToday: 0,
+    magic: createEmptyMagicState(),
     ledger: [],
     metrics: {
       grossRevenueCents: 0,
@@ -339,6 +408,7 @@ export function serveBasket(state, catalog, basket, context = {}) {
   const trend = context.trend ?? state.trend;
   const seraRank = context.seraRank ?? state.bonds?.sera ?? 0;
   const activeTrack = resolveActiveBusinessTrack(state, context);
+  const magicModifiers = context.magic ?? state.magic?.activeModifiers ?? null;
 
   // Validate total requested quantities per good upfront for atomicity.
   const plannedQtyByGood = new Map();
@@ -494,6 +564,7 @@ export function serveCustomer(state, catalog, customer, context = {}) {
   const trend = context.trend ?? state.trend;
   const seraRank = context.seraRank ?? state.bonds?.sera ?? 0;
   const activeTrack = resolveActiveBusinessTrack(state, context);
+  const magicModifiers = context.magic ?? state.magic?.activeModifiers ?? null;
   let remainingBudget =
     customer.budgetCents !== undefined ? assertNonNegativeInt(customer.budgetCents, 'customer.budgetCents') : Infinity;
 
@@ -530,6 +601,7 @@ export function serveCustomer(state, catalog, customer, context = {}) {
       seraRank,
       roll,
       track: activeTrack,
+      magic: magicModifiers,
     });
 
     if (!decision.buys) {
@@ -656,6 +728,8 @@ export function runCounterShift(state, catalog, customers, context = {}) {
     cogsCents,
     profitCents,
     goldAfterCents: state.goldCents,
+    magicModifiers: state.magic?.activeModifiers ?? null,
+    magicQuirks: state.magic?.quirksToday ? [...state.magic.quirksToday] : [],
     results,
   };
 }

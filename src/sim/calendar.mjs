@@ -1,7 +1,12 @@
 // Day, phase, action-budget, and Audit calendar state machine for Guild Ledger.
 // Uses plain JSON-serializable state synchronized with src/shop/counter.mjs.
 
-import { applyDailyBusinessTrackUpkeep, createShopState, resolveActiveBusinessTrack } from '../shop/counter.mjs';
+import {
+  applyDailyBusinessTrackUpkeep,
+  createShopState,
+  resetDailyShopMagic,
+  resolveActiveBusinessTrack,
+} from '../shop/counter.mjs';
 import { assertPositiveInt } from '../shop/money.mjs';
 import { getBondRank, resolveAudit } from './audit.mjs';
 import {
@@ -95,6 +100,7 @@ function applyDawnState(state, { recordEvent = true } = {}) {
   calendar.delvedToday = false;
   calendar.countersToday = 0;
   calendar.visitedToday = [];
+  resetDailyShopMagic(state.shop);
   calendar.trend = getTrendForDay(day, calendar.trendCalendar);
   calendar.warning = getDeadlineWarning(day, config.cycleDays);
 

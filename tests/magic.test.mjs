@@ -4,6 +4,14 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { loadGoodsCatalog } from '../src/shop/index.mjs';
+import {
+  castCharmInShop,
+  createShopState,
+  resetDailyShopMagic,
+  runCounterShift,
+} from '../src/shop/counter.mjs';
+import { createSimulationState, consumeAction, ACTION_TYPES, LOCKED_SPEC_PRESET } from '../src/sim/index.mjs';
 import {
   aggregateCharmModifiers,
   castShopCharm,
@@ -94,5 +102,74 @@ describe('drift risk, deterministic casting, and modifier aggregation', () => {
     assert.equal(agg.acceptBonus, 0.03);
     assert.equal(agg.quirksCount, 1);
     assert.equal(agg.omenTriggered, true);
+  });
+
+  it('uses a varying default RNG so capped drift risk produces quirks in live play', () => {
+    let quirkCount = 0;
+    for (let i = 0; i < 200; i += 1) {
+      const res = castShopCharm(config, 'blue-wick-lantern', { castsToday: 12 });
+      if (res.outcome === 'quirk') quirkCount += 1;
+    }
+    assert.ok(quirkCount > 100 && quirkCount < 200, `Expected ~170 quirks at 0.85 cap, got ${quirkCount}`);
+  });
+
+  it('wires steady and quirk charm casts into real shop outcomes and resets casts on new day', () => {
+    const catalog = loadGoodsCatalog();
+    const customer = {
+      id: 'buyer-1',
+      name: 'Ada',
+      budgetCents: 50000,
+      items: [{ goodId: 'herb-tonic', qty: 1, unitPriceCents: 6600, roll: 0.74 }],
+    };
+
+    // Baseline without magic: acceptProbability for 1.2x price (~0.75). Test exact steady boost vs quirk dip.
+    const steadyShop = createShopState({ catalog, startingStock: { 'herb-tonic': 2 } });
+    const steadyCast = castCharmInShop(steadyShop, 'warm-cup-cozy', {
+      magicConfig: config,
+      rng: () => 0.9,
+    });
+    assert.equal(steadyCast.outcome, 'steady');
+    assert.equal(steadyShop.magic.castsToday, 1);
+    assert.equal(steadyShop.magic.activeModifiers.acceptBonus, 0.03);
+
+    const steadyShift = runCounterShift(steadyShop, catalog, [customer]);
+    assert.equal(steadyShift.served, 1);
+    assert.equal(steadyShift.magicQuirks.length, 0);
+    assert.equal(steadyShift.results[0].decisions[0].buys, true);
+    const steadyProb = steadyShift.results[0].decisions[0].acceptProbability;
+
+    // Quirk cast with Chattering Scales (-0.03 valuationBonus) lowers marketValueCents & surfaces quirk.
+    const quirkShop = createShopState({ catalog, startingStock: { 'herb-tonic': 2 } });
+    let idx = 0;
+    const seq = [0.01, 0.0]; // drift trigger, quirk index 0 ('chattering-scales')
+    const quirkCast = castCharmInShop(quirkShop, 'scale-whisper', {
+      magicConfig: config,
+      rng: () => seq[idx++],
+    });
+    assert.equal(quirkCast.outcome, 'quirk');
+    assert.equal(quirkCast.quirk.id, 'chattering-scales');
+    assert.equal(quirkShop.magic.quirksToday.length, 1);
+
+    const quirkShift = runCounterShift(quirkShop, catalog, [customer]);
+    assert.equal(quirkShift.magicQuirks.length, 1);
+    assert.equal(quirkShift.magicQuirks[0].quirkId, 'chattering-scales');
+    const quirkProb = quirkShift.results[0].decisions[0].acceptProbability;
+    assert.ok(quirkProb < steadyProb, `Expected quirk probability (${quirkProb}) < steady (${steadyProb})`);
+
+    // Direct reset clears daily magic state.
+    resetDailyShopMagic(quirkShop);
+    assert.equal(quirkShop.magic.castsToday, 0);
+    assert.equal(quirkShop.magic.quirksToday.length, 0);
+
+    // Calendar day transition automatically resets daily magic state.
+    const sim = createSimulationState({ catalog, ...LOCKED_SPEC_PRESET });
+    castCharmInShop(sim.shop, 'warm-cup-cozy', { magicConfig: config, rng: () => 0.9 });
+    assert.equal(sim.shop.magic.castsToday, 1);
+    consumeAction(sim, { type: ACTION_TYPES.REST }); // Daylight -> Dusk (same day)
+    assert.equal(sim.shop.magic.castsToday, 1);
+    consumeAction(sim, { type: ACTION_TYPES.REST }); // Dusk -> Day 2 Dawn (resets!)
+    assert.equal(sim.calendar.day, 2);
+    assert.equal(sim.shop.magic.castsToday, 0);
+    assert.equal(sim.shop.magic.activeCharms.length, 0);
   });
 });

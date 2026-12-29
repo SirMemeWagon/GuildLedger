@@ -24,7 +24,10 @@ export function effectiveTrendMultiplier(good, trend) {
  * Compute fair market value in exact integer cents for a good given current trend and Sera bond rank.
  * Sera R2+ grants a +10% valuation/reputation boost.
  */
-export function computeMarketValueCents(good, { trend = null, seraRank = 0, track = null } = {}) {
+export function computeMarketValueCents(
+  good,
+  { trend = null, seraRank = 0, track = null, magic = null } = {}
+) {
   const trendMult = effectiveTrendMultiplier(good, trend);
   const seraMult = seraRank >= 2 ? 1.1 : 1.0;
   let trackMult = 1.0;
@@ -36,9 +39,14 @@ export function computeMarketValueCents(good, { trend = null, seraRank = 0, trac
         : 1.0;
     trackMult = (m.valuationMult ?? 1.0) * catMult;
   }
+  const magicMult =
+    magic && typeof magic.valuationBonus === 'number' && magic.valuationBonus !== 0
+      ? Math.max(0.5, 1 + magic.valuationBonus)
+      : 1.0;
   const withTrend = applyMultiplierCents(good.baseCents, trendMult);
   const withSera = applyMultiplierCents(withTrend, seraMult);
-  return trackMult === 1.0 ? withSera : applyMultiplierCents(withSera, trackMult);
+  const withTrack = trackMult === 1.0 ? withSera : applyMultiplierCents(withSera, trackMult);
+  return magicMult === 1.0 ? withTrack : applyMultiplierCents(withTrack, magicMult);
 }
 
 /**
@@ -91,9 +99,13 @@ function classifyVerdict(priceRatio, maxPriceRatio) {
 /**
  * Evaluate customer demand for a good at a specific shelf price (in cents).
  */
-export function evaluateDemand(good, priceCents, { trend = null, seraRank = 0, customer = null, track = null } = {}) {
+export function evaluateDemand(
+  good,
+  priceCents,
+  { trend = null, seraRank = 0, customer = null, track = null, magic = null } = {}
+) {
   assertPositiveInt(priceCents, 'priceCents');
-  const marketValueCents = computeMarketValueCents(good, { trend, seraRank, track });
+  const marketValueCents = computeMarketValueCents(good, { trend, seraRank, track, magic });
 
   const tolerance = customer?.priceTolerance ?? 1.0;
   const favoriteBonus =
@@ -123,6 +135,13 @@ export function evaluateDemand(good, priceCents, { trend = null, seraRank = 0, c
     if (track && track.modifiers && track.modifiers.acceptProbDelta && acceptProbability > 0) {
       acceptProbability = clamp(
         acceptProbability + track.modifiers.acceptProbDelta,
+        good.demand.minAccept,
+        good.demand.maxAccept
+      );
+    }
+    if (magic && typeof magic.acceptBonus === 'number' && magic.acceptBonus !== 0 && acceptProbability > 0) {
+      acceptProbability = clamp(
+        acceptProbability + magic.acceptBonus,
         good.demand.minAccept,
         good.demand.maxAccept
       );
@@ -158,10 +177,10 @@ export function decideCustomerPurchase(
   priceCents,
   desiredQty,
   customer = {},
-  { trend = null, seraRank = 0, roll, track = null } = {}
+  { trend = null, seraRank = 0, roll, track = null, magic = null } = {}
 ) {
   assertPositiveInt(desiredQty, 'desiredQty');
-  const evaluation = evaluateDemand(good, priceCents, { trend, seraRank, customer, track });
+  const evaluation = evaluateDemand(good, priceCents, { trend, seraRank, customer, track, magic });
 
   const favoriteBonus =
     customer?.favoriteCategory && customer.favoriteCategory === good.category
