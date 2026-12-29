@@ -255,6 +255,6 @@ To protect the 14-day vertical slice ship date, the following are **explicitly d
 
 ## 10. Open Items & Known Environment Issues
 
-1. **Git not installed on host (`Memewagon`):** Cannot run `git init`, commit, or push from this machine yet. Needs a task / owner decision to install Git for Windows and connect a remote repository.
+1. **Git remote not configured on host (`Memewagon`):** Git for Windows (`2.56.1.windows.2`) is installed at `C:\Program Files\Git\cmd\git.exe` and `C:\Users\cga-t\guild-ledger` is initialized on `main` (`1ad23df`, `adb96cd`), working tree clean. Needs the owner's team remote URL (and auth if private) to add `origin` and push.
 2. **Cycle 2 tuning pass (completed):** Validated via 1,000-seed Monte Carlo ([`docs/monte-carlo-and-cycle-2-report.md`](monte-carlo-and-cycle-2-report.md)); tuned `escalationFactor` `1.65 → 1.90` (`7,600g` Cycle 2), `probationPawnSurchargeMult` `1.10 → 1.05`, and added `110g` `PROBATION_STIPEND`.
-3. **Random-seed Monte Carlo check:** The deterministic harness validates expected averages. When the `COUNTER` and `DELVE` RNG engines are implemented, add a 1,000-seed Monte Carlo pass checking that the Sample Player clears ≥ 65% of random Cycle 1 runs cleanly and ≥ 85% including Probation.
+3. **Random-seed Monte Carlo check (completed):** Implemented in `src/sim/rng.mjs`, `src/sim/monte-carlo.mjs`, and `scripts/verify-monte-carlo.mjs`; 1,000-seed check passes 12/12 gates (`77.1%` clean / `91.0%` survival C1; `87.0%` clean / `94.9%` survival C2; `66.9%` Probation recovery).
