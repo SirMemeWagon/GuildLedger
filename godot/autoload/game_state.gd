@@ -60,6 +60,12 @@ var active_track_id: String = "tailoring"
 var hired_bodyguard_id: String = ""
 var bond_visits_today: Dictionary = {} # character_id -> day
 var probation_active: bool = false
+var final_notice: bool = false
+var bram_grace_used: bool = false
+var surcharge_mult: float = 1.0
+var carried_debt_cents: int = 0
+var prestige: int = 0
+var audit_resolved_this_cycle: bool = false
 var game_over: bool = false
 var last_audit_result: Dictionary = {}
 var action_log: Array[Dictionary] = []
@@ -119,6 +125,12 @@ func initialize(loader: Node = null, seed_value: int = 1337) -> void:
 	hired_bodyguard_id = ""
 	bond_visits_today.clear()
 	probation_active = false
+	final_notice = false
+	bram_grace_used = false
+	surcharge_mult = 1.0
+	carried_debt_cents = 0
+	prestige = 0
+	audit_resolved_this_cycle = false
 	game_over = false
 	last_audit_result.clear()
 	action_log.clear()
@@ -144,7 +156,7 @@ func initialize(loader: Node = null, seed_value: int = 1337) -> void:
 
 
 func advance_slot() -> Dictionary:
-	if audit_pending:
+	if game_over or audit_pending or audit_resolved_this_cycle:
 		return get_hud_snapshot()
 
 	if slot_index == 0:
@@ -217,12 +229,16 @@ func is_location_unlocked(location_id: String) -> bool:
 
 
 func get_due_audit_cents() -> int:
+	var raw_gross := float(audit_gross_target_cents) * pow(1.90, float(cycle - 1))
+	var base_target := int(round(raw_gross / 5000.0)) * 5000
+	var gross_target := base_target if absf(surcharge_mult - 1.0) < 0.0001 else int(round(float(base_target) * surcharge_mult))
 	var total_ranks := 0
 	for cid in CORE_BOND_IDS:
 		total_ranks += get_bond_rank(cid)
-	var max_relief := int(floor(float(audit_gross_target_cents) * BOND_RELIEF_CAP_FRAC))
+	var cap_pct := int(round(BOND_RELIEF_CAP_FRAC * 100.0))
+	var max_relief := ((gross_target / 100) * cap_pct / 100) * 100
 	var relief := mini(total_ranks * BOND_RELIEF_PER_RANK_CENTS, max_relief)
-	return maxi(0, audit_gross_target_cents - relief)
+	return maxi(0, gross_target - relief) + carried_debt_cents
 
 
 func get_deadline_warning() -> Dictionary:
@@ -267,6 +283,11 @@ func get_hud_snapshot() -> Dictionary:
 		"hired_bodyguard_id": hired_bodyguard_id,
 		"ledger_reconciled": is_ledger_reconciled(),
 		"probation_active": probation_active,
+		"final_notice": final_notice,
+		"surcharge_mult": surcharge_mult,
+		"carried_debt_cents": carried_debt_cents,
+		"prestige": prestige,
+		"audit_resolved": audit_resolved_this_cycle,
 		"game_over": game_over,
 		"audit_target_cents": audit_gross_target_cents,
 		"audit_due_cents": get_due_audit_cents(),
@@ -598,12 +619,12 @@ func get_wholesale_price_cents(good_id: String) -> int:
 	var goods_root := _get_goods_data()
 	var base_cents := int(good.get("baseCents", 0))
 	var ratio := float(good.get("wholesaleRatio", goods_root.get("defaultWholesaleRatio", 0.82)))
-	var mods := get_business_track_modifiers()
-	ratio += float(mods.get("wholesaleRatioDelta", 0.0))
-	# Bram R1 preserves lower wholesale ratio (capped at 0.72 unless track makes it lower)
+	# Match src/shop/counter.mjs: apply Bram R1 ratio cap BEFORE adding track delta.
 	if get_bond_rank("bram") >= 1:
 		var bram_ratio := float(goods_root.get("bramR1WholesaleRatio", 0.72))
 		ratio = minf(ratio, bram_ratio)
+	var mods := get_business_track_modifiers()
+	ratio += float(mods.get("wholesaleRatioDelta", 0.0))
 	ratio = clampf(ratio, 0.45, 1.15)
 	return int(round(float(base_cents) * ratio))
 
@@ -957,55 +978,226 @@ func _check_stock_assortment() -> Dictionary:
 	return {"status": "unbalancedLedgerWarning", "shelf_base_cents": shelf_base, "rebate_cents": 0}
 
 
+func _ceil_percent_cents(cents: int, multiplier: float) -> int:
+	var basis_points := int(round(multiplier * 100.0))
+	return int(ceil(float(cents * basis_points) / 100.0))
+
+
+func compute_stock_pawn_value_cents(pawn_rate: float = 0.50) -> int:
+	var total := 0
+	for gid in inventory.keys():
+		var qty := int(inventory[gid])
+		if qty <= 0:
+			continue
+		var g := _get_good(str(gid))
+		if g.is_empty():
+			continue
+		var unit_pawn := int(floor(float(int(g.get("baseCents", 0))) * pawn_rate))
+		total += unit_pawn * qty
+	return total
+
+
+func _pawn_stock_for_shortfall(shortfall_cents: int, pawn_rate: float = 0.50) -> Dictionary:
+	var pawned_items: Array[Dictionary] = []
+	var pawned_total := 0
+	var remaining := shortfall_cents
+	if remaining <= 0:
+		return {"pawned_items": pawned_items, "pawned_total_cents": 0}
+
+	var goods_list: Array = _get_goods_data().get("goods", []).duplicate()
+	goods_list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ba := int(a.get("baseCents", 0))
+		var bb := int(b.get("baseCents", 0))
+		if ba != bb:
+			return ba < bb
+		return str(a.get("id", "")) < str(b.get("id", ""))
+	)
+
+	for good in goods_list:
+		if remaining <= 0:
+			break
+		var gid := str(good.get("id", ""))
+		var available := get_stock_qty(gid)
+		if available <= 0:
+			continue
+		var unit_pawn := int(floor(float(int(good.get("baseCents", 0))) * pawn_rate))
+		if unit_pawn <= 0:
+			continue
+		var needed_qty := int(ceil(float(remaining) / float(unit_pawn)))
+		var qty_to_pawn := mini(available, needed_qty)
+		var total_pawn := unit_pawn * qty_to_pawn
+		inventory[gid] = available - qty_to_pawn
+		pawned_total += total_pawn
+		remaining -= total_pawn
+		_record_ledger("AUDIT_PAWN", total_pawn, "Emergency Audit pawn: %dx %s" % [qty_to_pawn, gid])
+		pawned_items.append({
+			"good_id": gid,
+			"name": str(good.get("name", gid)),
+			"qty": qty_to_pawn,
+			"unit_pawn_cents": unit_pawn,
+			"total_pawn_cents": total_pawn,
+		})
+
+	return {"pawned_items": pawned_items, "pawned_total_cents": pawned_total}
+
+
+func start_next_cycle() -> Dictionary:
+	if game_over:
+		return _finish_action({
+			"ok": false,
+			"action": "CYCLE",
+			"title": "Charter Revoked",
+			"message": "Cannot start next cycle after Guild Audit failure.",
+		})
+	if not audit_resolved_this_cycle:
+		return _finish_action({
+			"ok": false,
+			"action": "CYCLE",
+			"title": "Cycle In Progress",
+			"message": "Complete the Day 14 Dusk Audit before advancing cycles.",
+		})
+	cycle += 1
+	day = 1
+	slot_index = 0
+	slot = SLOTS[0]
+	audit_pending = false
+	audit_resolved_this_cycle = false
+	current_trend = _get_trend_for_day(day)
+	_refresh_economy(false)
+	_refresh_unlocks()
+	_refresh_npc_placements()
+	state_changed.emit()
+	return _finish_action({
+		"ok": true,
+		"action": "CYCLE",
+		"cycle": cycle,
+		"title": "Cycle %d Begun" % cycle,
+		"message": "Entered Cycle %d Day 1 Daylight." % cycle,
+	})
+
+
 func evaluate_audit() -> Dictionary:
+	if game_over:
+		return _finish_action({
+			"ok": false,
+			"action": "AUDIT",
+			"title": "Charter Revoked",
+			"message": "Audit already failed. Game over.",
+		})
+	if audit_resolved_this_cycle:
+		return _finish_action({
+			"ok": false,
+			"action": "AUDIT",
+			"title": "Audit Already Resolved",
+			"message": "Cycle %d Audit has already been resolved (%s)." % [cycle, str(last_audit_result.get("grade", ""))],
+		})
+	if not audit_pending:
+		return _finish_action({
+			"ok": false,
+			"action": "AUDIT",
+			"due_cents": get_due_audit_cents(),
+			"liquid_gold_cents": gold_cents,
+			"title": "Audit Not Due",
+			"message": "Guild Audit is held on Day 14 Dusk (currently Day %d %s). Due: %s, liquid gold: %s." % [
+				day,
+				slot,
+				format_gold_cents(get_due_audit_cents()),
+				format_gold_cents(gold_cents),
+			],
+		})
+
 	var due_cents := get_due_audit_cents()
 	var audit_data := _get_audit_data()
 	var ft: Dictionary = audit_data.get("financialTarget", {})
-	var honorary_threshold := int(round(float(due_cents) * float(ft.get("honoraryMult", 1.25))))
-	var grace_floor := int(round(float(due_cents) * float(ft.get("graceFloorFrac", 0.85))))
+	var pawn_rate := float(ft.get("pawnRate", 0.50))
+	var honorary_threshold := _ceil_percent_cents(due_cents, float(ft.get("honoraryMult", 1.25)))
+	var grace_floor := _ceil_percent_cents(due_cents, float(ft.get("graceFloorFrac", 0.85)))
+	var has_bram_grace := get_bond_rank("bram") >= 2 and not bram_grace_used
+	var pawn_value_cents := compute_stock_pawn_value_cents(pawn_rate)
+	var shortfall_cents := maxi(0, due_cents - gold_cents)
+	var liquid_before := gold_cents
 	var assortment := _check_stock_assortment()
 
 	var grade := "FAIL"
-	var summary := "Missed Guild Audit target (%s / %s)." % [format_gold_cents(gross_sales_cents), format_gold_cents(due_cents)]
-	if gross_sales_cents >= honorary_threshold:
-		grade = "HONORARY"
+	var gold_paid_cents := 0
+	var pawned_items: Array = []
+	var pawned_total_cents := 0
+	var next_surcharge_mult := 1.0
+	var next_carried_debt_cents := 0
+	var next_final_notice := false
+	var summary := "AUDIT FAILED: Charter revoked (%s liquid / %s due)." % [format_gold_cents(liquid_before), format_gold_cents(due_cents)]
+
+	if liquid_before >= honorary_threshold:
+		grade = "HONORARY PASS"
+		gold_paid_cents = due_cents
+		_record_ledger("AUDIT_PAYMENT", -gold_paid_cents, "Cycle %d Guild Audit (%s)" % [cycle, grade])
+		prestige += 1
 		probation_active = false
 		game_over = false
-		audit_pending = false
-		summary = "HONORARY PASS! Gross %s beat %s." % [format_gold_cents(gross_sales_cents), format_gold_cents(honorary_threshold)]
-	elif gross_sales_cents >= due_cents:
-		grade = "PASS"
+		summary = "HONORARY PASS! Paid %s (liquid %s beat %s)." % [format_gold_cents(due_cents), format_gold_cents(liquid_before), format_gold_cents(honorary_threshold)]
+	elif liquid_before >= due_cents:
+		grade = "CLEAN PASS"
+		gold_paid_cents = due_cents
+		_record_ledger("AUDIT_PAYMENT", -gold_paid_cents, "Cycle %d Guild Audit (%s)" % [cycle, grade])
 		probation_active = false
 		game_over = false
-		audit_pending = false
-		summary = "AUDIT PASSED! Gross %s met %s due." % [format_gold_cents(gross_sales_cents), format_gold_cents(due_cents)]
-	elif get_bond_rank("bram") >= 2 and gross_sales_cents >= grace_floor:
-		grade = "PROBATION_GRACE"
+		summary = "CLEAN PASS! Paid %s from %s liquid gold." % [format_gold_cents(due_cents), format_gold_cents(liquid_before)]
+	elif not final_notice and liquid_before + pawn_value_cents >= due_cents:
+		grade = "PROBATION (PAWN)"
+		var pawn_res := _pawn_stock_for_shortfall(shortfall_cents, pawn_rate)
+		pawned_items = pawn_res["pawned_items"]
+		pawned_total_cents = int(pawn_res["pawned_total_cents"])
+		gold_paid_cents = due_cents
+		_record_ledger("AUDIT_PAYMENT", -gold_paid_cents, "Cycle %d Guild Audit (%s)" % [cycle, grade])
+		var stipend_cents := 11000
+		_record_ledger("PROBATION_STIPEND", stipend_cents, "Working-capital stipend after %s" % grade)
+		next_surcharge_mult = 1.05
+		next_final_notice = true
 		probation_active = true
 		game_over = false
-		audit_pending = false
-		summary = "PROBATION (GRACE): Bram R2 grace token covered shortfall (%s / %s)." % [format_gold_cents(gross_sales_cents), format_gold_cents(due_cents)]
-	elif gross_sales_cents >= int(round(float(due_cents) * 0.5)):
-		grade = "PROBATION_PAWN"
+		summary = "PROBATION (PAWN): Pawned %s in stock, paid %s, +110.00g stipend, +5%% surcharge, Final Notice." % [format_gold_cents(pawned_total_cents), format_gold_cents(gold_paid_cents)]
+	elif not final_notice and has_bram_grace and liquid_before >= grace_floor:
+		grade = "PROBATION (GRACE)"
+		gold_paid_cents = liquid_before
+		_record_ledger("AUDIT_PAYMENT", -gold_paid_cents, "Cycle %d Guild Audit (%s; Bram R2 Grace consumed)" % [cycle, grade])
+		bram_grace_used = true
+		next_carried_debt_cents = _ceil_percent_cents(shortfall_cents, 1.20)
+		next_final_notice = true
 		probation_active = true
 		game_over = false
-		audit_pending = false
-		summary = "PROBATION (PAWN): Shortfall covered with +5%% next-cycle surcharge (%s / %s)." % [format_gold_cents(gross_sales_cents), format_gold_cents(due_cents)]
+		summary = "PROBATION (GRACE): Bram R2 grace consumed; carried %s debt (1.20x), Final Notice." % format_gold_cents(next_carried_debt_cents)
 	else:
 		grade = "FAIL"
 		probation_active = false
 		game_over = true
-		audit_pending = false
-		summary = "AUDIT FAILED: Charter revoked (%s / %s)." % [format_gold_cents(gross_sales_cents), format_gold_cents(due_cents)]
+		if final_notice:
+			summary = "AUDIT FAILED (Final Notice): Charter revoked (%s liquid / %s due)." % [format_gold_cents(liquid_before), format_gold_cents(due_cents)]
+
+	surcharge_mult = next_surcharge_mult
+	carried_debt_cents = next_carried_debt_cents
+	final_notice = next_final_notice
+	audit_pending = false
+	audit_resolved_this_cycle = true
 
 	var result := {
 		"ok": true,
 		"action": "AUDIT",
 		"grade": grade,
 		"due_cents": due_cents,
+		"liquid_gold_before_cents": liquid_before,
+		"gold_paid_cents": gold_paid_cents,
+		"gold_remaining_cents": gold_cents,
+		"pawn_value_cents": pawn_value_cents,
+		"pawned_items": pawned_items,
+		"pawned_total_cents": pawned_total_cents,
+		"shortfall_cents": shortfall_cents,
 		"gross_sales_cents": gross_sales_cents,
+		"next_surcharge_mult": next_surcharge_mult,
+		"next_carried_debt_cents": next_carried_debt_cents,
+		"next_final_notice": next_final_notice,
 		"assortment": assortment,
 		"probation_active": probation_active,
+		"final_notice": final_notice,
 		"game_over": game_over,
 		"title": "Guild Audit: %s" % grade,
 		"message": "%s Assortment: %s." % [summary, str(assortment.get("status", ""))],
@@ -1017,6 +1209,22 @@ func evaluate_audit() -> Dictionary:
 
 
 func perform_venue_action(venue_id: String, action_id: String, params: Dictionary = {}) -> Dictionary:
+	if game_over:
+		return _finish_action({
+			"ok": false,
+			"action": action_id,
+			"venue_id": venue_id,
+			"title": "Charter Revoked",
+			"message": "Your Guild charter has been revoked. Actions are closed.",
+		})
+	if audit_resolved_this_cycle and action_id != "NOTICE_BOARD" and action_id != "RUMOR":
+		return _finish_action({
+			"ok": false,
+			"action": action_id,
+			"venue_id": venue_id,
+			"title": "Cycle Complete",
+			"message": "Cycle %d Audit is resolved. Start the next cycle to continue." % cycle,
+		})
 	if not is_location_unlocked(venue_id):
 		return _finish_action({
 			"ok": false,

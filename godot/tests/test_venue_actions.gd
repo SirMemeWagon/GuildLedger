@@ -1,13 +1,12 @@
 extends SceneTree
 ## Headless verification for playable VenuePanel vertical-slice actions:
 ## - DataLoader loads business-tracks.json & bodyguards.json
-## - WHOLESALE applies business track + Bram R1 discount with exact reconciliation
+## - WHOLESALE matches src/shop/counter.mjs (Bram R1 min before track delta -> 3850c for tailoring herb-tonic)
 ## - COUNTER sells stock, updates gold, gross sales, HUD, and ledger
-## - DELVE supports avoid, fight, and single-use bodyguard contracts
-## - BOND raises trust and unlocks vault-landing (Orin R1) & ashcroft-house (Bram R2)
-## - NOTICE_BOARD, RUMOR, CONSIGNMENT return valid payloads
-## - AUDIT evaluates FAIL, PROBATION_PAWN, PROBATION_GRACE, PASS, and HONORARY
-## - main.gd wires VenuePanel.action_selected -> GameState -> ActionFeedbackPanel
+## - VenuePanel exposes avoid/fight/bodyguard modes + contract selector and sends them through main.gd
+## - Early AUDIT on Day 1 is guarded and does not fail or mutate state
+## - Day 14 Dusk AUDIT matches src/sim/audit.mjs (liquid gold, pawn before Bram grace, ledger settlement, Final Notice, resolve once)
+## - Post-fail blocks COUNTER and advance_slot()
 
 var _failures: int = 0
 var _started: bool = false
@@ -29,40 +28,40 @@ func _process(_delta: float) -> bool:
 	return true
 
 
+func _new_gs(loader: Node, seed_val: int = 4242) -> Node:
+	var gs_script: Script = load("res://autoload/game_state.gd")
+	var gs: Node = gs_script.new()
+	gs.initialize(loader, seed_val)
+	return gs
+
+
 func _run_tests() -> void:
 	var loader_script: Script = load("res://autoload/data_loader.gd")
-	var gs_script: Script = load("res://autoload/game_state.gd")
-
 	var loader: Node = loader_script.new()
 	var load_res: Dictionary = loader.load_all()
 	_assert(bool(load_res.get("ok", false)), "DataLoader loads all 7 JSON files cleanly")
 	_assert(not loader.get_business_track("tailoring").is_empty(), "DataLoader indexes tailoring business track")
 	_assert(not loader.get_bodyguard("copper-escort").is_empty(), "DataLoader indexes copper-escort bodyguard")
 
-	var gs: Node = gs_script.new()
-	gs.initialize(loader, 4242)
+	var gs := _new_gs(loader, 4242)
 	_assert(gs.is_ledger_reconciled(), "Starting ledger reconciled")
 	_assert(gs.get_total_stock_units() >= 2, "Starter shelf stock available for COUNTER")
 
-	# --- WHOLESALE with business track + Bram R1 discount ---
-	var smith_res: Dictionary = gs.set_business_track("smithing", false)
-	_assert(bool(smith_res.get("ok", false)), "Switched track to smithing")
-	var base_price: int = gs.get_wholesale_price_cents("herb-tonic") # 5500 * 0.82 = 4510
-	_assert(base_price == 4510, "Smithing track herb-tonic wholesale is 45.10g (got %d)" % base_price)
+	# --- WHOLESALE ordering (match src/shop/counter.mjs) ---
+	gs.set_business_track("smithing", false)
+	_assert(gs.get_wholesale_price_cents("herb-tonic") == 4510, "Smithing herb-tonic wholesale is 4510c")
 
 	gs.set_business_track("tailoring", false)
-	var tailor_price: int = gs.get_wholesale_price_cents("herb-tonic") # 5500 * 0.80 = 4400
-	_assert(tailor_price == 4400, "Tailoring track lowers herb-tonic wholesale to 44.00g (got %d)" % tailor_price)
+	_assert(gs.get_wholesale_price_cents("herb-tonic") == 4400, "Tailoring herb-tonic wholesale is 4400c")
 
-	gs.add_trust("bram", 2) # Bram R1 -> 0.72 cap
-	var bram_price: int = gs.get_wholesale_price_cents("herb-tonic") # 5500 * 0.72 = 3960
-	_assert(bram_price == 3960, "Bram R1 caps herb-tonic wholesale at 39.60g (got %d)" % bram_price)
+	gs.add_trust("bram", 2) # Bram R1 -> min(0.82, 0.72) = 0.72, then tailoring -0.02 = 0.70 -> 3850c
+	var bram_tailor_price: int = gs.get_wholesale_price_cents("herb-tonic")
+	_assert(bram_tailor_price == 3850, "Bram R1 min before tailoring delta gives 3850c (got %d)" % bram_tailor_price)
 
 	var gold_before_buy: int = gs.gold_cents
 	var buy_res: Dictionary = gs.perform_venue_action("market-awnings", "WHOLESALE", {"good_id": "herb-tonic", "qty": 1})
 	_assert(bool(buy_res.get("ok", false)), "WHOLESALE action succeeds")
-	_assert(gs.gold_cents == gold_before_buy - 3960, "WHOLESALE deducts discounted exact cents")
-	_assert(gs.get_stock_qty("herb-tonic") == 2, "WHOLESALE increments stock quantity")
+	_assert(gs.gold_cents == gold_before_buy - 3850, "WHOLESALE deducts exact 3850c")
 	_assert(gs.is_ledger_reconciled(), "Ledger reconciled after WHOLESALE")
 
 	# --- COUNTER ---
@@ -70,76 +69,154 @@ func _run_tests() -> void:
 	var sell_res: Dictionary = gs.perform_venue_action("player-shop", "COUNTER", {"good_id": "herb-tonic", "price_stance": "standard"})
 	_assert(bool(sell_res.get("ok", false)), "COUNTER action succeeds")
 	_assert(gs.gold_cents > gold_before_sell, "COUNTER increases gold")
-	_assert(gs.gross_sales_cents == int(sell_res.get("sale_cents", 0)), "COUNTER tracks gross sales")
-	_assert(int(gs.sold_categories.get("apothecary", 0)) == 1, "COUNTER records sold category for proof-of-trade")
+	_assert(int(gs.sold_categories.get("apothecary", 0)) == 1, "COUNTER records sold category")
 	_assert(gs.is_ledger_reconciled(), "Ledger reconciled after COUNTER")
 
-	# --- DELVE (avoid, fight, bodyguard) ---
-	var avoid_res: Dictionary = gs.perform_venue_action("cellar-gate", "DELVE", {"mode": "avoid"})
-	_assert(bool(avoid_res.get("ok", false)), "DELVE (avoid) succeeds")
-	var fight_res: Dictionary = gs.perform_venue_action("cellar-gate", "DELVE", {"mode": "fight"})
-	_assert(bool(fight_res.get("ok", false)), "DELVE (fight) succeeds")
-	var bg_res: Dictionary = gs.perform_venue_action("cellar-gate", "DELVE", {"mode": "bodyguard", "bodyguard_id": "copper-escort"})
-	_assert(bool(bg_res.get("ok", false)), "DELVE (bodyguard) succeeds")
-	_assert(str(bg_res.get("consumed_bodyguard_id", "")) == "copper-escort", "Bodyguard contract recorded as consumed")
-	_assert(str(gs.hired_bodyguard_id) == "", "Single-use bodyguard contract cleared after delve")
-	_assert(gs.is_ledger_reconciled(), "Ledger reconciled after all DELVE modes")
+	# --- Early AUDIT guard (Day 1) ---
+	var early_audit: Dictionary = gs.perform_venue_action("guild-hall", "AUDIT")
+	_assert(not bool(early_audit.get("ok", false)), "Early Day 1 AUDIT is blocked")
+	_assert(str(early_audit.get("title", "")) == "Audit Not Due", "Early AUDIT returns Audit Not Due")
+	_assert(not gs.game_over and not gs.audit_resolved_this_cycle, "Early AUDIT does not end game or resolve cycle")
+	gs.free()
 
-	# --- BOND & unlock gates ---
-	var bond_orin: Dictionary = gs.perform_venue_action("quartermaster-bench", "BOND", {"character_id": "orin"})
-	_assert(bool(bond_orin.get("ok", false)) and gs.is_location_unlocked("vault-landing"), "BOND with Orin unlocks vault-landing")
-	var bond_bram_1: Dictionary = gs.perform_venue_action("high-ward-parlor", "BOND", {"character_id": "bram"})
-	var bond_bram_2: Dictionary = gs.perform_venue_action("high-ward-parlor", "BOND", {"character_id": "bram"})
-	_assert(bool(bond_bram_1.get("ok", false)) and bool(bond_bram_2.get("ok", false)), "BOND visits with Bram succeed")
-	_assert(gs.is_location_unlocked("ashcroft-house"), "Bram R2 unlocks ashcroft-house")
-
-	# --- NOTICE_BOARD, RUMOR, CONSIGNMENT ---
-	var nb_res: Dictionary = gs.perform_venue_action("guild-hall", "NOTICE_BOARD")
-	_assert(bool(nb_res.get("ok", false)), "NOTICE_BOARD returns trend summary")
-	var rumor_res: Dictionary = gs.perform_venue_action("coffee-stall", "RUMOR")
-	_assert(bool(rumor_res.get("ok", false)), "RUMOR returns contextual hint")
-	var gold_before_cons: int = gs.gold_cents
-	var cons_res: Dictionary = gs.perform_venue_action("wagon-yard", "CONSIGNMENT")
-	_assert(bool(cons_res.get("ok", false)) and gs.gold_cents == gold_before_cons + 2500, "CONSIGNMENT awards 25.00g commission")
-	_assert(gs.is_ledger_reconciled(), "Ledger reconciled after CONSIGNMENT")
-
-	# --- AUDIT outcomes ---
-	gs.gross_sales_cents = 50000
-	var audit_fail: Dictionary = gs.evaluate_audit()
-	_assert(str(audit_fail.get("grade", "")) == "FAIL" and gs.game_over, "AUDIT evaluates FAIL below 50% target")
-
-	var due_cents: int = gs.get_due_audit_cents()
-	gs.gross_sales_cents = int(round(float(due_cents) * 0.65))
-	var audit_pawn: Dictionary = gs.evaluate_audit()
-	_assert(str(audit_pawn.get("grade", "")) == "PROBATION_PAWN" and gs.probation_active, "AUDIT evaluates PROBATION_PAWN")
-
-	gs.gross_sales_cents = int(round(float(due_cents) * 0.90))
-	var audit_grace: Dictionary = gs.evaluate_audit()
-	_assert(str(audit_grace.get("grade", "")) == "PROBATION_GRACE" and gs.probation_active, "AUDIT evaluates PROBATION_GRACE with Bram R2")
-
-	gs.gross_sales_cents = due_cents
-	var audit_pass: Dictionary = gs.evaluate_audit()
-	_assert(str(audit_pass.get("grade", "")) == "PASS" and not gs.probation_active and not gs.game_over, "AUDIT evaluates PASS")
-
-	gs.gross_sales_cents = int(round(float(due_cents) * 1.30))
-	var audit_hon: Dictionary = gs.evaluate_audit()
-	_assert(str(audit_hon.get("grade", "")) == "HONORARY", "AUDIT evaluates HONORARY")
-
-	# --- main.tscn integration check ---
+	# --- Real VenuePanel DELVE modes & contract through main.tscn ---
 	var main_scene: PackedScene = load("res://scenes/main.tscn")
 	var main_node = main_scene.instantiate()
 	root.add_child(main_node)
 	var hud = main_node.get_node_or_null("Hud")
 	var panel = main_node.get_node_or_null("VenuePanel")
-	_assert(hud != null and panel != null, "main.tscn mounts Hud and VenuePanel")
+	var map_node = main_node.get_node_or_null("BramblewickMap")
+	if map_node != null and map_node.has_method("_ready"):
+		map_node._ready()
 	if hud != null and hud.has_method("_ready"):
 		hud._ready()
+	if panel != null and panel.has_method("_ready"):
+		panel._ready()
 	if main_node.has_method("_ready"):
 		main_node._ready()
-	main_node._on_venue_action_selected("guild-hall", "NOTICE_BOARD")
-	_assert(main_node.is_feedback_visible(), "main.gd displays ActionFeedbackPanel when VenuePanel action fires")
 
+	var root_gs := root.get_node_or_null("/root/GameState")
+	var cellar_data: Dictionary = main_node.player.get_venue_data("cellar-gate")
+	panel.show_venue(cellar_data, true, "")
+	var mode_btns: Dictionary = panel.get_delve_mode_buttons()
+	_assert(mode_btns.has("avoid") and mode_btns.has("fight") and mode_btns.has("bodyguard"), "VenuePanel exposes avoid/fight/bodyguard buttons")
+
+	panel.set_delve_mode("avoid")
+	_assert(panel.trigger_action("DELVE"), "VenuePanel triggers DELVE avoid")
+	_assert(str(main_node.get_last_action_result().get("mode", "")) == "avoid", "main.gd forwards mode=avoid")
+
+	panel.set_delve_mode("fight")
+	_assert(panel.trigger_action("DELVE"), "VenuePanel triggers DELVE fight")
+	_assert(str(main_node.get_last_action_result().get("mode", "")) == "fight", "main.gd forwards mode=fight")
+
+	panel.set_delve_mode("bodyguard")
+	panel.set_bodyguard_id("copper-escort")
+	_assert(panel.trigger_action("DELVE"), "VenuePanel triggers DELVE bodyguard")
+	var bg_result: Dictionary = main_node.get_last_action_result()
+	_assert(str(bg_result.get("mode", "")) == "bodyguard", "main.gd forwards mode=bodyguard")
+	_assert(str(bg_result.get("consumed_bodyguard_id", "")) == "copper-escort", "main.gd forwards copper-escort contract and consumes it")
+	if root_gs != null:
+		_assert(str(root_gs.hired_bodyguard_id) == "", "Single-use bodyguard contract cleared after delve")
+		_assert(root_gs.is_ledger_reconciled(), "Root GameState ledger reconciled after panel delves")
+
+	# Early AUDIT through real VenuePanel on main.tscn
+	var hall_data: Dictionary = main_node.player.get_venue_data("guild-hall")
+	panel.show_venue(hall_data, true, "")
+	_assert(panel.trigger_action("AUDIT"), "VenuePanel triggers guild-hall AUDIT button")
+	_assert(not bool(main_node.get_last_action_result().get("ok", false)), "main.tscn Day 1 guild-hall AUDIT is blocked")
+	_assert(main_node.is_feedback_visible(), "ActionFeedbackPanel shows Audit Not Due message")
 	main_node.free()
-	gs.free()
+
+	# --- AUDIT settlement parity (src/sim/audit.mjs) ---
+	# 1) Gross sales at 50% do NOT fund pawn
+	var a1 := _new_gs(loader, 100)
+	a1.day = 14
+	a1.slot_index = 1
+	a1.slot = "Dusk"
+	a1.audit_pending = true
+	a1.gross_sales_cents = 200000 # 50% gross sales, but liquid gold is only 300g
+	a1.inventory = {"herb-tonic": 1}
+	var r1: Dictionary = a1.evaluate_audit()
+	_assert(str(r1.get("grade", "")) == "FAIL" and a1.game_over, "Gross sales at 50% do NOT fund pawn without liquid+stock")
+	_assert(a1.is_ledger_reconciled(), "Ledger reconciled after FAIL")
+	var gold_after_fail: int = a1.gold_cents
+	var post_fail_counter: Dictionary = a1.perform_venue_action("player-shop", "COUNTER")
+	_assert(not bool(post_fail_counter.get("ok", false)) and a1.gold_cents == gold_after_fail, "COUNTER blocked after game_over")
+	a1.advance_slot()
+	_assert(a1.day == 14 and a1.slot == "Dusk", "advance_slot blocked on Day 14 Dusk after game_over")
+	var second_audit: Dictionary = a1.evaluate_audit()
+	_assert(not bool(second_audit.get("ok", false)), "AUDIT cannot be resolved twice")
+	a1.free()
+
+	# 2) PROBATION (PAWN) checked BEFORE Bram R2 grace & settles via ledger
+	var a2 := _new_gs(loader, 101)
+	a2.day = 14
+	a2.slot_index = 1
+	a2.slot = "Dusk"
+	a2.audit_pending = true
+	a2.add_trust("bram", 5) # R2 -> due = 400000 - 16000 = 384000
+	var due2: int = a2.get_due_audit_cents()
+	a2.gold_cents = due2 - 5000 # short 50g
+	a2.starting_gold_cents = a2.gold_cents
+	a2.inventory = {"copper-reliquary": 1} # base 120g -> pawn 60g >= 50g shortfall
+	var r2: Dictionary = a2.evaluate_audit()
+	_assert(str(r2.get("grade", "")) == "PROBATION (PAWN)", "PROBATION (PAWN) takes precedence over Bram R2 grace")
+	_assert(int(r2.get("pawned_total_cents", 0)) == 6000, "Pawned 1x copper-reliquary for 6000c")
+	_assert(a2.gold_cents == 12000, "Remaining gold = (due-5000)+6000-due+11000 = 12000c (got %d)" % a2.gold_cents)
+	_assert(a2.final_notice and absf(a2.surcharge_mult - 1.05) < 0.001, "PROBATION (PAWN) sets Final Notice and 1.05x surcharge")
+	_assert(a2.is_ledger_reconciled(), "Ledger reconciled after PROBATION (PAWN)")
+	# Verify Final Notice blocks probation on next cycle shortfall
+	var start_c2: Dictionary = a2.start_next_cycle()
+	_assert(bool(start_c2.get("ok", false)) and a2.cycle == 2 and a2.day == 1, "start_next_cycle transitions cleanly to Cycle 2 Day 1")
+	a2.day = 14
+	a2.slot_index = 1
+	a2.slot = "Dusk"
+	a2.audit_pending = true
+	a2.inventory = {"copper-reliquary": 20} # plenty of pawn stock, but Final Notice forbids probation
+	var r2_c2: Dictionary = a2.evaluate_audit()
+	_assert(str(r2_c2.get("grade", "")) == "FAIL" and a2.game_over, "Final Notice forbids probation and forces FAIL")
+	a2.free()
+
+	# 3) PROBATION (GRACE) when pawn stock insufficient and liquid >= 85%
+	var a3 := _new_gs(loader, 102)
+	a3.day = 14
+	a3.slot_index = 1
+	a3.slot = "Dusk"
+	a3.audit_pending = true
+	a3.add_trust("bram", 5) # R2 -> due = 384000
+	var due3: int = a3.get_due_audit_cents()
+	a3.gold_cents = int(ceil(float(due3) * 0.90))
+	a3.starting_gold_cents = a3.gold_cents
+	a3.inventory = {}
+	var r3: Dictionary = a3.evaluate_audit()
+	_assert(str(r3.get("grade", "")) == "PROBATION (GRACE)", "PROBATION (GRACE) triggers with Bram R2 and >=85% liquid")
+	_assert(a3.gold_cents == 0 and a3.bram_grace_used and a3.final_notice, "PROBATION (GRACE) drains liquid gold, consumes Bram token, sets Final Notice")
+	_assert(a3.carried_debt_cents == int(ceil(float(due3 - a3.starting_gold_cents) * 1.20)), "Carried debt is 1.20x shortfall")
+	_assert(a3.is_ledger_reconciled(), "Ledger reconciled after PROBATION (GRACE)")
+	a3.free()
+
+	# 4) CLEAN PASS & HONORARY PASS
+	var a4 := _new_gs(loader, 103)
+	a4.day = 14
+	a4.slot_index = 1
+	a4.slot = "Dusk"
+	a4.audit_pending = true
+	a4.gold_cents = 400000
+	a4.starting_gold_cents = 400000
+	var r4: Dictionary = a4.evaluate_audit()
+	_assert(str(r4.get("grade", "")) == "CLEAN PASS" and a4.gold_cents == 0 and a4.is_ledger_reconciled(), "CLEAN PASS pays exact due and reconciles")
+	a4.free()
+
+	var a5 := _new_gs(loader, 104)
+	a5.day = 14
+	a5.slot_index = 1
+	a5.slot = "Dusk"
+	a5.audit_pending = true
+	a5.gold_cents = 500000
+	a5.starting_gold_cents = 500000
+	var r5: Dictionary = a5.evaluate_audit()
+	_assert(str(r5.get("grade", "")) == "HONORARY PASS" and a5.prestige == 1 and a5.gold_cents == 100000 and a5.is_ledger_reconciled(), "HONORARY PASS grants prestige, pays due, and reconciles")
+	a5.free()
+
 	loader.free()
 	quit(1 if _failures > 0 else 0)

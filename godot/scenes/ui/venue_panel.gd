@@ -4,7 +4,20 @@ class_name VenuePanel
 ## (COUNTER, DELVE, BOND, AUDIT, RUMOR, etc.) and lock status.
 
 signal action_selected(venue_id: String, action_id: String)
+signal action_requested(venue_id: String, action_id: String, params: Dictionary)
 signal panel_closed(venue_id: String)
+
+const DELVE_MODES := [
+	{"id": "avoid", "label": "Avoid Hazards"},
+	{"id": "fight", "label": "Fight Guardians"},
+	{"id": "bodyguard", "label": "Hire Bodyguard"},
+]
+
+const BODYGUARD_OPTIONS := [
+	{"id": "copper-escort", "label": "Copper-Badge Escort (80g)"},
+	{"id": "shieldbearer", "label": "Iron Lantern Shieldbearer (150g)"},
+	{"id": "vault-veteran", "label": "Retired Vault Veteran (240g)"},
+]
 
 const ACTION_LABELS := {
 	"COUNTER": "Open Shop Counter",
@@ -37,7 +50,11 @@ var current_venue_id: String = ""
 var current_venue: Dictionary = {}
 var current_unlocked: bool = true
 var current_lock_reason: String = ""
+var selected_delve_mode: String = "avoid"
+var selected_bodyguard_id: String = "copper-escort"
 var _action_buttons: Dictionary = {}
+var _delve_mode_buttons: Dictionary = {}
+var _bodyguard_select: OptionButton = null
 
 @onready var panel: PanelContainer = $Root/Panel
 @onready var title_label: Label = $Root/Panel/Margin/VBox/Header/TitleLabel
@@ -172,7 +189,45 @@ func get_action_buttons() -> Dictionary:
 	return _action_buttons.duplicate()
 
 
-func trigger_action(action_id: String) -> bool:
+func get_delve_mode_buttons() -> Dictionary:
+	return _delve_mode_buttons.duplicate()
+
+
+func set_delve_mode(mode: String) -> void:
+	for m in DELVE_MODES:
+		if str(m["id"]) == mode:
+			selected_delve_mode = mode
+			_update_delve_mode_styles()
+			return
+
+
+func set_bodyguard_id(bodyguard_id: String) -> void:
+	for i in range(BODYGUARD_OPTIONS.size()):
+		if str(BODYGUARD_OPTIONS[i]["id"]) == bodyguard_id:
+			selected_bodyguard_id = bodyguard_id
+			if _bodyguard_select != null:
+				_bodyguard_select.select(i)
+			return
+
+
+func _build_action_params(action_id: String, overrides: Dictionary = {}) -> Dictionary:
+	var params := overrides.duplicate(true)
+	if action_id == "DELVE":
+		if not params.has("mode") or str(params["mode"]).is_empty():
+			params["mode"] = selected_delve_mode
+		if str(params["mode"]) == "bodyguard" and (not params.has("bodyguard_id") or str(params["bodyguard_id"]).is_empty()):
+			params["bodyguard_id"] = selected_bodyguard_id
+	return params
+
+
+func _update_delve_mode_styles() -> void:
+	for mode_id in _delve_mode_buttons.keys():
+		var btn: Button = _delve_mode_buttons[mode_id]
+		if btn != null:
+			btn.button_pressed = (str(mode_id) == selected_delve_mode)
+
+
+func trigger_action(action_id: String, params: Dictionary = {}) -> bool:
 	if current_venue_id.is_empty() or not current_unlocked:
 		return false
 	if not _action_buttons.has(action_id):
@@ -180,12 +235,16 @@ func trigger_action(action_id: String) -> bool:
 	var btn: Button = _action_buttons[action_id]
 	if btn.disabled:
 		return false
+	var resolved_params := _build_action_params(action_id, params)
+	action_requested.emit(current_venue_id, action_id, resolved_params)
 	action_selected.emit(current_venue_id, action_id)
 	return true
 
 
 func _rebuild_action_buttons(actions: Array) -> void:
 	_action_buttons.clear()
+	_delve_mode_buttons.clear()
+	_bodyguard_select = null
 	if actions_box == null:
 		return
 	for child in actions_box.get_children():
@@ -202,6 +261,41 @@ func _rebuild_action_buttons(actions: Array) -> void:
 		btn.pressed.connect(_on_action_button_pressed.bind(action_id))
 		actions_box.add_child(btn)
 		_action_buttons[action_id] = btn
+
+		if action_id == "DELVE":
+			var mode_row := HBoxContainer.new()
+			mode_row.name = "DelveModeRow"
+			actions_box.add_child(mode_row)
+			for mode_entry in DELVE_MODES:
+				var mode_id := str(mode_entry["id"])
+				var mbtn := Button.new()
+				mbtn.name = "DelveMode_%s" % mode_id
+				mbtn.text = str(mode_entry["label"])
+				mbtn.toggle_mode = true
+				mbtn.button_pressed = (mode_id == selected_delve_mode)
+				mbtn.disabled = not current_unlocked
+				mbtn.pressed.connect(func():
+					set_delve_mode(mode_id)
+				)
+				mode_row.add_child(mbtn)
+				_delve_mode_buttons[mode_id] = mbtn
+
+			var bg_select := OptionButton.new()
+			bg_select.name = "BodyguardSelect"
+			bg_select.disabled = not current_unlocked
+			for i in range(BODYGUARD_OPTIONS.size()):
+				var opt: Dictionary = BODYGUARD_OPTIONS[i]
+				bg_select.add_item(str(opt["label"]), i)
+				bg_select.set_item_metadata(i, str(opt["id"]))
+				if str(opt["id"]) == selected_bodyguard_id:
+					bg_select.select(i)
+			bg_select.item_selected.connect(func(idx: int):
+				var meta = bg_select.get_item_metadata(idx)
+				if meta != null:
+					selected_bodyguard_id = str(meta)
+			)
+			actions_box.add_child(bg_select)
+			_bodyguard_select = bg_select
 
 
 func _on_action_button_pressed(action_id: String) -> void:

@@ -34,7 +34,9 @@ func wire_world() -> void:
 		player.venue_interacted.connect(_on_player_venue_interacted)
 		bramblewick_map.venue_selected.connect(_on_map_venue_selected)
 		bramblewick_map.unlock_states_updated.connect(_on_unlock_states_updated)
-		if not venue_panel.action_selected.is_connected(_on_venue_action_selected):
+		if venue_panel.has_signal("action_requested") and not venue_panel.action_requested.is_connected(_on_venue_action_requested):
+			venue_panel.action_requested.connect(_on_venue_action_requested)
+		elif not venue_panel.action_selected.is_connected(_on_venue_action_selected):
 			venue_panel.action_selected.connect(_on_venue_action_selected)
 
 		var gs := get_node_or_null("/root/GameState")
@@ -165,10 +167,14 @@ func _on_unlock_states_updated(states: Dictionary) -> void:
 
 
 func _on_venue_action_selected(venue_id: String, action_id: String) -> void:
+	_on_venue_action_requested(venue_id, action_id, {})
+
+
+func _on_venue_action_requested(venue_id: String, action_id: String, params: Dictionary = {}) -> void:
 	var gs := get_node_or_null("/root/GameState")
 	if gs == null or not gs.has_method("perform_venue_action"):
 		return
-	var result: Dictionary = gs.call("perform_venue_action", venue_id, action_id)
+	var result: Dictionary = gs.call("perform_venue_action", venue_id, action_id, params)
 	last_action_result = result.duplicate(true)
 	_sync_unlocks_from_game_state()
 	if hud != null and hud.has_method("apply_snapshot") and gs.has_method("get_hud_snapshot"):
