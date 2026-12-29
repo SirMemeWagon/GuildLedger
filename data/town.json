@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "id": "bramblewick",
+  "name": "Bramblewick",
+  "subtitle": "Lower Market Ward & Guild Quarter",
+  "defaultDistrictId": "guild-square",
+  "defaultLocationId": "player-shop",
+  "slots": ["Daylight", "Dusk"],
+  "districts": [
+    {
+      "id": "guild-square",
+      "name": "Guild Square",
+      "description": "Cobblestone plaza beneath the Audit Bell where shops, brokers, and Guild clerks cross paths.",
+      "map": { "x": 50, "y": 50 },
+      "connections": ["lower-market", "vault-steps", "south-toll", "high-ward"],
+      "atmosphere": "bustling"
+    },
+    {
+      "id": "lower-market",
+      "name": "Lower Market & Lantern Row",
+      "description": "Narrow awning lanes strung with paper lanterns, bargain stalls, and side-alley runners.",
+      "map": { "x": 24, "y": 58 },
+      "connections": ["guild-square", "south-toll", "vault-steps"],
+      "atmosphere": "crowded"
+    },
+    {
+      "id": "vault-steps",
+      "name": "The Vault Steps",
+      "description": "Rain-slick stone stairs climbing into the old hillside masonry above the cellar dungeon gates.",
+      "map": { "x": 48, "y": 18 },
+      "connections": ["guild-square", "lower-market"],
+      "atmosphere": "damp"
+    },
+    {
+      "id": "south-toll",
+      "name": "South Toll Arch",
+      "description": "Caravan staging yard inside the customs gate where northern wagons unload timber, nails, and odd-lots.",
+      "map": { "x": 52, "y": 84 },
+      "connections": ["guild-square", "lower-market"],
+      "atmosphere": "dusty"
+    },
+    {
+      "id": "high-ward",
+      "name": "High Ward",
+      "description": "Quiet terraced townhouses, brass lamps, and book-lined parlors overlooking the Audit Hall roof.",
+      "map": { "x": 80, "y": 38 },
+      "connections": ["guild-square"],
+      "atmosphere": "refined"
+    }
+  ],
+  "locations": [
+    {
+      "id": "player-shop",
+      "districtId": "guild-square",
+      "name": "The Brass Ledger",
+      "kind": "shop",
+      "description": "Your family's storefront counter, display shelves, and dawn wholesale ledger desk.",
+      "actions": ["COUNTER", "WHOLESALE"],
+      "npcCapacity": 4,
+      "map": { "x": 46, "y": 54 },
+      "sceneAliases": ["The Brass Ledger", "Shop counter"]
+    },
+    {
+      "id": "guild-hall",
+      "districtId": "guild-square",
+      "name": "Guild Audit Hall",
+      "kind": "civic",
+      "description": "Notice board of Market Trends, deadline bell tower, and the Audit Council reckoning chamber.",
+      "actions": ["AUDIT", "NOTICE_BOARD"],
+      "npcCapacity": 4,
+      "map": { "x": 56, "y": 44 },
+      "sceneAliases": ["Guild Square notice board", "Guild Audit Hall"]
+    },
+    {
+      "id": "coffee-stall",
+      "districtId": "guild-square",
+      "name": "Kettle & Quill Coffee Stall",
+      "kind": "social",
+      "description": "Corner awning serving bitter roast and sharper market rumors right across from the notice board.",
+      "actions": ["BOND"],
+      "npcCapacity": 4,
+      "map": { "x": 52, "y": 58 },
+      "sceneAliases": [
+        "Corner awning overlooking the Guild Square notice board",
+        "Back table at the Guild Square coffee stall"
+      ]
+    },
+    {
+      "id": "lantern-alley",
+      "districtId": "lower-market",
+      "name": "Lantern-Maker's Alley",
+      "kind": "social",
+      "description": "Shuttered workshop lane smelling of tallow and chalk where freelance runners trade dungeon tips.",
+      "actions": ["BOND"],
+      "npcCapacity": 3,
+      "map": { "x": 20, "y": 50 },
+      "sceneAliases": ["Alley behind the lantern-maker's shuttered window"]
+    },
+    {
+      "id": "market-awnings",
+      "districtId": "lower-market",
+      "name": "Common Stalls & Assay Row",
+      "kind": "market",
+      "description": "Dense row of tinkers, herb-peddlers, and local shoppers reacting to each day's trend.",
+      "actions": ["BOND", "RUMOR"],
+      "npcCapacity": 6,
+      "map": { "x": 28, "y": 64 },
+      "sceneAliases": ["Common Stalls", "Assay Row"]
+    },
+    {
+      "id": "cellar-gate",
+      "districtId": "vault-steps",
+      "name": "Whispering Cellar Archway",
+      "kind": "dungeon",
+      "description": "Iron-lintel descent into Tier 1 (Whispering Cellar) where Orin tallies returning salvage crews.",
+      "actions": ["DELVE", "BOND"],
+      "dungeonTier": 1,
+      "npcCapacity": 3,
+      "map": { "x": 42, "y": 22 },
+      "sceneAliases": ["Whispering Cellar archway"]
+    },
+    {
+      "id": "quartermaster-bench",
+      "districtId": "vault-steps",
+      "name": "Quartermaster's Back Room",
+      "kind": "social",
+      "description": "Cramped stone storeroom stacked with bronze tally tags, spare oil tins, and patched delve packs.",
+      "actions": ["BOND"],
+      "npcCapacity": 3,
+      "map": { "x": 52, "y": 26 },
+      "sceneAliases": ["Quartermaster's back-room workbench"]
+    },
+    {
+      "id": "vault-landing",
+      "districtId": "vault-steps",
+      "name": "Sunken Vault Upper Landing",
+      "kind": "dungeon",
+      "description": "Sealed brass stairhead opening into Tier 2 (Sunken Vault) on Day 4 or with Orin Rank 1.",
+      "actions": ["DELVE", "BOND"],
+      "dungeonTier": 2,
+      "unlock": { "type": "tier2" },
+      "npcCapacity": 3,
+      "map": { "x": 50, "y": 10 },
+      "sceneAliases": ["Upper landing above the Sunken Vault"]
+    },
+    {
+      "id": "wagon-yard",
+      "districtId": "south-toll",
+      "name": "South Toll Wagon Yard",
+      "kind": "market",
+      "description": "Muddy staging yard beside the southern arch where muleteers offload odd-lots and barter dead stock.",
+      "actions": ["BOND", "CONSIGNMENT"],
+      "npcCapacity": 5,
+      "map": { "x": 48, "y": 82 },
+      "sceneAliases": ["South Toll Arch wagon yard"]
+    },
+    {
+      "id": "customs-gate",
+      "districtId": "south-toll",
+      "name": "Customs Toll Arch",
+      "kind": "civic",
+      "description": "Stone gatehouse logging caravan bonds, watch-house errands, and northern road closures.",
+      "actions": ["RUMOR"],
+      "npcCapacity": 4,
+      "map": { "x": 58, "y": 88 },
+      "sceneAliases": ["Customs Toll Arch"]
+    },
+    {
+      "id": "gilded-quill",
+      "districtId": "high-ward",
+      "name": "Gilded Quill Reading Room",
+      "kind": "social",
+      "description": "Velvet-curtained parlor with private booths frequented by minor gentry and Guild patrons.",
+      "actions": ["BOND"],
+      "npcCapacity": 4,
+      "map": { "x": 76, "y": 42 },
+      "sceneAliases": ["Gilded Quill reading room, private booth"]
+    },
+    {
+      "id": "ashcroft-house",
+      "districtId": "high-ward",
+      "name": "Ashcroft Townhouse Library",
+      "kind": "social",
+      "description": "Side library lined with faded house charters and owl-seal wax stamps; open at Bram Rank 2.",
+      "actions": ["BOND"],
+      "unlock": { "type": "bondRank", "characterId": "bram", "minRank": 2 },
+      "npcCapacity": 2,
+      "map": { "x": 86, "y": 30 },
+      "sceneAliases": ["Ashcroft townhouse side library"]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "orin",
+      "name": "Orin Vane",
+      "title": "Quartermaster",
+      "kind": "confidant",
+      "castId": "orin",
+      "homeLocationId": "cellar-gate",
+      "schedule": {
+        "Daylight": "quartermaster-bench",
+        "Dusk": "cellar-gate"
+      },
+      "sceneOverrides": {
+        "orin-scene-01": "cellar-gate",
+        "orin-scene-02": "quartermaster-bench"
+      },
+      "idleLine": "Check your oil tin before checking the ledger—wet stone eats both."
+    },
+    {
+      "id": "tamsin",
+      "name": "Tamsin Rook",
+      "title": "Lantern-Runner",
+      "kind": "confidant",
+      "castId": "tamsin",
+      "homeLocationId": "lantern-alley",
+      "schedule": {
+        "Daylight": "market-awnings",
+        "Dusk": "lantern-alley"
+      },
+      "sceneOverrides": {
+        "tamsin-scene-01": "lantern-alley",
+        "tamsin-scene-02": "vault-landing"
+      },
+      "idleLine": "Double chalk tick means solid flagstone. Single tick means run."
+    },
+    {
+      "id": "sera",
+      "name": "Sera Halvors",
+      "title": "Street Broker",
+      "kind": "confidant",
+      "castId": "sera",
+      "homeLocationId": "coffee-stall",
+      "schedule": {
+        "Daylight": "coffee-stall",
+        "Dusk": "market-awnings"
+      },
+      "sceneOverrides": {
+        "sera-scene-01": "coffee-stall",
+        "sera-scene-02": "coffee-stall"
+      },
+      "idleLine": "Buy before the notice board dries; sell before the bell cools."
+    },
+    {
+      "id": "doran",
+      "name": "Doran Kestrel",
+      "title": "Caravan Factor",
+      "kind": "confidant",
+      "castId": "doran",
+      "homeLocationId": "wagon-yard",
+      "schedule": {
+        "Daylight": "customs-gate",
+        "Dusk": "wagon-yard"
+      },
+      "sceneOverrides": {
+        "doran-scene-01": "wagon-yard"
+      },
+      "idleLine": "Mules eat whether the toll-master likes it or not."
+    },
+    {
+      "id": "bram",
+      "name": "Lord Bramwell Ashcroft",
+      "title": "Disgraced Patron",
+      "kind": "confidant",
+      "castId": "bram",
+      "homeLocationId": "gilded-quill",
+      "schedule": {
+        "Daylight": "gilded-quill",
+        "Dusk": "gilded-quill"
+      },
+      "sceneOverrides": {
+        "bram-scene-01": "gilded-quill",
+        "bram-scene-02": "ashcroft-house"
+      },
+      "idleLine": "Keep the tea warm and the ink black; Corvus despises both."
+    },
+    {
+      "id": "corvus-ashcroft",
+      "name": "Auditor Corvus Ashcroft",
+      "title": "Guild Audit Clerk",
+      "kind": "resident",
+      "role": "civic-official",
+      "homeLocationId": "guild-hall",
+      "schedule": {
+        "Daylight": "guild-hall",
+        "Dusk": "guild-hall"
+      },
+      "idleLine": "Day Fourteen Dusk is inked in iron gall, shopkeep. No extensions."
+    },
+    {
+      "id": "marta-kettle",
+      "name": "Marta Kettle",
+      "title": "Coffee Stall Keeper",
+      "kind": "resident",
+      "role": "vendor",
+      "homeLocationId": "coffee-stall",
+      "schedule": {
+        "Daylight": "coffee-stall",
+        "Dusk": "coffee-stall"
+      },
+      "idleLine": "Half the plaza drinks here to hear who's short on coin."
+    },
+    {
+      "id": "pip-rook",
+      "name": "Pip Rook",
+      "title": "Watch-House Runner",
+      "kind": "resident",
+      "role": "messenger",
+      "homeLocationId": "customs-gate",
+      "schedule": {
+        "Daylight": "guild-hall",
+        "Dusk": "customs-gate"
+      },
+      "idleLine": "Don't tell Tamsin I carried extra mail sacks after dusk."
+    },
+    {
+      "id": "hob-bellows",
+      "name": "Hob Bellows",
+      "title": "Retired Tinker",
+      "kind": "resident",
+      "role": "shopper",
+      "homeLocationId": "market-awnings",
+      "schedule": {
+        "Daylight": "market-awnings",
+        "Dusk": "player-shop"
+      },
+      "idleLine": "Patrols chew through iron daggers twice as fast when it rains."
+    },
+    {
+      "id": "nell-wick",
+      "name": "Nell Wick",
+      "title": "Lantern Apprentice",
+      "kind": "resident",
+      "role": "artisan",
+      "homeLocationId": "lantern-alley",
+      "schedule": {
+        "Daylight": "lantern-alley",
+        "Dusk": "cellar-gate"
+      },
+      "idleLine": "If the flame bends blue near the brass stair, turn back up."
+    }
+  ]
+}
