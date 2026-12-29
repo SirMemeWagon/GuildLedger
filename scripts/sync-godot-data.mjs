@@ -23,6 +23,7 @@ export const SYNC_FILES = [
   'aesthetic.json',
   'business-tracks.json',
   'bodyguards.json',
+  'legacy.json',
 ];
 
 function sha256(filePath) {

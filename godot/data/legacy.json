@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "id": "bramblewick-legacy",
+  "title": "Legacy, Generations & Child Aging",
+  "calendar": {
+    "cyclesPerYear": 4,
+    "daysPerCycle": 14,
+    "minRomanceAge": 18,
+    "minHeirAge": 18,
+    "elderThresholdAge": 60,
+    "retirementAge": 72
+  },
+  "inheritance": {
+    "goldCarryoverRatio": 0.75,
+    "estateDutyNote": "The Guild Audit Council levies a 25% estate transfer fee unless reduced by heirlooms or charter bonuses.",
+    "inventoryCarryover": "all",
+    "inheritedTrustRatio": 0.4,
+    "maxInheritedTrust": 3,
+    "maxHeirlooms": 3,
+    "preserveBusinessTrack": true,
+    "waiveInitialTrackSwitch": true
+  },
+  "lifeStages": [
+    {
+      "id": "infant",
+      "label": "Infant",
+      "minAge": 0,
+      "maxAge": 2,
+      "canHelpShop": false,
+      "canDelve": false,
+      "canInherit": false,
+      "romanceEligible": false,
+      "summary": "Kept warm near the hearth behind The Brass Ledger; neighbors drop off extra cloth, broth, and wooden bells.",
+      "perks": {
+        "hearthMoraleBonus": 2,
+        "visitorDelta": 0,
+        "counterValuationBonus": 0.0,
+        "auditReliefCents": 0
+      }
+    },
+    {
+      "id": "child",
+      "label": "Child",
+      "minAge": 3,
+      "maxAge": 7,
+      "canHelpShop": false,
+      "canDelve": false,
+      "canInherit": false,
+      "romanceEligible": false,
+      "summary": "Learns sums with chalk on the doorstep, rides the schoolhouse ferry, and spots tiny town rumors along the square.",
+      "perks": {
+        "hearthMoraleBonus": 3,
+        "visitorDelta": 1,
+        "counterValuationBonus": 0.0,
+        "auditReliefCents": 0
+      }
+    },
+    {
+      "id": "apprentice",
+      "label": "Apprentice",
+      "minAge": 8,
+      "maxAge": 13,
+      "canHelpShop": true,
+      "canDelve": false,
+      "canInherit": false,
+      "romanceEligible": false,
+      "summary": "Sweeps cobbles, tags wholesale receipts, wraps parcels in wax-stamped cream paper, and watches the counter during rushes.",
+      "perks": {
+        "hearthMoraleBonus": 2,
+        "visitorDelta": 1,
+        "counterValuationBonus": 0.03,
+        "auditReliefCents": 2500
+      }
+    },
+    {
+      "id": "youth",
+      "label": "Youth",
+      "minAge": 14,
+      "maxAge": 17,
+      "canHelpShop": true,
+      "canDelve": false,
+      "canInherit": false,
+      "romanceEligible": false,
+      "summary": "Trains seriously in a chosen Bramblewick trade track, balances Audit shelves, and delivers messages alongside Pip Rook.",
+      "perks": {
+        "hearthMoraleBonus": 1,
+        "visitorDelta": 1,
+        "counterValuationBonus": 0.05,
+        "auditReliefCents": 5000
+      }
+    },
+    {
+      "id": "adult",
+      "label": "Adult Heir",
+      "minAge": 18,
+      "maxAge": 120,
+      "canHelpShop": true,
+      "canDelve": true,
+      "canInherit": true,
+      "romanceEligible": true,
+      "summary": "Old enough to sign the Guild Ledger in their own name, descend below the Vault Steps, and inherit The Brass Ledger.",
+      "perks": {
+        "hearthMoraleBonus": 0,
+        "visitorDelta": 2,
+        "counterValuationBonus": 0.06,
+        "auditReliefCents": 8000
+      }
+    }
+  ],
+  "traits": [
+    {
+      "id": "anvil-hands",
+      "name": "Anvil Hands",
+      "districtId": "vault-steps",
+      "trackId": "smithing",
+      "description": "Grew up listening to forge rhythms and checking damp iron before rain.",
+      "bonus": { "smithyValuationBonus": 0.05, "hazardReduction": 0.05 }
+    },
+    {
+      "id": "market-ear",
+      "name": "Market Ear",
+      "districtId": "lower-market",
+      "trackId": "tailoring",
+      "description": "Hears shifts in plaza chatter before the Audit notice board dries.",
+      "bonus": { "visitorDelta": 1, "acceptBonus": 0.03 }
+    },
+    {
+      "id": "charter-eye",
+      "name": "Charter Eye",
+      "districtId": "high-ward",
+      "trackId": "enchanting",
+      "description": "Spots erased ledger dates, false wax seals, and rare vault curios at a glance.",
+      "bonus": { "curiosValuationBonus": 0.06, "goldCarryoverBonus": 0.05 }
+    },
+    {
+      "id": "steady-lamp",
+      "name": "Steady Lamp",
+      "districtId": "south-toll",
+      "trackId": "mining",
+      "description": "Keeps a calm hand when cavern air turns blue and packs run heavy.",
+      "bonus": { "delveLootBonus": 1, "hazardReduction": 0.04 }
+    },
+    {
+      "id": "facet-touch",
+      "name": "Facet Touch",
+      "districtId": "guild-square",
+      "trackId": "jeweller",
+      "description": "Wraps heirlooms with patience and earns neighbor trust naturally.",
+      "bonus": { "bondGainBonus": 0.1, "goldCarryoverBonus": 0.05 }
+    }
+  ],
+  "heirlooms": [
+    {
+      "id": "brass-sprig-pin",
+      "name": "Brass Sprig Pin",
+      "description": "Two-leaf crest pin worn on the founder's cap; signals fair dealing across Guild Square.",
+      "goldCarryoverBonus": 0.05,
+      "inheritedTrustBonus": 1
+    },
+    {
+      "id": "owl-seal-copy",
+      "name": "Owl-Seal Charter Copy",
+      "description": "Pencil rubbing of Bramblewick's original founding charter reducing Guild estate fees.",
+      "goldCarryoverBonus": 0.1,
+      "inheritedTrustBonus": 0
+    },
+    {
+      "id": "warm-brick-recipe",
+      "name": "Warm Brick Hearth Note",
+      "description": "Yusuf Reed's winter tradition tucked inside the family ledger; warms every new heir's welcome.",
+      "goldCarryoverBonus": 0.0,
+      "inheritedTrustBonus": 1
+    },
+    {
+      "id": "glass-vault-ruler",
+      "name": "Mireille's Glass Ruler",
+      "description": "Marked with childhood heights and breathing-stair offsets from two generations past.",
+      "goldCarryoverBonus": 0.05,
+      "inheritedTrustBonus": 0
+    }
+  ]
+}
