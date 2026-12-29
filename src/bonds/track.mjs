@@ -372,9 +372,16 @@ export function addTrust(state, cast, npcId, amount, { source = 'event' } = {}) 
   const rankBefore = getBondRank(trustBefore, thresholds);
   const activeTrack = state?.shop ? resolveActiveBusinessTrack(state.shop) : null;
   const bondGainMult = activeTrack ? (activeTrack.modifiers.bondGainMult ?? 1.0) : 1.0;
-  const effectiveAmount = amount > 0 && bondGainMult !== 1.0
-    ? Math.max(1, Math.round(amount * bondGainMult))
+  if (!state.trustFraction) state.trustFraction = {};
+  const exactGain = amount > 0 ? amount * bondGainMult : amount;
+  const prevFrac = Number(state.trustFraction[npcId] ?? 0);
+  const totalWithFrac = prevFrac + exactGain;
+  const effectiveAmount = bondGainMult !== 1.0 && amount > 0
+    ? Math.floor(totalWithFrac + 1e-9)
     : amount;
+  if (bondGainMult !== 1.0 && amount > 0) {
+    state.trustFraction[npcId] = Number(Math.max(0, totalWithFrac - effectiveAmount).toFixed(6));
+  }
   const trustAfter = trustBefore + effectiveAmount;
   const rankAfter = getBondRank(trustAfter, thresholds);
 

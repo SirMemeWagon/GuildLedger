@@ -21,9 +21,9 @@ import {
 } from '../src/shop/counter.mjs';
 import { computeMarketValueCents, evaluateDemand } from '../src/shop/demand.mjs';
 import { getFloorAccess, executeDelve } from '../src/dungeon/delve.mjs';
-import { createSimulationState, endDay, getCounterCustomerCount } from '../src/sim/calendar.mjs';
+import { createSimulationState, endDay, advanceToNextDay, getCounterCustomerCount } from '../src/sim/calendar.mjs';
 import { loadCast } from '../src/bonds/catalog.mjs';
-import { addTrust } from '../src/bonds/track.mjs';
+import { addTrust, visitConfidant } from '../src/bonds/track.mjs';
 
 const readJson = (rel) => JSON.parse(readFileSync(new URL('../' + rel, import.meta.url), 'utf8'));
 
@@ -388,5 +388,56 @@ describe('business track modifier application and atomic switching', () => {
     assert.equal(saleEntry.type, 'SALE');
     assert.equal(saleEntry.marketValueCents, 10030);
     assert.equal(getAccountingSummary(saleSim.shop, goodsCatalog).reconciled, true);
+  });
+
+  it('charges daily upkeep on all 14 closed days including Day 14 before Audit and never double-charges', () => {
+    const businessCatalog = loadBusinessTracks();
+    const goodsCatalog = loadGoodsCatalog();
+
+    // Normal 14 endDay() calls on smithing (2200c/day -> 14 * 2200 = 30800c -> 69200c).
+    const sim = createSimulationState({ catalog: goodsCatalog, startingGoldCents: 100000 });
+    sim.shop = switchBusinessTrack(sim.shop, 'smithing', businessCatalog).state;
+    for (let d = 0; d < 14; d += 1) {
+      endDay(sim);
+    }
+    const upkeepEntries = sim.shop.ledger.filter((e) => e.type === 'BUSINESS_TRACK_UPKEEP');
+    assert.equal(upkeepEntries.length, 14);
+    assert.equal(sim.shop.goldCents, 69200);
+    assert.equal(sim.calendar.phase, 'AUDIT');
+    assert.equal(getAccountingSummary(sim.shop, goodsCatalog).reconciled, true);
+
+    // Skip path (allowSkipRemaining) on Day 14 also charges Day 14 once.
+    const skipSim = createSimulationState({ catalog: goodsCatalog, startingGoldCents: 100000 });
+    skipSim.shop = switchBusinessTrack(skipSim.shop, 'smithing', businessCatalog).state;
+    for (let d = 0; d < 13; d += 1) {
+      endDay(skipSim);
+    }
+    advanceToNextDay(skipSim, { allowSkipRemaining: true });
+    assert.equal(skipSim.shop.ledger.filter((e) => e.type === 'BUSINESS_TRACK_UPKEEP').length, 14);
+    assert.equal(skipSim.shop.goldCents, 69200);
+    assert.equal(getAccountingSummary(skipSim.shop, goodsCatalog).reconciled, true);
+  });
+
+  it('accumulates jeweller fractional bondGainMult across repeated 2-point visits and save/load', () => {
+    const businessCatalog = loadBusinessTracks();
+    const goodsCatalog = loadGoodsCatalog();
+    const castCatalog = loadCast();
+
+    const baseSim = createSimulationState({ catalog: goodsCatalog, startingGoldCents: 100000 });
+    let jewelSim = createSimulationState({ catalog: goodsCatalog, startingGoldCents: 100000 });
+    jewelSim.shop = switchBusinessTrack(jewelSim.shop, 'jeweller', businessCatalog).state;
+
+    for (let d = 0; d < 10; d += 1) {
+      visitConfidant(baseSim, castCatalog, goodsCatalog, 'orin', { gift: true, consumeSlot: true });
+      endDay(baseSim);
+
+      visitConfidant(jewelSim, castCatalog, goodsCatalog, 'orin', { gift: true, consumeSlot: true });
+      endDay(jewelSim);
+
+      // Verify fractional remainder survives JSON save/load cleanly.
+      jewelSim = JSON.parse(JSON.stringify(jewelSim));
+    }
+    assert.equal(baseSim.trust.orin, 20);
+    assert.equal(jewelSim.trust.orin, 23);
   });
 });

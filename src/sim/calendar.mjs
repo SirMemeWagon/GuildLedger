@@ -373,6 +373,7 @@ export function consumeAction(
     calendar.totalDaysElapsed += 1;
 
     if (dayUsed >= calendar.config.cycleDays) {
+      chargeDailyUpkeepOnce(state, calendar.cycle, dayUsed);
       calendar.phase = PHASES.AUDIT;
       calendar.slot = calendar.config.auditSlotName;
       calendar.auditTriggered = true;
@@ -418,6 +419,25 @@ function configOf(state) {
   return state.calendar.config;
 }
 
+function chargeDailyUpkeepOnce(state, cycle, day) {
+  if (!state.shop || !state.shop.businessTrackId || !Array.isArray(state.shop.ledger)) return;
+  if (!state.calendar.upkeepChargedDays) state.calendar.upkeepChargedDays = {};
+  const key = `${cycle}:${day}`;
+  if (state.calendar.upkeepChargedDays[key]) return;
+  state.calendar.upkeepChargedDays[key] = true;
+  const upkeep = applyDailyBusinessTrackUpkeep(state.shop);
+  if (upkeep.chargedCents > 0) {
+    state.calendar.events.push({
+      type: 'BUSINESS_TRACK_UPKEEP',
+      cycle,
+      day,
+      trackId: upkeep.trackId,
+      chargedCents: upkeep.chargedCents,
+      shortfallCents: upkeep.shortfallCents,
+    });
+  }
+}
+
 /**
  * Advance from NIGHT to the next day's DAWN (and optionally into ACTION).
  * Also allows skipping remaining actions if explicitly called with `allowSkipRemaining: true`.
@@ -431,6 +451,7 @@ export function advanceToNextDay(
     calendar.actionsRemaining = 0;
     calendar.totalDaysElapsed += 1;
     if (calendar.day >= calendar.config.cycleDays) {
+      chargeDailyUpkeepOnce(state, calendar.cycle, calendar.day);
       calendar.phase = PHASES.AUDIT;
       calendar.slot = calendar.config.auditSlotName;
       calendar.auditTriggered = true;
@@ -454,19 +475,7 @@ export function advanceToNextDay(
     );
   }
 
-  if (state.shop && state.shop.businessTrackId && Array.isArray(state.shop.ledger)) {
-    const upkeep = applyDailyBusinessTrackUpkeep(state.shop);
-    if (upkeep.chargedCents > 0) {
-      calendar.events.push({
-        type: 'BUSINESS_TRACK_UPKEEP',
-        cycle: calendar.cycle,
-        day: calendar.day,
-        trackId: upkeep.trackId,
-        chargedCents: upkeep.chargedCents,
-        shortfallCents: upkeep.shortfallCents,
-      });
-    }
-  }
+  chargeDailyUpkeepOnce(state, calendar.cycle, calendar.day);
 
   calendar.day += 1;
   applyDawnState(state, { recordEvent: true });
