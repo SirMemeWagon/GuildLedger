@@ -426,42 +426,27 @@ export function visitConfidant(
   const character = getCharacter(cast, npcId);
   const track = ensureBondState(state, cast);
 
-  if (consumeSlot && state.calendar) {
-    if (character.simStatus === 'locked-vs-core') {
-      consumeAction(state, { type: ACTION_TYPES.BOND, npc: npcId }, { autoAdvance });
-    } else {
-      // Expansion cast still spends 1 slot via REST marker + tracks daily visited list on bondTrack.
-      const todayKey = `${state.calendar.cycle}:${state.calendar.day}:${npcId}`;
-      if (track.microBoons.some((b) => b.todayKey === todayKey)) {
-        throw new BondError('DAILY_BOND_LIMIT', `Day ${state.calendar.day}: already visited ${npcId} today`);
-      }
-      consumeAction(state, { type: ACTION_TYPES.REST, expansionBondNpc: npcId }, { autoAdvance });
+  // Capture cycle/day BEFORE consumeAction() so autoAdvance Dusk visits stamp the actual day visited.
+  const visitCycle = state.calendar?.cycle ?? 1;
+  const visitDay = state.calendar?.day ?? state.shop.day;
+  const todayKey = `${visitCycle}:${visitDay}:${npcId}`;
+
+  // Pre-validate daily limit and gift preconditions BEFORE consuming a slot or mutating stock/gold.
+  if (consumeSlot && state.calendar && character.simStatus !== 'locked-vs-core') {
+    if (track.microBoons.some((b) => b.todayKey === todayKey)) {
+      throw new BondError('DAILY_BOND_LIMIT', `Day ${visitDay}: already visited ${npcId} today`);
     }
   }
 
-  let trustGain = 1;
-  let giftApplied = null;
-
+  let giftGood = null;
   if (giftGoodId) {
-    const good = getGood(catalog, giftGoodId);
-    const removed = removeStockUnit(
-      state.shop,
-      catalog,
-      giftGoodId,
-      1,
-      `Gift to ${character.name}: ${good.name}`
-    );
-    if (!removed) {
-      throw new BondError('INSUFFICIENT_STOCK', `No "${good.name}" in stock to gift to ${character.name}`, {
+    giftGood = getGood(catalog, giftGoodId);
+    if ((state.shop.stock[giftGoodId] ?? 0) < 1) {
+      throw new BondError('INSUFFICIENT_STOCK', `No "${giftGood.name}" in stock to gift to ${character.name}`, {
         npcId,
         goodId: giftGoodId,
       });
     }
-    const isFavorite =
-      character.favoriteGiftGoods.includes(good.id) ||
-      good.tags.some((t) => character.favoriteGiftTags.includes(t));
-    trustGain += isFavorite ? 2 : 1;
-    giftApplied = { type: 'item', goodId: good.id, favorite: isFavorite, bonusTrust: isFavorite ? 2 : 1 };
   } else if (gift) {
     assertNonNegativeInt(giftCostCents, 'giftCostCents');
     if (state.shop.goldCents < giftCostCents) {
@@ -471,6 +456,34 @@ export function visitConfidant(
         { npcId, giftCostCents, availableCents: state.shop.goldCents }
       );
     }
+  }
+
+  if (consumeSlot && state.calendar) {
+    if (character.simStatus === 'locked-vs-core') {
+      consumeAction(state, { type: ACTION_TYPES.BOND, npc: npcId }, { autoAdvance });
+    } else {
+      // Expansion cast still spends 1 slot via REST marker + tracks daily visited list on bondTrack.
+      consumeAction(state, { type: ACTION_TYPES.REST, expansionBondNpc: npcId }, { autoAdvance });
+    }
+  }
+
+  let trustGain = 1;
+  let giftApplied = null;
+
+  if (giftGood) {
+    removeStockUnit(
+      state.shop,
+      catalog,
+      giftGood.id,
+      1,
+      `Gift to ${character.name}: ${giftGood.name}`
+    );
+    const isFavorite =
+      character.favoriteGiftGoods.includes(giftGood.id) ||
+      giftGood.tags.some((t) => character.favoriteGiftTags.includes(t));
+    trustGain += isFavorite ? 2 : 1;
+    giftApplied = { type: 'item', goodId: giftGood.id, favorite: isFavorite, bonusTrust: isFavorite ? 2 : 1 };
+  } else if (gift) {
     if (giftCostCents > 0) {
       appendLedgerCash(state.shop, {
         type: 'BOND_GIFT',
@@ -521,7 +534,7 @@ export function visitConfidant(
         goodId: good.id,
         name: good.name,
         priceCents,
-        day: state.calendar?.day ?? state.shop.day,
+        day: visitDay,
       };
       track.oddLotOffers.push(offer);
       microBoonResult = { type: boon.type, offer, note: boon.note };
@@ -530,7 +543,7 @@ export function visitConfidant(
 
   if (state.calendar) {
     track.microBoons.push({
-      todayKey: `${state.calendar.cycle}:${state.calendar.day}:${npcId}`,
+      todayKey,
       npcId,
       boon: microBoonResult,
     });
@@ -588,21 +601,25 @@ export function playSceneChoice(state, cast, catalog, sceneId, choiceId) {
   }
 
   const effects = choice.effects || {};
-  let appliedGoldDeltaCents = 0;
+  const stockRemovals = effects.stockRemove || [];
 
-  // Handle stock removal first so fallbackGoldDeltaCents applies cleanly if stock is missing.
+  // Pre-check stock removals and gold BEFORE mutating stock or ledger (atomic choice resolution).
+  const simulatedStock = new Map();
   let missingRemoval = false;
-  for (const rem of effects.stockRemove || []) {
-    const ok = removeStockUnit(
-      state.shop,
-      catalog,
-      rem.goodId,
-      rem.qty ?? 1,
-      `Scene "${scene.title}" (${choice.id})`
-    );
-    if (!ok) missingRemoval = true;
+  for (const rem of stockRemovals) {
+    getGood(catalog, rem.goodId);
+    const qty = rem.qty ?? 1;
+    const avail = simulatedStock.has(rem.goodId)
+      ? simulatedStock.get(rem.goodId)
+      : (state.shop.stock[rem.goodId] ?? 0);
+    if (avail < qty) {
+      missingRemoval = true;
+    } else {
+      simulatedStock.set(rem.goodId, avail - qty);
+    }
   }
 
+  let appliedGoldDeltaCents = 0;
   if (missingRemoval && typeof effects.fallbackGoldDeltaCents === 'number') {
     appliedGoldDeltaCents = effects.fallbackGoldDeltaCents;
   } else if (typeof effects.goldDeltaCents === 'number') {
@@ -614,6 +631,16 @@ export function playSceneChoice(state, cast, catalog, sceneId, choiceId) {
       'INSUFFICIENT_GOLD',
       `Need ${Math.abs(appliedGoldDeltaCents)} cents for choice "${choice.label}", only have ${state.shop.goldCents} cents`,
       { sceneId, choiceId, requiredCents: Math.abs(appliedGoldDeltaCents), availableCents: state.shop.goldCents }
+    );
+  }
+
+  for (const rem of stockRemovals) {
+    removeStockUnit(
+      state.shop,
+      catalog,
+      rem.goodId,
+      rem.qty ?? 1,
+      `Scene "${scene.title}" (${choice.id})`
     );
   }
 

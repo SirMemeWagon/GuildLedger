@@ -26,8 +26,10 @@ import {
   toCents,
 } from '../src/shop/index.mjs';
 import {
+  ACTION_TYPES,
   AUDIT_GRADES,
   LOCKED_SPEC_PRESET,
+  consumeAction,
   createSimulationState,
   getCounterCustomerCount,
   resolveAudit,
@@ -304,5 +306,89 @@ describe('Confidant bond track: threshold scenes & cross-system effects', () => 
     assert.equal(audit.dueCents, 384000);
     assert.equal(audit.grade, AUDIT_GRADES.CLEAN_PASS);
     assert.ok(getCharacter(cast, 'orin').scenes.length >= 2);
+  });
+
+  it('stamps expansion NPC Dusk visits with the visited day (not D+1) and enforces same-day limit', () => {
+    const state = createSimulationState({
+      catalog,
+      ...LOCKED_SPEC_PRESET,
+      startingGoldCents: toCents('200.00'),
+    });
+    syncBondEffects(state, cast);
+
+    // Move Day 1 Daylight -> Dusk.
+    consumeAction(state, { type: ACTION_TYPES.REST });
+    assert.equal(state.calendar.day, 1);
+    assert.equal(state.calendar.slot, 'Dusk');
+
+    // Visit Tamsin on Day 1 Dusk -> auto-advances to Day 2 Daylight, but todayKey MUST be 1:1:tamsin.
+    visitConfidant(state, cast, catalog, 'tamsin', { consumeSlot: true });
+    assert.equal(state.calendar.day, 2);
+    assert.equal(state.calendar.slot, 'Daylight');
+    assert.equal(state.bondTrack.microBoons[0].todayKey, '1:1:tamsin');
+
+    // Visiting Tamsin again on Day 2 MUST succeed (not throw DAILY_BOND_LIMIT).
+    const d2Tamsin = visitConfidant(state, cast, catalog, 'tamsin', { consumeSlot: true });
+    assert.equal(d2Tamsin.rankAfter, 1);
+    assert.equal(state.bondTrack.microBoons[1].todayKey, '1:2:tamsin');
+
+    // Visiting Tamsin a second time on Day 2 Dusk MUST throw DAILY_BOND_LIMIT without burning the slot.
+    assert.throws(
+      () => visitConfidant(state, cast, catalog, 'tamsin', { consumeSlot: true }),
+      (err) => err instanceof BondError && err.code === 'DAILY_BOND_LIMIT'
+    );
+    assert.equal(state.calendar.day, 2);
+    assert.equal(state.calendar.slot, 'Dusk');
+    assert.equal(state.calendar.actionsRemaining, 1);
+
+    // Also verify Doran odd-lot offer day stamp on Dusk visit matches visited day (Day 2, not Day 3).
+    const d2Doran = visitConfidant(state, cast, catalog, 'doran', { consumeSlot: true });
+    assert.equal(state.calendar.day, 3);
+    assert.equal(d2Doran.microBoon.offer.day, 2);
+  });
+
+  it('does not burn a slot or mutate state when gift gold or gift stock is insufficient', () => {
+    const state = createSimulationState({
+      catalog,
+      ...LOCKED_SPEC_PRESET,
+      startingGoldCents: 1000, // 10g < 40g default gift cost
+      startingStock: {},
+    });
+    syncBondEffects(state, cast);
+
+    // Paid gift fails atomically before consuming Daylight slot.
+    assert.throws(
+      () => visitConfidant(state, cast, catalog, 'orin', { gift: true, consumeSlot: true }),
+      (err) => err instanceof BondError && err.code === 'INSUFFICIENT_GOLD'
+    );
+    assert.equal(state.calendar.day, 1);
+    assert.equal(state.calendar.slot, 'Daylight');
+    assert.equal(state.calendar.actionsRemaining, 2);
+    assert.equal(state.shop.goldCents, 1000);
+    assert.equal(state.trust.orin, 0);
+    assert.equal(state.shop.ledger.length, 0);
+
+    // Out-of-stock item gift fails atomically before consuming Daylight slot.
+    assert.throws(
+      () => visitConfidant(state, cast, catalog, 'orin', { giftGoodId: 'herb-tonic', consumeSlot: true }),
+      (err) => err instanceof BondError && err.code === 'INSUFFICIENT_STOCK'
+    );
+    assert.equal(state.calendar.day, 1);
+    assert.equal(state.calendar.slot, 'Daylight');
+    assert.equal(state.calendar.actionsRemaining, 2);
+    assert.equal(state.trust.orin, 0);
+    assert.equal(state.shop.ledger.length, 0);
+
+    // Scene choice with missing stock and insufficient fallback gold leaves state untouched.
+    addTrust(state, cast, 'doran', 2);
+    const ledgerBefore = state.shop.ledger.length;
+    assert.throws(
+      () => playSceneChoice(state, cast, catalog, 'doran-scene-01', 'share-tonic'),
+      (err) => err instanceof BondError && err.code === 'INSUFFICIENT_GOLD'
+    );
+    assert.equal(state.shop.goldCents, 1000);
+    assert.equal(state.shop.ledger.length, ledgerBefore);
+    assert.ok(getPendingScenes(state, cast, 'doran').some((p) => p.sceneId === 'doran-scene-01'));
+    assert.equal(getAccountingSummary(state.shop, catalog).reconciled, true);
   });
 });
