@@ -122,7 +122,7 @@ export function computeAudit({
       ? baseGrossTargetCents
       : applyMultiplierCents(baseGrossTargetCents, surchargeMult);
 
-  // Match Locked Spec v1.0 floor in whole gold for cap (e.g. C4: floor(17950 * 0.15) = 2692g).
+  // Match Locked Spec v1.0 floor in whole gold for cap (e.g. C4 at 1.90x: floor(27450 * 0.15) = 4117g).
   const capPct = Math.round(config.bondReliefCapFrac * 100);
   const maxReliefCents = Math.floor((Math.floor(grossTargetCents / CENTS_PER_GOLD) * capPct) / 100) * CENTS_PER_GOLD;
   const bondReliefCents = Math.min(totalBondRanks * config.bondReliefPerRankCents, maxReliefCents);

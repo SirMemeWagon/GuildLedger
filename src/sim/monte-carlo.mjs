@@ -248,7 +248,7 @@ export const SAMPLE_PLAYER_CYCLE_1_PLAN = [
 ];
 
 // Realistic Cycle 2 plan continuing from Cycle 1 carryover (O2/S2/B1, T2 open from Day 1).
-// Finishes Sera R3 (+1 customer/shift) and pushes T2 Room 3 to meet the 6,600g gross target.
+// Finishes Sera R3 (+1 customer/shift) and pushes T2 Room 3 to meet the 7,600g gross target.
 export const SAMPLE_PLAYER_CYCLE_2_PLAN = [
   // D01: Calm Opening — push T2 with Orin R2 already active!
   [{ type: 'DELVE', tier: 2, pushRoom3: true }, { type: 'BOND', npc: 'sera', gift: true }],

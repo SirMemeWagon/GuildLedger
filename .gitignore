@@ -7,3 +7,6 @@ Thumbs.db
 coverage/
 dist/
 *.tmp
+.godot/
+godot/.godot/
+godot/builds/

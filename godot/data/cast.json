@@ -1,0 +1,547 @@
+{
+  "schemaVersion": 1,
+  "castStatus": "draft-v1.0",
+  "archetypeCounts": {
+    "adventurer": 2,
+    "merchant": 2,
+    "noble": 1
+  },
+  "characters": [
+    {
+      "id": "orin",
+      "name": "Orin Vane",
+      "title": "Quartermaster",
+      "archetype": "adventurer",
+      "simStatus": "locked-vs-core",
+      "want": "Recover his lost expedition's bronze survey plates from the Sunken Vault to prove the Guild buried the incident.",
+      "favoriteGiftTags": ["consumable"],
+      "favoriteGiftGoods": ["herb-tonic", "scrap-tonic"],
+      "microBoon": {
+        "type": "stock_grant",
+        "goodId": "scrap-tonic",
+        "qty": 1,
+        "unitCostCents": 0,
+        "note": "+1 Scrap Tonic (30.00g base) and next-delve hazard warning"
+      },
+      "economicHook": {
+        "id": "DELVE_COST_AND_VOLUME",
+        "domain": "DELVE",
+        "summary": "Reduces delve entry fees, unlocks Tier 2 early, and adds bonus loot drops per delve."
+      },
+      "bondPayoff": {
+        "name": "Veteran's Tally & Extra Pack",
+        "description": "R1 cuts T1 fee 60g->40g, T2 fee 150g->110g, and unlocks T2 early. R2 adds +1 bonus loot item per delve and opens rare quartermaster stock (Warded Blade).",
+        "ranks": {
+          "1": {
+            "delveT1FeeCents": 4000,
+            "delveT2FeeCents": 11000,
+            "unlocksTier2Early": true,
+            "dungeonHint": {
+              "id": "orin-r1-survey-gate",
+              "tier": 2,
+              "title": "Survey Gate Shortcut",
+              "text": "Use Orin's chalked side arch to enter Sunken Vault before Day 4 at a reduced Guild entry fee."
+            }
+          },
+          "2": {
+            "bonusDelveLootItems": 1,
+            "t1BonusGoodId": "herb-tonic",
+            "t2BonusGoodId": "copper-reliquary",
+            "rareStockGoodIds": ["warded-blade"],
+            "dungeonHint": {
+              "id": "orin-r2-salvage-alcove",
+              "tier": 2,
+              "title": "Quartermaster's Alcove",
+              "text": "Behind the third cistern pillar lies an unlogged supply cache (+1 bonus loot item every delve)."
+            }
+          }
+        }
+      },
+      "scenes": [
+        {
+          "id": "orin-scene-01",
+          "triggerRank": 1,
+          "title": "Chalk on the Cellar Gate",
+          "location": "Whispering Cellar archway",
+          "slot": "Dusk",
+          "openingPrompt": "Guild clerks say the Sunken Vault's sealed till Day Four because of bad air. Lie. Why are you really heading down there, shopkeep?",
+          "choices": [
+            {
+              "id": "fair-split",
+              "label": "For the salvage—and I split what we find fairly.",
+              "effects": {
+                "trustDelta": { "orin": 2 },
+                "goldDeltaCents": 0,
+                "stockAdd": [{ "goodId": "scrap-tonic", "qty": 1, "unitCostCents": 0 }],
+                "flagsSet": { "orin_knows_fair_split": true }
+              }
+            },
+            {
+              "id": "honest-audit",
+              "label": "To pay the Audit before they shutter the street.",
+              "effects": {
+                "trustDelta": { "orin": 1 },
+                "goldDeltaCents": -1000,
+                "stockAdd": [{ "goodId": "scrap-tonic", "qty": 1, "unitCostCents": 0 }],
+                "flagsSet": { "orin_owes_watch_favor": true }
+              }
+            },
+            {
+              "id": "side-with-guild",
+              "label": "Maybe the Guild sealed it for a good reason.",
+              "effects": {
+                "trustDelta": { "orin": 0 },
+                "goldDeltaCents": 0,
+                "stockAdd": [{ "goodId": "scrap-tonic", "qty": 1, "unitCostCents": 0 }],
+                "flagsSet": {}
+              }
+            }
+          ]
+        },
+        {
+          "id": "orin-scene-02",
+          "triggerRank": 2,
+          "title": "Bronze Survey Plates",
+          "location": "Quartermaster's back-room workbench",
+          "slot": "Dusk",
+          "openingPrompt": "Found the missing survey number on the cellar ledger—they didn't lose my crew, they locked the good crate behind the cistern. Want the key to the surplus rack?",
+          "choices": [
+            {
+              "id": "take-surplus-key",
+              "label": "Give me the route and the surplus key—I'll bring your plates back.",
+              "effects": {
+                "trustDelta": { "orin": 1 },
+                "goldDeltaCents": 0,
+                "stockAdd": [{ "goodId": "herb-tonic", "qty": 1, "unitCostCents": 0 }],
+                "flagsSet": { "orin_surplus_rack_unlocked": true, "orin_alcove_hint_unlocked": true }
+              }
+            },
+            {
+              "id": "log-it-quietly",
+              "label": "Keep the plates off the Guild manifest until after the Audit.",
+              "effects": {
+                "trustDelta": { "orin": 0 },
+                "goldDeltaCents": 1500,
+                "stockAdd": [],
+                "flagsSet": { "orin_alcove_hint_unlocked": true }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tamsin",
+      "name": "Tamsin Rook",
+      "title": "Lantern-Runner",
+      "archetype": "adventurer",
+      "simStatus": "draft-expansion",
+      "want": "Buy out her younger sister Pip's Warden indenture bond with clean salvage rather than crooked fencing.",
+      "favoriteGiftTags": ["relic", "armor"],
+      "favoriteGiftGoods": ["amber-compass", "silver-buckler"],
+      "microBoon": {
+        "type": "delve_intel",
+        "hazardPreview": true,
+        "nextSalvagePriceBonusMult": 1.1,
+        "note": "Reveals next delve hazard tag and adds +10% counter pitch tag on next tier-1 salvage sale"
+      },
+      "economicHook": {
+        "id": "DELVE_RISK_AND_EXTRACTION",
+        "domain": "DELVE",
+        "summary": "Mitigates hazard item loss, salvages dropped loot at 50% base value, and improves Tier 2 Room 3 extraction."
+      },
+      "bondPayoff": {
+        "name": "Rope-and-Chalk Salvage",
+        "description": "Halves delve hazard loss probability, recovers any hazard-dropped item at 50% base value, and stabilizes T2 Room 3 Moonstone Seal pulls.",
+        "ranks": {
+          "1": {
+            "hazardChanceMult": 0.5,
+            "hazardRecoveryRate": 0.5,
+            "dungeonHint": {
+              "id": "tamsin-r1-false-hinges",
+              "tier": 1,
+              "title": "False-Hinge Markings",
+              "text": "Chalk double-slashes mark sprung floor plates—halves hazard loss chance and salvages 50% of dropped loot value."
+            }
+          },
+          "2": {
+            "pushRoom3BonusReliable": true,
+            "featuredGoodId": "moonstone-seal",
+            "rareStockGoodIds": ["moonstone-seal"],
+            "dungeonHint": {
+              "id": "tamsin-r2-room-3-lanterns",
+              "tier": 2,
+              "title": "Room Three Lantern Line",
+              "text": "Tamsin's chalk line stabilizes Tier 2 Room 3 pulls so the Moonstone Seal extracts reliably."
+            }
+          }
+        }
+      },
+      "scenes": [
+        {
+          "id": "tamsin-scene-01",
+          "triggerRank": 1,
+          "title": "The Half-Burnt Map",
+          "location": "Alley behind the lantern-maker's shuttered window",
+          "slot": "Dusk",
+          "openingPrompt": "Want to walk out with everything you touch? Buy me proper rope oil and I'll mark the false hinges before you go in.",
+          "choices": [
+            {
+              "id": "fund-rope-oil",
+              "label": "Spot me the chalk marks—I'll fund your rope oil now.",
+              "effects": {
+                "trustDelta": { "tamsin": 2 },
+                "goldDeltaCents": -3500,
+                "stockAdd": [],
+                "flagsSet": { "tamsin_hazard_tip_ready": true }
+              }
+            },
+            {
+              "id": "watch-creditor",
+              "label": "I'll watch for your sister's creditor at the counter.",
+              "effects": {
+                "trustDelta": { "tamsin": 1 },
+                "goldDeltaCents": 0,
+                "stockAdd": [],
+                "flagsSet": { "tamsin_watching_indenture": true }
+              }
+            },
+            {
+              "id": "just-buy-compass",
+              "label": "Sounds risky. Just sell me whatever you pull loose.",
+              "effects": {
+                "trustDelta": { "tamsin": 0 },
+                "goldDeltaCents": -4250,
+                "stockAdd": [{ "goodId": "amber-compass", "qty": 1, "unitCostCents": 4250 }],
+                "flagsSet": {}
+              }
+            }
+          ]
+        },
+        {
+          "id": "tamsin-scene-02",
+          "triggerRank": 2,
+          "title": "Lanterns in Room Three",
+          "location": "Upper landing above the Sunken Vault",
+          "slot": "Dusk",
+          "openingPrompt": "I hung oil lanterns past the flood line. Push all the way to Room Three on your next run and the Moonstone Seal comes out clean.",
+          "choices": [
+            {
+              "id": "split-lantern-cost",
+              "label": "Good work—mark the extraction hook for both of us.",
+              "effects": {
+                "trustDelta": { "tamsin": 1 },
+                "goldDeltaCents": 0,
+                "stockAdd": [],
+                "flagsSet": { "tamsin_room3_line_active": true }
+              }
+            },
+            {
+              "id": "take-compass-spare",
+              "label": "Hand me your spare compass before I go down.",
+              "effects": {
+                "trustDelta": { "tamsin": 0 },
+                "goldDeltaCents": 0,
+                "stockAdd": [{ "goodId": "amber-compass", "qty": 1, "unitCostCents": 0 }],
+                "flagsSet": { "tamsin_room3_line_active": true }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sera",
+      "name": "Sera Halvors",
+      "title": "Street Broker",
+      "archetype": "merchant",
+      "simStatus": "locked-vs-core",
+      "want": "Clear her late mother's ledger debt to the Wharf Syndicate and win an honest brokerage stall on the main square.",
+      "favoriteGiftTags": ["relic"],
+      "favoriteGiftGoods": ["copper-reliquary", "amber-compass"],
+      "microBoon": {
+        "type": "market_intel",
+        "revealNextTrend": true,
+        "note": "Previews tomorrow's Market Trend at Dawn and grants a customer patience cue"
+      },
+      "economicHook": {
+        "id": "COUNTER_MARGIN_AND_TRAFFIC",
+        "domain": "COUNTER",
+        "summary": "Unlocks Market Trend foresight, boosts retail sale price and acceptance rate, and adds shift customers."
+      },
+      "bondPayoff": {
+        "name": "Broker's Whisper & Steady Queue",
+        "description": "R1 previews next day's Market Trend. R2 gives +10% sale price and +10% accept on Standard/Bold. R3 adds +1 customer per shift.",
+        "ranks": {
+          "1": {
+            "previewNextTrend": true,
+            "shopHint": "Tomorrow's Market Trend is posted at Dawn before you spend your first slot."
+          },
+          "2": {
+            "salePriceMult": 1.1,
+            "acceptBonus": 0.1,
+            "shopHint": "Regulars trust Sera's word: +10% fair valuation and +10% markup patience."
+          },
+          "3": {
+            "bonusCustomersPerShift": 1,
+            "shopHint": "Street buzz adds +1 customer to every COUNTER shift."
+          }
+        }
+      },
+      "scenes": [
+        {
+          "id": "sera-scene-01",
+          "triggerRank": 1,
+          "title": "Coffee for the Rumor Mill",
+          "location": "Corner awning overlooking the Guild Square notice board",
+          "slot": "Daylight",
+          "openingPrompt": "The Wharf Syndicate thinks I'll fold before month's end. So tell me, shopkeep: how do you price a rumor?",
+          "choices": [
+            {
+              "id": "fair-loyal-buyers",
+              "label": "Fair prices today, loyal buyers tomorrow. Tell me what moves.",
+              "effects": {
+                "trustDelta": { "sera": 2 },
+                "goldDeltaCents": 0,
+                "stockAdd": [],
+                "flagsSet": { "sera_trend_preview_unlocked": true }
+              }
+            },
+            {
+              "id": "buy-runner-coffee",
+              "label": "We split the edge—let me tip the notice-board runner.",
+              "effects": {
+                "trustDelta": { "sera": 1 },
+                "goldDeltaCents": -1500,
+                "stockAdd": [],
+                "flagsSet": { "sera_trend_preview_unlocked": true }
+              }
+            },
+            {
+              "id": "solo-pricing",
+              "label": "Keep your rumors. I set my own prices at the counter.",
+              "effects": {
+                "trustDelta": { "sera": 0 },
+                "goldDeltaCents": 0,
+                "stockAdd": [],
+                "flagsSet": { "sera_challenged_price_sense": true }
+              }
+            }
+          ]
+        },
+        {
+          "id": "sera-scene-02",
+          "triggerRank": 2,
+          "title": "The Second Ledger",
+          "location": "Back table at the Guild Square coffee stall",
+          "slot": "Daylight",
+          "openingPrompt": "Syndicate buyers pay ten percent above sheet when they know the stall won't panic on a glut day. Ready to pitch like a broker?",
+          "choices": [
+            {
+              "id": "co-sign-regulars",
+              "label": "Send your regulars my way and hold the price line together.",
+              "effects": {
+                "trustDelta": { "sera": 1 },
+                "goldDeltaCents": 0,
+                "stockAdd": [],
+                "flagsSet": { "sera_broker_endorsement": true }
+              }
+            },
+            {
+              "id": "quiet-margins",
+              "label": "Keep our names separate—just pass me the buyers.",
+              "effects": {
+                "trustDelta": { "sera": 0 },
+                "goldDeltaCents": 0,
+                "stockAdd": [],
+                "flagsSet": { "sera_broker_endorsement": true }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "doran",
+      "name": "Doran Kestrel",
+      "title": "Caravan Factor",
+      "archetype": "merchant",
+      "simStatus": "draft-expansion",
+      "want": "Keep his three aging pack-mules and northern route solvent after the Guild doubled toll-gate bonds on small caravans.",
+      "favoriteGiftTags": ["weapon", "consumable"],
+      "favoriteGiftGoods": ["iron-dagger", "herb-tonic"],
+      "microBoon": {
+        "type": "odd_lot_offer",
+        "offerWholesaleRatio": 0.75,
+        "featuredGoodId": "silver-buckler",
+        "note": "Reveals one discounted odd-lot restock offer (75% base) for the next Dawn"
+      },
+      "economicHook": {
+        "id": "INVENTORY_ROTATION_AND_LIQUIDITY",
+        "domain": "INVENTORY",
+        "summary": "Swaps dead/unsold stock into Audit-qualified categories at 85% base value instead of 50% pawn, plus capped odd-lots."
+      },
+      "bondPayoff": {
+        "name": "Caravan Consignment Swap",
+        "description": "Once per Audit cycle, swap up to 2 unsold items at 85% base value (vs. 50% pawn) into Audit-qualified category goods.",
+        "ranks": {
+          "1": { "consignmentSwapsPerCycle": 1, "maxItemsPerSwap": 2, "swapCreditRate": 0.85 }
+        }
+      },
+      "scenes": [
+        {
+          "id": "doran-scene-01",
+          "triggerRank": 1,
+          "title": "Three Mules and a Broken Axle",
+          "location": "South Toll Arch wagon yard",
+          "slot": "Dusk",
+          "openingPrompt": "Don't let the Auditor pawn your dead stock for half on Day Fourteen. Let me haul it north—and I'll drop you what this town actually wants.",
+          "choices": [
+            {
+              "id": "consignment-deal",
+              "label": "Trade straight across—keep my shelves balanced and your wagon light.",
+              "effects": {
+                "trustDelta": { "doran": 2 },
+                "goldDeltaCents": 0,
+                "stockAdd": [],
+                "flagsSet": { "doran_consignment_swap_ready": true },
+                "oddLotOffer": { "goodId": "silver-buckler", "priceCents": 11625 }
+              }
+            },
+            {
+              "id": "share-tonic",
+              "label": "Take a tonic for the road crew—no charge.",
+              "effects": {
+                "trustDelta": { "doran": 2 },
+                "goldDeltaCents": 0,
+                "stockRemove": [{ "goodId": "herb-tonic", "qty": 1 }],
+                "fallbackGoldDeltaCents": -2000,
+                "flagsSet": { "doran_mules_fed": true }
+              }
+            },
+            {
+              "id": "discount-only",
+              "label": "Only interested if you're selling below catalog.",
+              "effects": {
+                "trustDelta": { "doran": 0 },
+                "goldDeltaCents": 0,
+                "stockAdd": [],
+                "flagsSet": {},
+                "oddLotOffer": { "goodId": "silver-buckler", "priceCents": 12000 }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bram",
+      "name": "Lord Bramwell Ashcroft",
+      "nickname": "Bram",
+      "title": "Disgraced Patron",
+      "archetype": "noble",
+      "simStatus": "locked-vs-core",
+      "want": "Stop his cousin Corvus on the Audit Council from foreclosing the Lower Market ward for private guild warehouses.",
+      "favoriteGiftTags": ["curios"],
+      "favoriteGiftGoods": ["moonstone-seal", "copper-reliquary"],
+      "microBoon": {
+        "type": "gold_grant",
+        "amountCents": 2500,
+        "note": "+25.00g immediate referral fee"
+      },
+      "economicHook": {
+        "id": "AUDIT_LEVERAGE_AND_WHOLESALE",
+        "domain": "AUDIT",
+        "summary": "Lowers wholesale restock ratio from 82% to 72% and grants a 1x Audit Grace Token for PROBATION (GRACE)."
+      },
+      "bondPayoff": {
+        "name": "Owl Seal Wholesale & Grace Token",
+        "description": "R1 lowers wholesale ratio 82%->72%. R2 grants 1x Audit Grace Token allowing PROBATION (GRACE) down to 85% of Due and opens rare estate auctions (Moonstone Seal).",
+        "ranks": {
+          "1": {
+            "wholesaleRatio": 0.72,
+            "shopHint": "Owl Seal wholesale discount active: restock at 72% of base value."
+          },
+          "2": {
+            "auditGraceTokens": 1,
+            "graceFloorFrac": 0.85,
+            "rareStockGoodIds": ["moonstone-seal"],
+            "shopHint": "Estate auction letter opens rare Moonstone Seal stock and grants 1x Audit Grace Token."
+          }
+        }
+      },
+      "scenes": [
+        {
+          "id": "bram-scene-01",
+          "triggerRank": 1,
+          "title": "Tea With an Enemy's Cousin",
+          "location": "Gilded Quill reading room, private booth",
+          "slot": "Dusk",
+          "openingPrompt": "My cousin Corvus believes your street will fold on Day Fourteen. Tell me: are you here to survive the Audit, or to beat him at it?",
+          "choices": [
+            {
+              "id": "beat-corvus",
+              "label": "To beat him—with clean numbers and a full shelf.",
+              "effects": {
+                "trustDelta": { "bram": 2 },
+                "goldDeltaCents": 2500,
+                "stockAdd": [],
+                "flagsSet": { "bram_prefers_bold_ledger": true }
+              }
+            },
+            {
+              "id": "stay-solvent-first",
+              "label": "Help me keep the doors open first; we can gloat on Day Fifteen.",
+              "effects": {
+                "trustDelta": { "bram": 1 },
+                "goldDeltaCents": 2500,
+                "stockAdd": [],
+                "flagsSet": { "bram_pragmatic_ally": true }
+              }
+            },
+            {
+              "id": "refuse-favors",
+              "label": "I don't need noble favors attached to my ledger.",
+              "effects": {
+                "trustDelta": { "bram": 0 },
+                "goldDeltaCents": 2500,
+                "stockAdd": [],
+                "flagsSet": {}
+              }
+            }
+          ]
+        },
+        {
+          "id": "bram-scene-02",
+          "triggerRank": 2,
+          "title": "Wax Seal at Dusk",
+          "location": "Ashcroft townhouse side library",
+          "slot": "Dusk",
+          "openingPrompt": "Take this stamped deferral slip and my auction card. Should Corvus catch you fifteen percent short on Day Fourteen, this buys you one breath—never two.",
+          "choices": [
+            {
+              "id": "accept-seal",
+              "label": "I'll keep it locked in the cashbox and aim not to need it.",
+              "effects": {
+                "trustDelta": { "bram": 1 },
+                "goldDeltaCents": 0,
+                "stockAdd": [],
+                "flagsSet": { "bram_grace_letter_held": true }
+              }
+            },
+            {
+              "id": "ask-auction-access",
+              "label": "The auction card matters more—send word on the seals.",
+              "effects": {
+                "trustDelta": { "bram": 0 },
+                "goldDeltaCents": 0,
+                "stockAdd": [],
+                "flagsSet": { "bram_grace_letter_held": true, "bram_estate_auction_open": true }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

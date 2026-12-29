@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "cycle": 1,
+  "auditDay": 14,
+  "auditSlot": "Dusk",
+  "title": "First Guild Audit — Charter Shelf Assortment",
+  "financialTarget": {
+    "grossTargetBaseCents": 400000,
+    "bondReliefPerRankCents": 8000,
+    "bondReliefCapFrac": 0.15,
+    "pawnRate": 0.5,
+    "honoraryMult": 1.25,
+    "graceFloorFrac": 0.85
+  },
+  "stockRequirement": {
+    "id": "charter-shelf-assortment-c1",
+    "name": "Charter Shelf Assortment",
+    "description": "Represent all 3 licensed trade categories (apothecary, smithy, curios) with at least 1 unit each and >= 260.00g base value on shelf—or prove at least 1 completed sale in each category during Cycle 1.",
+    "requiredCategories": ["apothecary", "smithy", "curios"],
+    "minUnitsPerCategory": 1,
+    "minTotalUnits": 3,
+    "minBaseValueCents": 26000,
+    "allowProofOfTradeFallback": true,
+    "recommendedBundle": [
+      { "category": "apothecary", "goodId": "herb-tonic", "qty": 1, "baseCents": 5500 },
+      { "category": "smithy", "goodId": "iron-dagger", "qty": 1, "baseCents": 8500 },
+      { "category": "curios", "goodId": "copper-reliquary", "qty": 1, "baseCents": 12000 }
+    ],
+    "outcomes": {
+      "fullDisplayBonus": {
+        "condition": "All 3 required categories physically stocked on Day 14 Dusk with combined base value >= 260.00g",
+        "rebateCents": 10000,
+        "honoraryPrestigeBonus": 1
+      },
+      "proofOfTradePass": {
+        "condition": "Missing shelf display on Day 14 Dusk, but at least 1 completed SALE in each required category exists in the Cycle 1 ledger",
+        "rebateCents": 0,
+        "surchargeMult": 1.0
+      },
+      "unbalancedLedgerWarning": {
+        "condition": "At least 1 required category has neither current shelf stock nor a completed SALE in Cycle 1",
+        "forcesImmediateForeclosure": false,
+        "flag": "UNBALANCED_LEDGER",
+        "temporaryNextCycleSurchargeMult": 1.05,
+        "clearByCycleDay": 2
+      }
+    }
+  }
+}

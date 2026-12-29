@@ -8,7 +8,9 @@
     "test": "node --test",
     "verify:cycle1": "node scripts/verify-cycle-1.mjs",
     "verify:day-loop": "node scripts/verify-day-loop.mjs",
-    "verify:monte-carlo": "node scripts/verify-monte-carlo.mjs"
+    "verify:monte-carlo": "node scripts/verify-monte-carlo.mjs",
+    "sync:godot-data": "node scripts/sync-godot-data.mjs",
+    "check:godot-data": "node scripts/sync-godot-data.mjs --check"
   },
   "engines": {
     "node": ">=20"
