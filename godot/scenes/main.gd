@@ -3,6 +3,12 @@ class_name GuildLedgerMain
 ## Launch scene controller mounting BramblewickMap, PlayerActor (with Camera2D),
 ## and VenuePanel. Single source of truth for venue positions is BramblewickMap.
 
+const NPC_SCENE := preload("res://scenes/actors/npc_actor.tscn")
+const VISITOR_SCENE := preload("res://scenes/actors/visitor_actor.tscn")
+
+var _residents: Dictionary = {}
+var _visitors: Dictionary = {}
+
 @onready var bramblewick_map: Node2D = $BramblewickMap
 @onready var player: CharacterBody2D = $Player
 @onready var venue_panel: CanvasLayer = $VenuePanel
@@ -33,6 +39,8 @@ func wire_world() -> void:
 
 		var gs := get_node_or_null("/root/GameState")
 		if gs != null:
+			gs.npc_schedule_updated.connect(_sync_residents)
+			gs.visitors_updated.connect(_sync_visitors)
 			if gs.has_signal("state_changed") and not gs.state_changed.is_connected(_sync_unlocks_from_game_state):
 				gs.state_changed.connect(_sync_unlocks_from_game_state)
 			if gs.has_signal("audit_due") and not gs.audit_due.is_connected(_on_audit_due):
@@ -42,9 +50,7 @@ func wire_world() -> void:
 		_ensure_feedback_ui()
 		_wired = true
 
-	_sync_unlocks_from_game_state()
-	player.sync_venues_from_map(bramblewick_map)
-	player.spawn_at_venue(player.default_spawn_venue_id)
+	_sync_world()
 
 
 func rebuild_map_and_resync(force_placeholder: bool = false) -> void:
@@ -52,9 +58,56 @@ func rebuild_map_and_resync(force_placeholder: bool = false) -> void:
 		return
 	bramblewick_map.force_placeholder = force_placeholder
 	bramblewick_map.build_map()
+	_sync_world()
+
+
+func _sync_world() -> void:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.initialized:
+		_sync_residents(gs.get_all_npc_placements())
+		_sync_visitors(gs.active_visitors)
 	_sync_unlocks_from_game_state()
 	player.sync_venues_from_map(bramblewick_map)
 	player.spawn_at_venue(player.default_spawn_venue_id)
+
+
+func _sync_residents(placements: Array) -> void:
+	var groups := {}
+	for placement in placements:
+		var venue: String = placement.locationId
+		if not groups.has(venue):
+			groups[venue] = []
+		groups[venue].append(placement)
+	_sync_actors(groups, _residents, NPC_SCENE, "npcId", -60.0)
+
+
+func _sync_visitors(visitors: Array) -> void:
+	_sync_actors({"market-awnings": visitors}, _visitors, VISITOR_SCENE, "id", 64.0)
+
+
+# Center each group clear of the marker and its nameplate. Keep the same
+# nodes when a resident moves or gains a pending scene during a shift.
+func _sync_actors(groups: Dictionary, actors: Dictionary, scene: PackedScene, id_key: String, row_y: float) -> void:
+	var layer: Node2D = bramblewick_map.get_actors_layer()
+	var stale := actors.duplicate()
+	for venue in groups:
+		var anchor: Vector2 = bramblewick_map.get_venue_position(venue)
+		var group: Array = groups[venue]
+		for i in range(group.size()):
+			var entry: Dictionary = group[i]
+			var id: String = entry[id_key]
+			stale.erase(id)
+			if not actors.has(id):
+				var actor := scene.instantiate()
+				actor.name = id
+				layer.add_child(actor)
+				actors[id] = actor
+			var x := (i - (group.size() - 1) * 0.5) * 58.0
+			actors[id].setup(entry, anchor + Vector2(x, row_y))
+	for id in stale:
+		layer.remove_child(stale[id])
+		stale[id].queue_free()
+		actors.erase(id)
 
 
 func _sync_unlocks_from_game_state() -> void:

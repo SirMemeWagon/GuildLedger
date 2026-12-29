@@ -38,6 +38,14 @@ func bind_game_state(gs: Node) -> void:
 
 func apply_snapshot(snap: Dictionary) -> void:
 	_last_snapshot = snap.duplicate(true)
+	if advance_button != null:
+		var final_day := int(snap.get("day", 1)) >= int(snap.get("cycle_days", 14))
+		var dusk := str(snap.get("slot", "Daylight")) == "Dusk"
+		advance_button.disabled = (final_day and dusk) or bool(snap.get("game_over", false))
+		if final_day:
+			advance_button.text = "Guild Audit" if dusk else "Dusk · Audit"
+		else:
+			advance_button.text = "Next Dawn" if dusk else "To Dusk"
 	if day_label != null:
 		day_label.text = "Day %d / %d" % [int(snap.get("day", 1)), int(snap.get("cycle_days", 14))]
 	if slot_label != null:
