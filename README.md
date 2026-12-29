@@ -5,6 +5,7 @@ A fantasy shop-management and calendar-driven social sim fusing the risk/reward 
 ## Key Docs
 - [Day Loop & Audit Calendar (Locked Spec v1.0)](docs/day-loop-and-audit-calendar.md)
 - [Town Cast & First Audit](docs/town-cast-and-first-audit.md)
+- [Extended Cast Bible (18 Characters)](docs/extended-cast-bible.md)
 - [Town Layout: Bramblewick](docs/town-layout.md)
 - [Core Economy Loop](docs/core-economy-loop.md)
 
