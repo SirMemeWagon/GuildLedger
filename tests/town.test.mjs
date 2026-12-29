@@ -24,11 +24,11 @@ const catalog = loadGoodsCatalog();
 const town = loadTown(undefined, { cast });
 
 describe('town catalog, connectivity, and cast alignment', () => {
-  it('loads Bramblewick with 5 connected districts, 12 venues, 5 Confidants, and 12 residents', () => {
+  it('loads Bramblewick with 5 connected districts, 12 venues, 5 Confidants, and 20 residents', () => {
     assert.equal(town.id, 'bramblewick');
     assert.equal(town.districts.length, 5);
     assert.equal(town.locations.length, 12);
-    assert.equal(town.npcs.length, 17);
+    assert.equal(town.npcs.length, 25);
 
     const square = getDistrict(town, 'guild-square');
     assert.equal(square.name, 'Guild Square');
@@ -154,9 +154,9 @@ describe('town scheduling, unlock gates, and live population', () => {
     syncBondEffects(state, cast);
 
     const snap = getTownSnapshot(town, state, { cast });
-    assert.equal(snap.totalNpcs, 17);
+    assert.equal(snap.totalNpcs, 25);
     assert.equal(snap.confidantCount, 5);
-    assert.equal(snap.residentCount, 12);
+    assert.equal(snap.residentCount, 20);
     assert.equal(snap.districts.length, 5);
     assert.equal(getLocationOccupants(town, 'coffee-stall', state, { cast }).length, 2);
 
@@ -179,14 +179,14 @@ describe('town scheduling, unlock gates, and live population', () => {
       },
       { cast }
     );
-    assert.equal(town.npcs.length, 17);
-    assert.equal(expanded.npcs.length, 18);
+    assert.equal(town.npcs.length, 25);
+    assert.equal(expanded.npcs.length, 26);
     assert.equal(findNpcLocation(expanded, 'fen-alchemist', state, { cast }).locationId, 'market-awnings');
   });
 });
 
 describe('Bramblewick personal stories', () => {
-  it('offers six single adult women, six single adult men and five friendship paths', () => {
+  it('offers six single adult women, six single adult men and thirteen friendship paths', () => {
     const singles = town.npcs.filter(npc => npc.romanceEligible);
     assert.equal(singles.length, 12);
     for (const gender of ['woman', 'man']) {

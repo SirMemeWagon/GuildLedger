@@ -106,13 +106,23 @@
       "kind": "confidant",
       "sector": "dungeon-supply",
       "moodDomain": "adventurer",
-      "baseCirculationCents": 600,
+      "baseCirculationCents": 550,
       "perRankCirculationCents": 900,
       "baseProsperityDelta": 1,
       "perRankProsperityDelta": 1,
-      "visitorDraw": { "guild-mercenary": 0.8 },
-      "perRankVisitorDraw": { "guild-mercenary": 0.7 },
-      "linkedNpcIds": ["tamsin", "nell-wick", "hob-bellows"],
+      "visitorDraw": {
+        "guild-mercenary": 0.8
+      },
+      "perRankVisitorDraw": {
+        "guild-mercenary": 0.7
+      },
+      "linkedNpcIds": [
+        "tamsin",
+        "nell-wick",
+        "hob-bellows",
+        "kestra",
+        "veyl"
+      ],
       "summary": "Outfits delve crews with tally gear, pulling mercenaries toward the Vault Steps."
     },
     {
@@ -124,9 +134,17 @@
       "perRankCirculationCents": 750,
       "baseProsperityDelta": 1,
       "perRankProsperityDelta": 1,
-      "visitorDraw": { "guild-mercenary": 0.6 },
-      "perRankVisitorDraw": { "guild-mercenary": 0.5 },
-      "linkedNpcIds": ["orin", "pip-rook", "nell-wick"],
+      "visitorDraw": {
+        "guild-mercenary": 0.6
+      },
+      "perRankVisitorDraw": {
+        "guild-mercenary": 0.5
+      },
+      "linkedNpcIds": [
+        "orin",
+        "pip-rook",
+        "nell-wick"
+      ],
       "summary": "Marks safe corridors and cuts salvage losses, keeping mercenaries spending in town."
     },
     {
@@ -138,9 +156,19 @@
       "perRankCirculationCents": 1200,
       "baseProsperityDelta": 1,
       "perRankProsperityDelta": 1,
-      "visitorDraw": { "caravan-merchant": 0.6, "relic-collector": 0.6 },
-      "perRankVisitorDraw": { "caravan-merchant": 0.5, "relic-collector": 0.5 },
-      "linkedNpcIds": ["doran", "marta-kettle", "bram"],
+      "visitorDraw": {
+        "caravan-merchant": 0.6,
+        "relic-collector": 0.6
+      },
+      "perRankVisitorDraw": {
+        "caravan-merchant": 0.5,
+        "relic-collector": 0.5
+      },
+      "linkedNpcIds": [
+        "doran",
+        "marta-kettle",
+        "bram"
+      ],
       "summary": "Spreads price signals across Guild Square, attracting traders and high-margin buyers."
     },
     {
@@ -148,13 +176,23 @@
       "kind": "confidant",
       "sector": "caravan-logistics",
       "moodDomain": "merchant",
-      "baseCirculationCents": 1000,
+      "baseCirculationCents": 950,
       "perRankCirculationCents": 1500,
       "baseProsperityDelta": 1,
       "perRankProsperityDelta": 1,
-      "visitorDraw": { "caravan-merchant": 1.0 },
-      "perRankVisitorDraw": { "caravan-merchant": 0.8 },
-      "linkedNpcIds": ["sera", "pip-rook", "hob-bellows"],
+      "visitorDraw": {
+        "caravan-merchant": 1
+      },
+      "perRankVisitorDraw": {
+        "caravan-merchant": 0.8
+      },
+      "linkedNpcIds": [
+        "sera",
+        "pip-rook",
+        "hob-bellows",
+        "lyra",
+        "torin"
+      ],
       "summary": "Routes northern caravans through South Toll Arch, injecting road silver into local stalls."
     },
     {
@@ -162,13 +200,23 @@
       "kind": "confidant",
       "sector": "patron-credit",
       "moodDomain": "civic",
-      "baseCirculationCents": 900,
+      "baseCirculationCents": 850,
       "perRankCirculationCents": 1400,
       "baseProsperityDelta": 1,
       "perRankProsperityDelta": 1,
-      "visitorDraw": { "relic-collector": 0.7 },
-      "perRankVisitorDraw": { "relic-collector": 0.6 },
-      "linkedNpcIds": ["corvus-ashcroft", "sera", "marta-kettle"],
+      "visitorDraw": {
+        "relic-collector": 0.7
+      },
+      "perRankVisitorDraw": {
+        "relic-collector": 0.6
+      },
+      "linkedNpcIds": [
+        "corvus-ashcroft",
+        "sera",
+        "marta-kettle",
+        "calder",
+        "solenne-vael"
+      ],
       "summary": "Steadies merchant confidence and draws High Ward patrons toward independent stalls."
     },
     {
@@ -176,13 +224,19 @@
       "kind": "resident",
       "sector": "guild-oversight",
       "moodDomain": "civic",
-      "baseCirculationCents": 300,
+      "baseCirculationCents": 275,
       "perRankCirculationCents": 0,
       "baseProsperityDelta": 0,
       "perRankProsperityDelta": 0,
       "visitorDraw": {},
       "perRankVisitorDraw": {},
-      "linkedNpcIds": ["bram", "pip-rook", "linn", "auda"],
+      "linkedNpcIds": [
+        "bram",
+        "pip-rook",
+        "linn",
+        "auda",
+        "calder"
+      ],
       "summary": "Posts Guild notices and enforces audits; steady coin calms council foreclosure pressure."
     },
     {
@@ -194,9 +248,17 @@
       "perRankCirculationCents": 0,
       "baseProsperityDelta": 1,
       "perRankProsperityDelta": 0,
-      "visitorDraw": { "caravan-merchant": 0.3, "relic-collector": 0.2 },
+      "visitorDraw": {
+        "caravan-merchant": 0.3,
+        "relic-collector": 0.2
+      },
       "perRankVisitorDraw": {},
-      "linkedNpcIds": ["sera", "bram", "ida", "yusuf"],
+      "linkedNpcIds": [
+        "sera",
+        "bram",
+        "ida",
+        "yusuf"
+      ],
       "summary": "Hosts buyers and clerks at Kettle & Quill, turning rumor into repeat counter trade."
     },
     {
@@ -204,13 +266,22 @@
       "kind": "resident",
       "sector": "dispatch-couriers",
       "moodDomain": "merchant",
-      "baseCirculationCents": 200,
+      "baseCirculationCents": 175,
       "perRankCirculationCents": 0,
       "baseProsperityDelta": 0,
       "perRankProsperityDelta": 0,
-      "visitorDraw": { "caravan-merchant": 0.3, "guild-mercenary": 0.2 },
+      "visitorDraw": {
+        "caravan-merchant": 0.3,
+        "guild-mercenary": 0.2
+      },
       "perRankVisitorDraw": {},
-      "linkedNpcIds": ["tamsin", "doran", "corvus-ashcroft", "lev"],
+      "linkedNpcIds": [
+        "tamsin",
+        "doran",
+        "corvus-ashcroft",
+        "lev",
+        "aurelia"
+      ],
       "summary": "Carries price bills between South Toll and Guild Hall, speeding outside arrivals."
     },
     {
@@ -218,13 +289,20 @@
       "kind": "resident",
       "sector": "local-craft",
       "moodDomain": "adventurer",
-      "baseCirculationCents": 300,
+      "baseCirculationCents": 275,
       "perRankCirculationCents": 0,
       "baseProsperityDelta": 0,
       "perRankProsperityDelta": 0,
-      "visitorDraw": { "guild-mercenary": 0.2 },
+      "visitorDraw": {
+        "guild-mercenary": 0.2
+      },
       "perRankVisitorDraw": {},
-      "linkedNpcIds": ["orin", "doran", "vessa"],
+      "linkedNpcIds": [
+        "orin",
+        "doran",
+        "vessa",
+        "kestra"
+      ],
       "summary": "Maintains local hardware demand and steers patrol smithy trade down the square."
     },
     {
@@ -232,13 +310,20 @@
       "kind": "resident",
       "sector": "night-lighting",
       "moodDomain": "adventurer",
-      "baseCirculationCents": 250,
+      "baseCirculationCents": 225,
       "perRankCirculationCents": 0,
       "baseProsperityDelta": 1,
       "perRankProsperityDelta": 0,
-      "visitorDraw": { "guild-mercenary": 0.3 },
+      "visitorDraw": {
+        "guild-mercenary": 0.3
+      },
       "perRankVisitorDraw": {},
-      "linkedNpcIds": ["tamsin", "orin", "kit"],
+      "linkedNpcIds": [
+        "tamsin",
+        "orin",
+        "kit",
+        "mireille"
+      ],
       "summary": "Keeps dusk lanterns lit from Lantern Row to the Vault Steps, boosting safe dusk traffic."
     },
     {
@@ -246,7 +331,7 @@
       "kind": "resident",
       "sector": "flowers",
       "moodDomain": "merchant",
-      "baseCirculationCents": 100,
+      "baseCirculationCents": 75,
       "perRankCirculationCents": 0,
       "baseProsperityDelta": 0,
       "perRankProsperityDelta": 0,
@@ -254,7 +339,8 @@
       "perRankVisitorDraw": {},
       "linkedNpcIds": [
         "marta-kettle",
-        "yusuf"
+        "yusuf",
+        "torin"
       ],
       "summary": "Grows memorial flowers and supplies edible petals for the coffee stall."
     },
@@ -349,7 +435,7 @@
       "kind": "resident",
       "sector": "navigation",
       "moodDomain": "adventurer",
-      "baseCirculationCents": 100,
+      "baseCirculationCents": 50,
       "perRankCirculationCents": 0,
       "baseProsperityDelta": 0,
       "perRankProsperityDelta": 0,
@@ -357,9 +443,148 @@
       "perRankVisitorDraw": {},
       "linkedNpcIds": [
         "pip-rook",
-        "vessa"
+        "vessa",
+        "mireille",
+        "lyra"
       ],
       "summary": "Charts mail crossings and marks safe diving channels."
+    },
+    {
+      "npcId": "mireille",
+      "kind": "resident",
+      "sector": "glassblower",
+      "moodDomain": "adventurer",
+      "baseCirculationCents": 50,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "nell-wick",
+        "lev"
+      ],
+      "summary": "Grinds signal glass for Nell and checks Lev’s tide tables."
+    },
+    {
+      "npcId": "kestra",
+      "kind": "resident",
+      "sector": "armorer",
+      "moodDomain": "merchant",
+      "baseCirculationCents": 50,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "hob-bellows",
+        "orin"
+      ],
+      "summary": "Fits buckles for Orin and tests reclaimed bronze with Hob."
+    },
+    {
+      "npcId": "lyra",
+      "kind": "resident",
+      "sector": "salvage",
+      "moodDomain": "adventurer",
+      "baseCirculationCents": 50,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "lev",
+        "doran"
+      ],
+      "summary": "Locates stranded freight and passes storm warnings to the wagon yard."
+    },
+    {
+      "npcId": "aurelia",
+      "kind": "resident",
+      "sector": "healer",
+      "moodDomain": "merchant",
+      "baseCirculationCents": 0,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "pip-rook",
+        "veyl",
+        "solenne-vael"
+      ],
+      "summary": "Restocks the night dispensary with medicine delivered by Pip."
+    },
+    {
+      "npcId": "calder",
+      "kind": "resident",
+      "sector": "archivist",
+      "moodDomain": "merchant",
+      "baseCirculationCents": 50,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "bram",
+        "corvus-ashcroft"
+      ],
+      "summary": "Checks penalty notices against the original market charter."
+    },
+    {
+      "npcId": "torin",
+      "kind": "resident",
+      "sector": "drover",
+      "moodDomain": "merchant",
+      "baseCirculationCents": 50,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "doran",
+        "ida"
+      ],
+      "summary": "Rests injured teams and pairs replacement animals with carters."
+    },
+    {
+      "npcId": "veyl",
+      "kind": "resident",
+      "sector": "apothecary",
+      "moodDomain": "adventurer",
+      "baseCirculationCents": 25,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "aurelia",
+        "orin"
+      ],
+      "summary": "Supplies the ward and leaves cough bottles for the night patrol."
+    },
+    {
+      "npcId": "solenne-vael",
+      "kind": "resident",
+      "sector": "warden",
+      "moodDomain": "merchant",
+      "baseCirculationCents": 50,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "aurelia",
+        "bram"
+      ],
+      "summary": "Catalogues relics with Bram and lends chapel space to the ward."
     }
   ]
 }

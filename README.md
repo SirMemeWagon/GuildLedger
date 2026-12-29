@@ -26,8 +26,8 @@ npm run verify:day-loop
 
 ## Bramblewick story preview
 
-Run `node scripts/town-stories.mjs` to visit the 17 townspeople by venue at Daylight or Dusk. Choose a question, ask the other one or return to town. Press Q to quit. The preview uses the starting schedules and leaves the calendar, bonds and saves untouched.
+Run `node scripts/town-stories.mjs` to visit the 25 townspeople by venue at Daylight or Dusk. Ask either question. For the 18 featured residents you can also read their backstory and follow three story beats in order. Returning to town resets the conversation. Press Q to quit. The preview uses the starting schedules and leaves the calendar, bonds and saves untouched.
 
-The six eligible women are Tamsin, Sera, Ida, Vessa, Linn and Auda. The six eligible men are Orin, Doran, Bram, Kit, Yusuf and Lev. Corvus, Marta, Pip, Hob and Nell have friendship stories. Romance eligibility is independent of economic Confidant ranks.
+The six eligible women are Tamsin, Sera, Mireille, Kestra, Lyra and Aurelia. The six eligible men are Orin, Doran, Bram, Calder, Torin and Veyl. Corvus, Marta, Pip, Hob, Nell, Solenne, Ida, Vessa, Linn, Auda, Kit, Yusuf and Lev have friendship stories. Romance eligibility is independent of economic Confidant ranks.
 
 Each NPC in `data/town.json` has a story with an opening, a first-person account and two question/reply pairs. The Godot snapshot includes these records. The conversation interface is currently available in the Node preview only.

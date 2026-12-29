@@ -543,8 +543,8 @@
       "idleLine": "Hold these bulbs. The left pocket is for people who hated lilies.",
       "age": 34,
       "gender": "woman",
-      "relationship": "single",
-      "romanceEligible": true,
+      "relationship": "friendship_only",
+      "romanceEligible": false,
       "story": {
         "title": "The spite garden",
         "opening": "Ida presses a paper packet into your hand. “Nettles. For a gentleman who insisted everybody loved him.”",
@@ -575,8 +575,8 @@
       "idleLine": "If I come up laughing, take the helmet off first.",
       "age": 32,
       "gender": "woman",
-      "relationship": "single",
-      "romanceEligible": true,
+      "relationship": "friendship_only",
+      "romanceEligible": false,
       "story": {
         "title": "Air for two",
         "opening": "Vessa sets a diving bell ringing with a spoon. “You hear one note. Put your teeth against it.”",
@@ -607,8 +607,8 @@
       "idleLine": "A pause costs nothing. Take two.",
       "age": 29,
       "gender": "woman",
-      "relationship": "single",
-      "romanceEligible": true,
+      "relationship": "friendship_only",
+      "romanceEligible": false,
       "story": {
         "title": "The long pause",
         "opening": "Linn holds up a finger. You wait. A cart passes, a dog sneezes, and at last she says, “That long.”",
@@ -639,8 +639,8 @@
       "idleLine": "You can tell a rich house by how slowly the dinner bell rings.",
       "age": 47,
       "gender": "woman",
-      "relationship": "single",
-      "romanceEligible": true,
+      "relationship": "friendship_only",
+      "romanceEligible": false,
       "story": {
         "title": "Borrowed minutes",
         "opening": "Auda opens a gold watch. Inside, in place of a portrait, is a very small fried egg painted on ivory.",
@@ -671,8 +671,8 @@
       "idleLine": "A convincing dragon takes three hands. Lend me one?",
       "age": 25,
       "gender": "man",
-      "relationship": "single",
-      "romanceEligible": true,
+      "relationship": "friendship_only",
+      "romanceEligible": false,
       "story": {
         "title": "The wrong shadow",
         "opening": "Kit’s paper dragon bows. Its shadow, quite distinctly, shakes its head.",
@@ -703,8 +703,8 @@
       "idleLine": "Knock on the bottom. If it sounds like a door, take it home.",
       "age": 36,
       "gender": "man",
-      "relationship": "single",
-      "romanceEligible": true,
+      "relationship": "friendship_only",
+      "romanceEligible": false,
       "story": {
         "title": "The last warm brick",
         "opening": "Yusuf wraps a brick in a clean towel and tucks it into an empty bread basket. “Night porter. Cold feet.”",
@@ -735,8 +735,8 @@
       "idleLine": "Fold along the river and you get two perfectly good countries.",
       "age": 31,
       "gender": "man",
-      "relationship": "single",
-      "romanceEligible": true,
+      "relationship": "friendship_only",
+      "romanceEligible": false,
       "story": {
         "title": "An island at breakfast",
         "opening": "Lev tears a hole in a map. Through it you see a row of wet boots drying on the customs rail.",
@@ -749,6 +749,262 @@
           {
             "ask": "What do the islanders call home?",
             "reply": "“Ask them.” He turns the paper over. Sixteen different hands have drawn the same kitchen, each from a different chair. One chair is empty. “That’s mine.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mireille",
+      "name": "Mireille Vance",
+      "title": "Ruin-Glassblower & Cartographer",
+      "kind": "resident",
+      "role": "glassblower",
+      "homeLocationId": "quartermaster-bench",
+      "schedule": {
+        "Daylight": "quartermaster-bench",
+        "Dusk": "cellar-gate"
+      },
+      "idleLine": "Mind the third step. It was the fourth yesterday.",
+      "age": 33,
+      "gender": "woman",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "The height of a child",
+        "opening": "Mireille holds a glass ruler against the cellar wall. A row of pencil marks climbs the stone.",
+        "backstory": "“My tutor measured his boy here every summer. When I lost my licence he sent me the marks to prove the stairs had stayed put. Look at the last two. Either that boy shrank an inch in July or I was right about the vault. He sent the measurements in the same envelope as my dismissal.”",
+        "choices": [
+          {
+            "ask": "Did he know?",
+            "reply": "“He taught me to date a rubbing. He dated these down to the minute.”"
+          },
+          {
+            "ask": "Can we ask his son?",
+            "reply": "“He’s asked me something first. Can we save the wall when we drain the gallery? His mother wrote the little numbers.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kestra",
+      "name": "Kestra Ironbell",
+      "title": "One-Armed Armorer & Bell-Founder",
+      "kind": "resident",
+      "role": "armorer",
+      "homeLocationId": "market-awnings",
+      "schedule": {
+        "Daylight": "market-awnings",
+        "Dusk": "player-shop"
+      },
+      "idleLine": "Bring your worst knife. I like a before and after.",
+      "age": 36,
+      "gender": "woman",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "The missing rest",
+        "opening": "A dog sleeps under the anvil. Every fourth stroke, Kestra lets the hammer hang.",
+        "backstory": "“When I came back from the fire, Hob made me a foot clamp. Beautiful work. I could strike faster with one hand than I used to with two. Then he started selling tickets. All the money went to my rent. I stood here three afternoons a week wishing I could afford to throw him out.”",
+        "choices": [
+          {
+            "ask": "Does he still sell tickets?",
+            "reply": "“No. I bought the whole front row once and filled it with dogs. He got the idea.”"
+          },
+          {
+            "ask": "Why skip a beat?",
+            "reply": "“That’s where he used to answer from his bench. Sometimes I still leave him the room.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lyra",
+      "name": "Lyra Saltwind",
+      "title": "River Toll-Diver & Storm-Channeler",
+      "kind": "resident",
+      "role": "salvage",
+      "homeLocationId": "customs-gate",
+      "schedule": {
+        "Daylight": "customs-gate",
+        "Dusk": "wagon-yard"
+      },
+      "idleLine": "Dry boots cost extra.",
+      "age": 29,
+      "gender": "woman",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "The second stamp",
+        "opening": "Lyra peels a medicine stamp off a bottle with her thumbnail. Underneath is a second stamp.",
+        "backstory": "“Dad charged the village twice. I’ve spent nine years diving for proof he ran fever drops through quarantine, and here it is, both things at once. The Guild owes us his bond. We owe thirty families a refund. I know exactly which of those sums I can collect.”",
+        "choices": [
+          {
+            "ask": "Who paid the second time?",
+            "reply": "“My aunt. She sold the village boat. Every winter since, I’ve rowed her to market for free and felt very grand about it.”"
+          },
+          {
+            "ask": "Will you show her?",
+            "reply": "“I’ll let her peel the next one. She’s earned first look at what my father did.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "aurelia",
+      "name": "Aurelia Ash-Fane",
+      "title": "Healer-Novice of the Gilded Chapel",
+      "kind": "resident",
+      "role": "healer",
+      "homeLocationId": "gilded-quill",
+      "schedule": {
+        "Daylight": "gilded-quill",
+        "Dusk": "lantern-alley"
+      },
+      "idleLine": "Hold the door with your heel, please.",
+      "age": 25,
+      "gender": "woman",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "A hinge without a bell",
+        "opening": "Aurelia slides a strip of felt beneath the chapel latch.",
+        "backstory": "“The night Pip brought that man here, I held the bolt shut with both hands. The steward only had to ask once. I used to tell the story starting the next morning, when I pawned my beads to buy medicine. People liked that version. So did I.”",
+        "choices": [
+          {
+            "ask": "What happened to him?",
+            "reply": "“He lived. He comes on Thursdays for his hands. He always waits until I go to lunch.”"
+          },
+          {
+            "ask": "Why silence the bell?",
+            "reply": "“So a person can come in without having to tell the whole street they need help. Pip’s idea. She made me try the door from outside.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "calder",
+      "name": "Calder Fen",
+      "title": "Debt-Bound Archivist",
+      "kind": "resident",
+      "role": "archivist",
+      "homeLocationId": "guild-hall",
+      "schedule": {
+        "Daylight": "guild-hall",
+        "Dusk": "gilded-quill"
+      },
+      "idleLine": "Use pencil. Ink makes people so certain.",
+      "age": 32,
+      "gender": "man",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "Yesterday’s date",
+        "opening": "Calder lays a sheet over a page of fines. The grooves underneath catch his pencil.",
+        "backstory": "“I moved a filing back one day to save my post. Corvus found out. Now every time he wants a penalty copied without a hearing he sends me a little calendar with yesterday circled. I’ve kept them all. They’ll make a splendid case against us both.”",
+        "choices": [
+          {
+            "ask": "Why keep copying?",
+            "reply": "“My sister starts here Monday. I thought if I stayed I could protect her. Yesterday she asked which dates we use.”"
+          },
+          {
+            "ask": "Who could read the impressions?",
+            "reply": "“Any bookbinder. My sister, for instance. She’s already numbered the sheets.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "torin",
+      "name": "Torin Gale",
+      "title": "Beast-Tamer & Mule-Breaker",
+      "kind": "resident",
+      "role": "drover",
+      "homeLocationId": "customs-gate",
+      "schedule": {
+        "Daylight": "customs-gate",
+        "Dusk": "wagon-yard"
+      },
+      "idleLine": "Let him smell your sleeve first.",
+      "age": 28,
+      "gender": "man",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "Three notes for home",
+        "opening": "Torin whistles. A blind mare noses the button on his coat.",
+        "backstory": "“My father taught me that call. We used it to bring the does back when they scattered after a shot. I left his camp at seventeen with a colt and a sack of stolen oats. Ten years of trying other tunes and this is still the only one that settles a whole yard in a storm.”",
+        "choices": [
+          {
+            "ask": "Does your father still use it?",
+            "reply": "“He can’t purse his lips since the frost. He wrote asking me to teach my little brother.”"
+          },
+          {
+            "ask": "What did you teach him?",
+            "reply": "“The first two notes. Then we sat in the brush all afternoon listening to what the does sing back.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "veyl",
+      "name": "Veyl Thorne",
+      "title": "Night-Watch Apothecary",
+      "kind": "resident",
+      "role": "apothecary",
+      "homeLocationId": "lantern-alley",
+      "schedule": {
+        "Daylight": "lantern-alley",
+        "Dusk": "player-shop"
+      },
+      "idleLine": "Green lamp means I’m awake. Knock twice.",
+      "age": 39,
+      "gender": "man",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "The second signature",
+        "opening": "Veyl turns a bottle until you can read two names on the label.",
+        "backstory": "“My first patient grew up to be a printer. I saved his life, cost him the sight in one eye and put the first half of that sentence in every paper in the capital. Last spring he came to my window with a box of new labels. Charged me full price.”",
+        "choices": [
+          {
+            "ask": "What did he print?",
+            "reply": "“Everything I knew when I gave him the dose. Everything I guessed. In type large enough to read with one eye.”"
+          },
+          {
+            "ask": "Why two names?",
+            "reply": "“He sets the warnings. I sign the recipe. Either of us can stop a batch. He stopped one this morning.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "solenne-vael",
+      "name": "Abbess Solenne Vael",
+      "title": "Warden of the Brass Bell Ossuary",
+      "kind": "resident",
+      "role": "warden",
+      "homeLocationId": "ashcroft-house",
+      "schedule": {
+        "Daylight": "cellar-gate",
+        "Dusk": "gilded-quill"
+      },
+      "idleLine": "Leave space in the margin for a witness.",
+      "age": 68,
+      "gender": "woman",
+      "relationship": "sworn_vow_elder",
+      "romanceEligible": false,
+      "story": {
+        "title": "The shape of a knock",
+        "opening": "Solenne presses a slip of paper into your palm. Three dots puncture the fold.",
+        "backstory": "“I ordered the lower door sealed. We had water at our waists and six hundred people sleeping above us. The inquiry asked when the knocking stopped. I told them at dusk. That was when I took off my hearing trumpet. I have never corrected the minutes.”",
+        "choices": [
+          {
+            "ask": "Who made the three marks?",
+            "reply": "She writes, “My daughter. She stood beside me counting until dawn. She brings a fresh copy to every hearing.”"
+          },
+          {
+            "ask": "May I take this to the clerk?",
+            "reply": "She takes back the slip. For a moment you think she has changed her mind. Then she signs it."
           }
         ]
       }

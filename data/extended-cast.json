@@ -168,7 +168,7 @@
       "want": "Recover his lost expedition's bronze survey plates from the Sunken Vault to prove the Guild buried the incident.",
       "wound": "He was the only member of his patrol who climbed back up alive; every day he collects delve fees for the same clerks who erased his squad's names from the wall.",
       "moralTension": "When the truth won't bring the dead back, do you risk new delve crews just to force an apology from the ledger?",
-      "backstory": "Ten years ago, Orin led six breach-wardens into the Sunken Vault on a routine mapping contract signed in Guild wax. The floor shifted mid-shift, flooding the lower gallery while the clerks above sealed the grate to protect the charter insurance. Orin clawed out three days later carrying nothing but a brass lantern hook and two broken chalk stubs. Rather than disappear, he took the unglamorous quartermaster post at the cellar archway—keeping an eagle eye on every oil tin and rope coil so no crew goes down half-equipped again. Dryly humorous and fiercely protective, he weighs kindness in dry socks and spare tonics.",
+      "backstory": "Ten years ago, Orin took the rear guard and gave Ed his place on point as six breach-wardens entered the Sunken Vault on a routine mapping contract signed in Guild wax. The floor shifted mid-shift, flooding the lower gallery while the clerks above sealed the grate to protect the charter insurance. Orin clawed out three days later carrying nothing but a brass lantern hook and two broken chalk stubs. Rather than disappear, he took the unglamorous quartermaster post at the cellar archway—keeping an eagle eye on every oil tin and rope coil so no crew goes down half-equipped again. Dryly humorous and fiercely protective, he weighs kindness in dry socks and spare tonics.",
       "economicHook": {
         "domain": "DELVE",
         "summary": "Lowers T1/T2 delve entry fees, unlocks Tier 2 early, and adds bonus salvage items per delve."
@@ -240,7 +240,7 @@
       "homeLocationId": "guild-hall",
       "visualDesign": "Tired indigo eyes, tousled charcoal hair, ink-stained long fingers, sharp angular features, oversized slate clerk robe cinched with a crooked leather belt, carrying twin brass magnifying lenses.",
       "want": "Find the missing original copy of Bramblewick's founding charter proving shopkeepers have legal protection against retroactive audit surcharges.",
-      "wound": "He once forged a harmless filing date to save his own job and ended up blackmailed into digitizing and rubber-stamping unfair penalties for Auditor Corvus.",
+      "wound": "He once forged a harmless filing date to save his own job and ended up blackmailed into copying and sealing unfair penalties for Auditor Corvus.",
       "moralTension": "When the rules themselves are bent, does exposing the loophole redeem a liar or burn down the only order holding the square together?",
       "backstory": "Calder knows every comma of Guild tax law by heart because he was forced to copy it ten hours a day to pay off his university indenture. Mild-mannered and dryly cynical, he survives Audit Hall by perfecting the art of looking invisible while silently flagging arithmetic discrepancies in pencil margin notes. Months ago, he stumbled across a torn parchment binding referencing a founding trade exemption—and realized Corvus has been suppressing it for twelve years. Caught between cowardice and conscience, Calder desperately wants one honest ally bold enough to walk the original charter straight up to the Council desk.",
       "economicHook": {
@@ -332,7 +332,7 @@
       "title": "Coffee Stall Keeper",
       "gender": "female",
       "eligibility": "ineligible",
-      "ineligibleReason": "widowed_keeper_of_memory",
+      "ineligibleReason": "partnered",
       "ageBand": "elder",
       "homeDistrictId": "guild-square",
       "homeLocationId": "coffee-stall",
@@ -340,7 +340,7 @@
       "want": "Keep Bramblewick's morning coffee stall warm as neutral ground where nobles, delvers, and peddlers can sit across the same crate without drawing steel.",
       "wound": "Her husband died defending the toll bridge during a guild riot thirty years ago; she still pours one extra tin cup every dawn and sets it behind the urn.",
       "moralTension": "Knowing everyone's secrets keeps the peace—until silence starts shielding someone genuinely dangerous.",
-      "backstory": "Marta has poured coffee beneath Guild Square's notice board longer than most of the councilors have been alive. Everyone trusts her because she never sells a rumor for coin; she trades perspective for company. Widowed young, she turned grief into fierce hospitality, keeping a small chalk slate behind the kettle where hungry apprentices can run an indefinite tab until their first clean delve. She quietly watches over Sera like an aunt and scolds Bram whenever he skips lunch for stubborn pride.",
+      "backstory": "Marta has poured coffee beneath Guild Square's notice board longer than most of the councilors have been alive. Everyone trusts her because she never sells a rumor for coin; she trades perspective for company. Years before she met her partner Jo, Marta lost her husband in the bridge riot. She turned grief into fierce hospitality, keeping a small chalk slate behind the kettle where hungry apprentices can run an indefinite tab until their first clean delve. She quietly watches over Sera like an aunt and scolds Bram whenever he skips lunch for stubborn pride.",
       "economicHook": {
         "domain": "HOSPITALITY_RUMORS",
         "summary": "Circulates daily cafe coin and boosts visitor visibility during thriving market days."
@@ -382,7 +382,7 @@
       "title": "Retired Tinker",
       "gender": "male",
       "eligibility": "ineligible",
-      "ineligibleReason": "elder_widower",
+      "ineligibleReason": "married",
       "ageBand": "elder",
       "homeDistrictId": "lower-market",
       "homeLocationId": "market-awnings",
@@ -390,7 +390,7 @@
       "want": "See Kestra ring a new crack-free Audit Bell before his hearing fades completely—and stop feeling like a burden on her.",
       "wound": "Surviving the bridge fire at the cost of Kestra's arm broke his heart more thoroughly than forty years of forge soot; he still visits the river arch every autumn.",
       "moralTension": "When old hands can no longer hold the hammer, what wisdom still belongs at the anvil?",
-      "backstory": "Hob forged every hinge, horseshoe, and kettle spout on Lantern Row for forty-two winters alongside his late wife Ruth. Now retired with trembling wrists and a pocket full of copper washers, he spends daylight hours beneath the market awnings critiquing blade bevels and Dusk hours warming his hands by your shop brazier. Behind his cheerful grumbling lies a quiet grief over Kestra's sacrifice—one he finally learns to lay down when she asks him not to hammer, just to listen to the bell's tuning ring.",
+      "backstory": "Hob forged every hinge, horseshoe, and kettle spout on Lantern Row for forty-two winters alongside his wife Ruth. Now retired with trembling wrists and a pocket full of copper washers, he spends daylight hours beneath the market awnings critiquing blade bevels and Dusk hours warming his hands by your shop brazier. Behind his cheerful grumbling lies a quiet grief over Kestra's sacrifice—one he finally learns to lay down when she asks him not to hammer, just to listen to the bell's tuning ring.",
       "economicHook": {
         "domain": "LOCAL_CRAFT",
         "summary": "Maintains steady local Smithy demand and tips players off to patrol blade requisitions."
@@ -407,15 +407,15 @@
       "title": "Lantern Apprentice",
       "gender": "female",
       "eligibility": "ineligible",
-      "ineligibleReason": "youth",
-      "ageBand": "youth",
+      "ineligibleReason": "aromantic",
+      "ageBand": "adult",
       "homeDistrictId": "lower-market",
       "homeLocationId": "lantern-alley",
       "visualDesign": "Wide earnest green eyes, freckled cheeks, twin pigtails dusted with wax shavings, oversized patched canvas apron with pockets stuffed full of colored oil-wick papers.",
       "want": "Craft a wind-proof blue-glass signal lantern that never gutters in cellar damp—making the Vault Steps safe for everyone.",
       "wound": "Her father never returned from a night lantern inspection along the river wall; she hates dark alleys and keeps three spare candles lit even at noon.",
       "moralTension": "Can curiosity conquer fear without turning a young apprentice reckless?",
-      "backstory": "Nell runs errands and dips tallow wicks for the shuttered workshop in Lantern-Maker's Alley. Sharp-eyed and delightfully earnest, she notices every subtle change in Bramblewick's flames—when cellar air goes sour, when a damp wind hints at shifting walls, or when dusk travelers linger nervously outside the archway. Strictly an apprentice kid character, she idolizes Tamsin's confidence and Veyl's glowing green lamp, dreaming of the day her own lanterns line every stair into the Sunken Vault.",
+      "backstory": "Nell runs errands and dips tallow wicks for the shuttered workshop in Lantern-Maker's Alley. Sharp-eyed and delightfully earnest, she notices every subtle change in Bramblewick's flames—when cellar air goes sour, when a damp wind hints at shifting walls, or when dusk travelers linger nervously outside the archway. At twenty-two, she idolizes Tamsin's confidence and Veyl's glowing green lamp, dreaming of the day her own lanterns line every stair into the Sunken Vault.",
       "economicHook": {
         "domain": "NIGHT_LIGHTING",
         "summary": "Improves dusk safety and boosts mercenary confidence and traffic near the Vault Steps."

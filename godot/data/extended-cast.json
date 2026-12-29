@@ -1,0 +1,455 @@
+{
+  "schemaVersion": 1,
+  "townId": "bramblewick",
+  "counts": {
+    "single_female": 6,
+    "single_male": 6,
+    "ineligible": 6,
+    "total": 18
+  },
+  "characters": [
+    {
+      "id": "sera",
+      "name": "Sera Halvors",
+      "title": "Street Broker",
+      "gender": "female",
+      "eligibility": "single_female",
+      "ageBand": "adult",
+      "coreCastId": "sera",
+      "homeDistrictId": "guild-square",
+      "homeLocationId": "coffee-stall",
+      "visualDesign": "Sharp emerald eyes, tousled auburn bob tied with a blue ledger ribbon, oversized chalk-dusted merchant vest over rolled sleeves, brass spectacles perched high on her forehead; expressive Toriyama smirk with bold ink linework.",
+      "want": "Pay off her late mother's ledger debt to the Wharf Syndicate and win an honest brokerage stall on Guild Square.",
+      "wound": "Her mother taught her to price survival before fairness; Sera stayed silent when the Syndicate ruined her neighbor's stall, and she still carries that neighbor's brass weight in her pocket.",
+      "moralTension": "Can you beat crooked brokers using transparent numbers, or does winning the square force you to trade in secrets too?",
+      "backstory": "Sera grew up sorting canceled promissory notes beneath a leaking awning while her mother kept a desperate double ledger for the Wharf Syndicate. When her mother died of winter fever, the Syndicate arrived before the burial bell finished ringing, claiming the family's debt had compounded into servitude. Sera refused to flee; instead, she memorized every cargo manifest passing through Bramblewick until she could spot a price surge twelve hours before the Guild chalked it on the board. Her crisp wit hides a stubborn fear of trusting anyone with her real balance sheet—because the last time someone knew how little margin she had left, they bought her silence for a sack of coal.",
+      "economicHook": {
+        "domain": "COUNTER",
+        "summary": "Market trend previews, retail margin boost, acceptance patience, and extra shift customers."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Coffee for the Rumor Mill", "summary": "Sera tests whether you price rumors for quick profit or repeat trust." },
+        { "beat": 2, "title": "The Blue-Bound Ledger", "summary": "You uncover her mother's double-entry debt and choose whether to expose or quietly settle it." },
+        { "beat": 3, "title": "The Brass Weight on the Square", "summary": "Sera confronts the Syndicate factor publicly and stakes her own stall license on honest brokerage." }
+      ]
+    },
+    {
+      "id": "tamsin",
+      "name": "Tamsin Rook",
+      "title": "Lantern-Runner",
+      "gender": "female",
+      "eligibility": "single_female",
+      "ageBand": "adult",
+      "coreCastId": "tamsin",
+      "homeDistrictId": "lower-market",
+      "homeLocationId": "lantern-alley",
+      "visualDesign": "Keen amber eyes, cropped slate-black hair tucked under a patched leather headband, lean runner's build, fingerless gloves stained with white chalk, hooded moss-green cloak draped over a grapple coil.",
+      "want": "Buy out her younger sister Pip's Warden indenture bond with clean salvage rather than crooked fencing.",
+      "wound": "She once sold a counterfeit relic to afford Pip's winter medicine; the buyer was caught, and Pip was taken as collateral when Tamsin fled down the cellar stairwell.",
+      "moralTension": "Is mercy worth slowing down for a greenhorn, or is survival strictly about who knows the chalk marks first?",
+      "backstory": "Tamsin moves through Bramblewick's shifting cellars like smoke through mortar cracks, mapping loose shale and false hinges ahead of paid Guild crews. After the bridge flood ruined their parents' ferry, she turned scout before she was tall enough to carry a crowbar. A single desperate forgery bought Pip one extra winter out of debt—and bound her sister to the watch-house for three more. Tamsin refuses to touch black-market fences ever again, insisting every coin toward Pip's freedom be earned honestly. She masks exhaustion with cocky grins, terrified that one bad delve will leave Pip waiting at the customs gate for a sister who never walks back up the stairs.",
+      "economicHook": {
+        "domain": "DELVE",
+        "summary": "Hazard mitigation, 50% salvage recovery on dropped loot, and reliable Tier 2 Room 3 extraction."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "The Half-Burnt Map", "summary": "Tamsin admits why she wears the red indenture stamp on her mind while trading rope oil for chalk tips." },
+        { "beat": 2, "title": "Double-Tick on Wet Stone", "summary": "On the Sunken Vault landing, she faces the choice between pushing for the Moonstone Seal or turning back safely." },
+        { "beat": 3, "title": "Red Wax Broken", "summary": "With the bond paid cleanly, Tamsin must decide who she is once her life is no longer defined by someone else's debt." }
+      ]
+    },
+    {
+      "id": "mireille",
+      "name": "Mireille Vance",
+      "title": "Ruin-Glassblower & Cartographer",
+      "gender": "female",
+      "eligibility": "single_female",
+      "ageBand": "adult",
+      "homeDistrictId": "vault-steps",
+      "homeLocationId": "quartermaster-bench",
+      "visualDesign": "Wide violet-grey eyes behind round smoked-glass goggles, wavy copper hair pinned with a glass stylus, indigo artisan apron spattered with pale ash, crisp 90s anime silhouette with glowing blue bottle-charms at her belt.",
+      "want": "Chart the complete shifting geometry of the Sunken Vault and blow a prism-lens clear enough to prove the ruins predate the Guild.",
+      "wound": "Her mentor stole her original floor charts and sealed her out of the Royal Survey when she warned that deeper excavation would flood the Lower Market.",
+      "moralTension": "When truth threatens the town's main livelihood, should a scholar publish the warning or bury it in glass?",
+      "backstory": "Mireille spent six years drafting architectural surveys for the capital until she noticed the Sunken Vault's stone staircases were not sinking—they were breathing, resetting every night like clockwork geared to an underground tide. When she submitted proof that reckless Guild delving cracked the lower sluice walls, her mentor branded her charts unstable forgery and stripped her license. She relocated to a drafty loft off the Vault Steps, blowing salvaged vault glass into lantern lenses that reveal hairline fissures in stone. Brilliant, scatterbrained, and fiercely proud, Mireille forgets to eat whenever she finds a fresh floor rubbing, secretly afraid her obsession will hurt the only town willing to listen.",
+      "economicHook": {
+        "domain": "APPRAISAL",
+        "summary": "Reveals hidden relic value multipliers and boosts rare Curio appraisal bonuses before counter shifts."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Salt in the Prism", "summary": "Mireille asks you to bring back a chipped vault shard to prove her night-tide theory." },
+        { "beat": 2, "title": "The Stolen Folio", "summary": "Her former mentor arrives in Bramblewick offering to restore her license if she signs off on deeper blasting." },
+        { "beat": 3, "title": "Glass That Never Lies", "summary": "She unveils a permanent public survey map of the Vault Steps—putting the town's safety above Guild secrecy." }
+      ]
+    },
+    {
+      "id": "kestra",
+      "name": "Kestra Ironbell",
+      "title": "One-Armed Armorer & Bell-Founder",
+      "gender": "female",
+      "eligibility": "single_female",
+      "ageBand": "adult",
+      "homeDistrictId": "lower-market",
+      "homeLocationId": "market-awnings",
+      "visualDesign": "Fierce dark eyes, high obsidian ponytail with brass rings, muscular frame in a soot-streaked sleeveless smith tunic, leather strap and forged bronze hook-brace on her left arm, warm ember highlights.",
+      "want": "Cast a new Guild Square Audit Bell whose tone cannot be cracked by cold winter—and prove her craft needs no pity.",
+      "wound": "She lost her left forearm pulling Hob Bellows out of the collapsed market bridge forge; she hates hearing townsfolk call her brave when she mostly feels robbed of the rhythm she loved.",
+      "moralTension": "Is pride armor that keeps you sharp, or a cage that stops you from letting someone help lift the crucible?",
+      "backstory": "Before the bridge fire, Kestra was touted as the fastest striker in the valley smithies, ringing out blades and brass bells with effortless tempo. The night the timbers gave way, she braced an iron beam with her left arm long enough for Hob Bellows to crawl free. She rebuilt her anvil with pedal tongs and counterweight pulleys, forging blades that sell at a premium to border patrols. Yet every time the Audit Bell tolls with a dull crack above Guild Square, Kestra hears her own unfinished masterpiece mocking her. She snaps at compliments, softens instantly around stray dogs, and respects shopkeepers who judge steel strictly by edge and balance.",
+      "economicHook": {
+        "domain": "SMITHY",
+        "summary": "Reforges dull delve blades into higher-tier Smithy stock and raises Smithy category wholesale yields."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Counterweight & Iron", "summary": "Kestra challenges you to source uncracked iron during a smithy requisition without discounting her work." },
+        { "beat": 2, "title": "The Dull Note", "summary": "You help her confront Hob's lingering guilt so neither of them keeps carrying the bridge fire alone." },
+        { "beat": 3, "title": "First Toll at Dawn", "summary": "Her newly cast bronze bell rings cleanly across Bramblewick, silencing the Audit Hall's doubts." }
+      ]
+    },
+    {
+      "id": "lyra",
+      "name": "Lyra Saltwind",
+      "title": "River Toll-Diver & Storm-Channeler",
+      "gender": "female",
+      "eligibility": "single_female",
+      "ageBand": "adult",
+      "homeDistrictId": "south-toll",
+      "homeLocationId": "customs-gate",
+      "visualDesign": "Bright sea-teal eyes, sun-bleached braided hair adorned with river shells, weathered canvas coat tied with hemp rope, bare scarred ankles, crisp bold linework and buoyant Ghibli wind-swept energy.",
+      "want": "Recover the sunken charter barge resting below the south sluice and break the Guild's monopoly on river freight.",
+      "wound": "Her father sank with the barge while hauling unpaid medicine for a quarantined village; the Guild declared the cargo 'contraband lost' and kept his salvage bond.",
+      "moralTension": "When a law protects a rigged toll, is smuggling grain and herbs a crime or the only honest trade left?",
+      "backstory": "Lyra dives where barge-masters won't even drop an anchor—into the freezing millrace under South Toll Arch where lost crates wedge between old bridge pilings. Raised on flatboats and storm hymns, she reads barometric shifts in the ache of her collarbones and knows three days early when rain will wash out the northern road and spark a tonic shortage. The Guild tolerates her because she fishes drowned horses and lost mail sacks out of the current, yet watches her docks like a hawk. Lyra laughs loudest when soaked to the skin and keeps a locked chest of salvaged medicine stamps awaiting the day she can clear her father's name.",
+      "economicHook": {
+        "domain": "WEATHER_TRENDS",
+        "summary": "Forecasts upcoming supply gluts and storm-driven Apothecary surges two days earlier than street rumors."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Before the Rain Breaks", "summary": "Lyra tips you off to an incoming flood-driven tonic shortage—at the cost of bending a customs rule." },
+        { "beat": 2, "title": "The Submerged Stamp", "summary": "You help haul her father's soaked manifest chest up from beneath the toll arch." },
+        { "beat": 3, "title": "Open Water Charter", "summary": "She forces the Guild to recognize free river-salvage rights for independent haulers." }
+      ]
+    },
+    {
+      "id": "aurelia",
+      "name": "Aurelia Ash-Fane",
+      "title": "Healer-Novice of the Gilded Chapel",
+      "gender": "female",
+      "eligibility": "single_female",
+      "ageBand": "adult",
+      "homeDistrictId": "high-ward",
+      "homeLocationId": "gilded-quill",
+      "visualDesign": "Gentle golden-brown eyes, silver-blonde hair in a neat woven crown with stray locks, high-collared ivory novice dress trimmed in muted gold and slate, carrying a wicker basket of dried sunbloom bundles.",
+      "want": "Turn the High Ward chapel's hoarded relic tithes into a free apothecary dispensary accessible to the Lower Market.",
+      "wound": "Raised as a pious figurehead by wealthy donors, she realized too late that her healing sermons comforted patrons into ignoring the fever-ward deaths two streets below.",
+      "moralTension": "Is gentle reform from inside a corrupt institution wiser than walking away and losing its medicine stores?",
+      "backstory": "Aurelia grew up believing the Gilded Chapel's marble floors stayed warm because the faithful earned it. That certainty cracked the night Pip Rook banged on the sanctuary gate with a feverish dockworker and the high steward ordered her to bolt the brass latch until morning. Quietly, Aurelia began skimming surplus sunbloom tinctures out the side garden door, funding them by pawning her own heirloom rosaries. Soft-spoken yet immovably stubborn once decided, she wears ink smudges beneath her fingernails from studying real botany instead of gilded psalters, determined to make grace look like an open pharmacy door rather than a stained-glass window.",
+      "economicHook": {
+        "domain": "APOTHECARY",
+        "summary": "Upgrades tonic purity and boosts town mood/prosperity recovery during fever scares and gluts."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Sunbloom After Curfew", "summary": "Aurelia asks you to stock affordable Herb Tonics without flagging the chapel stewards." },
+        { "beat": 2, "title": "Tithes & Empty Beds", "summary": "Confronted over missing rosaries, she debates resigning her vows or exposing the steward's hoard." },
+        { "beat": 3, "title": "The Open Ward", "summary": "With public backing, she consecrates a permanent charity counter feeding Bramblewick's lower lanes." }
+      ]
+    },
+    {
+      "id": "orin",
+      "name": "Orin Vane",
+      "title": "Quartermaster",
+      "gender": "male",
+      "eligibility": "single_male",
+      "ageBand": "adult",
+      "coreCastId": "orin",
+      "homeDistrictId": "vault-steps",
+      "homeLocationId": "cellar-gate",
+      "visualDesign": "Weathered hazel eyes under bushy brows, salt-and-pepper stubble, broad sturdy shoulders, faded slate breach-warden coat draped over a brass-buckled pack harness, notched iron lantern hook at his belt.",
+      "want": "Recover his lost expedition's bronze survey plates from the Sunken Vault to prove the Guild buried the incident.",
+      "wound": "He was the only member of his patrol who climbed back up alive; every day he collects delve fees for the same clerks who erased his squad's names from the wall.",
+      "moralTension": "When the truth won't bring the dead back, do you risk new delve crews just to force an apology from the ledger?",
+      "backstory": "Ten years ago, Orin took the rear guard and gave Ed his place on point as six breach-wardens entered the Sunken Vault on a routine mapping contract signed in Guild wax. The floor shifted mid-shift, flooding the lower gallery while the clerks above sealed the grate to protect the charter insurance. Orin clawed out three days later carrying nothing but a brass lantern hook and two broken chalk stubs. Rather than disappear, he took the unglamorous quartermaster post at the cellar archway—keeping an eagle eye on every oil tin and rope coil so no crew goes down half-equipped again. Dryly humorous and fiercely protective, he weighs kindness in dry socks and spare tonics.",
+      "economicHook": {
+        "domain": "DELVE",
+        "summary": "Lowers T1/T2 delve entry fees, unlocks Tier 2 early, and adds bonus salvage items per delve."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Chalk on the Cellar Gate", "summary": "Orin sizes up whether you enter the vault for honest trade or desperate greed." },
+        { "beat": 2, "title": "The Third Survey Plate", "summary": "He opens the locked back-room rack and admits whose names the Guild wiped off the bronze tally." },
+        { "beat": 3, "title": "Names on the Arch", "summary": "Orin nails his recovered plate beside the cellar gate—ending his solitary vigil for good." }
+      ]
+    },
+    {
+      "id": "doran",
+      "name": "Doran Kestrel",
+      "title": "Caravan Factor",
+      "gender": "male",
+      "eligibility": "single_male",
+      "ageBand": "adult",
+      "coreCastId": "doran",
+      "homeDistrictId": "south-toll",
+      "homeLocationId": "wagon-yard",
+      "visualDesign": "Warm brown eyes with laugh lines, tousled chestnut hair beneath a battered wide-brim canvas hat, leather harness vest with brass route badges, patched traveler cloak smelling of pine smoke and oats.",
+      "want": "Keep his three aging pack-mules and northern road solvent after the Guild doubled toll-gate bonds on small caravans.",
+      "wound": "He walked away from his family's comfortable coastal inn after his older brother sold their father's road mules for slaughter during a lean autumn.",
+      "moralTension": "Loyalty to aging beasts and small hamlets rarely shows up on a balance sheet—how long can decency survive bad margins?",
+      "backstory": "Doran has slept under more wagon axles than feather quilts, hauling salt, nails, and dried apples between snowed-in hill villages and Bramblewick's south gate. He refuses to trade his three old pack-mules for faster leased oxen, insisting they pulled him out of three blizzards and deserve grass when the road closes. When the Guild raised toll-gate bonds overnight to favor syndicate wagons, Doran pivoted to consignment bartering—hauling slow shelf stock out to border towns where common goods still fetch fair value. Easygoing on the surface yet stubborn as seasoned oak, he measures character by how a person treats those who can no longer carry heavy packs.",
+      "economicHook": {
+        "domain": "INVENTORY",
+        "summary": "Swaps dead/unsold stock at 85% base value into Audit-qualified categories and offers odd-lots."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Three Mules and a Broken Axle", "summary": "Doran offers consignment rotation to keep both his road crew and your shelves alive." },
+        { "beat": 2, "title": "The Coastal Inn Letter", "summary": "His brother writes offering to clear the toll bond—if Doran retires and liquidates the mules." },
+        { "beat": 3, "title": "Winter Pass Open", "summary": "Doran launches an independent northern co-op connecting three hill towns directly to Bramblewick." }
+      ]
+    },
+    {
+      "id": "bram",
+      "name": "Lord Bramwell Ashcroft",
+      "title": "Disgraced Patron",
+      "gender": "male",
+      "eligibility": "single_male",
+      "ageBand": "adult",
+      "coreCastId": "bram",
+      "homeDistrictId": "high-ward",
+      "homeLocationId": "gilded-quill",
+      "visualDesign": "Sharp silver-blue eyes, swept-back dark-ash hair, aristocratic jawline, tailored deep-plum velvet coat neatly mended at the left cuff, holding a porcelain teacup and owl-stamped wax signet.",
+      "want": "Stop his cousin Corvus on the Audit Council from foreclosing the Lower Market ward to build private guild monopoly depots.",
+      "wound": "As a younger man he signed off on one 'efficiency foreclosure' to appease his father; watching a bakery family lose their ovens haunts every tea he drinks alone.",
+      "moralTension": "Is using aristocratic privilege to protect commoners genuine atonement, or just a prettier kind of patronage?",
+      "backstory": "Third son of House Ashcroft, Bram was supposed to vanish quietly into sinecure committees while his cousin Corvus turned the Guild into a sleek engine of foreclosures. Instead, Bram deliberately leaked a rigged warehouse tender to the town criers and found himself exiled to a single frayed velvet coat and a dusty side library. Now he runs an unofficial gentry brokerage out of the Gilded Quill, issuing owl-seal wholesale discounts and emergency grace tokens to shopkeepers willing to stand their ground. Wry, fastidious, and quietly lonely, he laughs at his own fallen pride—yet keeps every penny of his family's guilt neatly accounted for.",
+      "economicHook": {
+        "domain": "AUDIT",
+        "summary": "Lowers wholesale ratio (82%->72%) and grants a 1x Audit Grace Token for PROBATION (GRACE)."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Tea With an Enemy's Cousin", "summary": "Bram tests whether you fight Audits with desperation or sharp, clean arithmetic." },
+        { "beat": 2, "title": "The Ashcroft Seal", "summary": "Inside his side library, he shows you the foreclosure deed his father forced him to sign years ago." },
+        { "beat": 3, "title": "Public Reckoning", "summary": "Bram surrenders his remaining family seat to turn the Guild wholesale tier into an open charter." }
+      ]
+    },
+    {
+      "id": "calder",
+      "name": "Calder Fen",
+      "title": "Debt-Bound Archivist",
+      "gender": "male",
+      "eligibility": "single_male",
+      "ageBand": "adult",
+      "homeDistrictId": "guild-square",
+      "homeLocationId": "guild-hall",
+      "visualDesign": "Tired indigo eyes, tousled charcoal hair, ink-stained long fingers, sharp angular features, oversized slate clerk robe cinched with a crooked leather belt, carrying twin brass magnifying lenses.",
+      "want": "Find the missing original copy of Bramblewick's founding charter proving shopkeepers have legal protection against retroactive audit surcharges.",
+      "wound": "He once forged a harmless filing date to save his own job and ended up blackmailed into copying and sealing unfair penalties for Auditor Corvus.",
+      "moralTension": "When the rules themselves are bent, does exposing the loophole redeem a liar or burn down the only order holding the square together?",
+      "backstory": "Calder knows every comma of Guild tax law by heart because he was forced to copy it ten hours a day to pay off his university indenture. Mild-mannered and dryly cynical, he survives Audit Hall by perfecting the art of looking invisible while silently flagging arithmetic discrepancies in pencil margin notes. Months ago, he stumbled across a torn parchment binding referencing a founding trade exemption—and realized Corvus has been suppressing it for twelve years. Caught between cowardice and conscience, Calder desperately wants one honest ally bold enough to walk the original charter straight up to the Council desk.",
+      "economicHook": {
+        "domain": "TAX_AND_FEES",
+        "summary": "Audits Guild fees for legal rebates and softens probation/surcharge penalties."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Marginalia in Pencil", "summary": "Calder slips you a tiny legal rebate note during an Audit warning and begs you to destroy it after reading." },
+        { "beat": 2, "title": "The Forged Stamp", "summary": "He confesses the filing lie Corvus holds over him and asks whether silence keeps anyone truly safe." },
+        { "beat": 3, "title": "The Founding Charter", "summary": "Together you produce the original Bramblewick clause publicly, clipping retroactive Guild surcharges." }
+      ]
+    },
+    {
+      "id": "torin",
+      "name": "Torin Gale",
+      "title": "Beast-Tamer & Mule-Breaker",
+      "gender": "male",
+      "eligibility": "single_male",
+      "ageBand": "adult",
+      "homeDistrictId": "south-toll",
+      "homeLocationId": "customs-gate",
+      "visualDesign": "Bright moss-green eyes, wind-tossed tawny hair, broad-chested silhouette, sheepskin collar jacket over work leather, braided leather lead coiled around his wrist, bright easygoing grin.",
+      "want": "Establish a sanctuary paddock outside South Toll Arch for retired pack beasts and injured hill creatures instead of selling them to pit traders.",
+      "wound": "Raised by border poachers who valued hides over living things, he walked out at seventeen after refusing to break a blind colt with iron spurs.",
+      "moralTension": "Is gentleness affordable in a border town where winter feed costs more than a dagger?",
+      "backstory": "No creature stays spooked around Torin for longer than it takes him to hum three low notes and offer a pocket turnip. After leaving his family's poaching camp behind, he spent ten years nursing bruised caravan mules, tracking runaway draft horses, and foraging rare alpine roots that grow only near wild goat ledges. Though loud and warm with townsfolk, he goes eerily quiet whenever anyone jokes about culling 'useless mouths.' His dream paddock sits two miles south of the toll arch—just a few fences, fresh clover, and a barn paid for with honest alpine herbs and dependable freight runs.",
+      "economicHook": {
+        "domain": "FORAGING_AND_FREIGHT",
+        "summary": "Speeds caravan deliveries and brings rare alpine ingredients into seasonal wholesale drops."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Turnips in the Rain", "summary": "Torin brings an injured pack mule through the gate and trades alpine roots for healing tonics." },
+        { "beat": 2, "title": "The Pit Trader's Coin", "summary": "A wealthy buyer offers double value to purchase a prized beast Torin rehabilitated." },
+        { "beat": 3, "title": "Clover Beyond the Arch", "summary": "Torin opens the sanctuary paddock, supplying fresh rare herbs to Bramblewick all year." }
+      ]
+    },
+    {
+      "id": "veyl",
+      "name": "Veyl Thorne",
+      "title": "Night-Watch Apothecary",
+      "gender": "male",
+      "eligibility": "single_male",
+      "ageBand": "adult",
+      "homeDistrictId": "lower-market",
+      "homeLocationId": "lantern-alley",
+      "visualDesign": "Pale silver-gold eyes, sharp cheekbones, shoulder-length raven hair tucked behind one ear, high-collared midnight-teal coat lined with tiny glass phials, faint glowing lantern-light across crisp ink outlines.",
+      "want": "Synthesize a stable dusk-burn salve that cures 'vault lung'—the creeping silver cough afflicting veteran delvers like Orin.",
+      "wound": "An experimental tonic he brewed years ago spared a noble's son but left the boy blind in one eye; terrified of doing harm again, Veyl refuses to sell cures before perfection.",
+      "moralTension": "Is withholding an imperfect remedy safer than watching people cough through another damp winter?",
+      "backstory": "When Bramblewick's shutters drop at dusk, Veyl lights the pale green lamp beside his alley window and brews sleeping drafts, fever syrups, and phosphor salves for night-shift guards and insomniac scholars. Rumors whisper he dabbles in forbidden curios, mostly because he prefers quiet glasswork to crowded market gossip. In truth, his sharpest fear is hurting someone who trusts him—a scar left behind by a hurried capital cure gone wrong. Dryly poetic and secretly devastatingly gentle, Veyl keeps an anonymous ledger of free cough bottles left on Orin's workbench every rainy Friday.",
+      "economicHook": {
+        "domain": "CURIOS_AND_DUSK_DEMAND",
+        "summary": "Boosts Dusk-shift pricing tolerance and brews specialized rare Curio/Apothecary bundles."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "The Green Lamp at Dusk", "summary": "Veyl asks you to discreetly pass a cough tincture to Orin without revealing who brewed it." },
+        { "beat": 2, "title": "Imperfect Mercy", "summary": "A wave of vault lung hits the lower lane; Veyl must decide whether to release his 90%-tested salve now." },
+        { "beat": 3, "title": "Clear Breath Before Dawn", "summary": "Refined and proven safe, his dusk salve becomes Bramblewick's signature tonic." }
+      ]
+    },
+    {
+      "id": "corvus-ashcroft",
+      "name": "Auditor Corvus Ashcroft",
+      "title": "Guild Audit Clerk",
+      "gender": "male",
+      "eligibility": "ineligible",
+      "ineligibleReason": "married",
+      "ageBand": "adult",
+      "homeDistrictId": "guild-square",
+      "homeLocationId": "guild-hall",
+      "visualDesign": "Cold steel-grey eyes, immaculate slicked-back hair, angular severity, crisp crimson-trimmed Guild coat, iron-gall fountain pen held like a dagger.",
+      "want": "Maintain absolute fiscal discipline across Bramblewick so the district never repeats the famine collapse that killed his brother.",
+      "wound": "As a boy he watched an under-capitalized market town starve when lenient credit hid three failed harvests; he swore mercy would never override math again.",
+      "moralTension": "He isn't cruel out of sadism—he truly believes harsh audits save more lives than soft ledgers.",
+      "backstory": "Corvus corresponds nightly with his wife, a senior magistrate in the capital, sharing cold tea and dry ledger proofs across a hundred miles. He enforces Day Fourteen Dusk with ruthless precision because he remembers the winter his younger brother perished during a market crash caused by unchecked debt extensions. To Corvus, independent shopkeepers like you are charming hazards waiting to collapse. He dislikes his cousin Bram's sentimentality, yet secretly respects any merchant whose books balance without begging—because balanced books mean nobody starves when the snow arrives.",
+      "economicHook": {
+        "domain": "GUILD_OVERSIGHT",
+        "summary": "Enforces Audit deadlines and reflects Guild confidence as town prosperity rises or falls."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Iron Gall & Tea", "summary": "Corvus explains why he never extends a Day Fourteen deadline." },
+        { "beat": 2, "title": "Letter from the Capital", "summary": "You glimpse his wife's letter warning that the Council wants lower-market foreclosures accelerated." },
+        { "beat": 3, "title": "Respect for the Ledger", "summary": "After consecutive clean audits, Corvus quietly approves a fair Charter rebate." }
+      ]
+    },
+    {
+      "id": "marta-kettle",
+      "name": "Marta Kettle",
+      "title": "Coffee Stall Keeper",
+      "gender": "female",
+      "eligibility": "ineligible",
+      "ineligibleReason": "partnered",
+      "ageBand": "elder",
+      "homeDistrictId": "guild-square",
+      "homeLocationId": "coffee-stall",
+      "visualDesign": "Warm crinkling hazel eyes, braided silver-brown bun wrapped in a plum kerchief, sturdy apron embroidered with steaming copper kettles, gentle Ghibli hearth-keeper presence.",
+      "want": "Keep Bramblewick's morning coffee stall warm as neutral ground where nobles, delvers, and peddlers can sit across the same crate without drawing steel.",
+      "wound": "Her husband died defending the toll bridge during a guild riot thirty years ago; she still pours one extra tin cup every dawn and sets it behind the urn.",
+      "moralTension": "Knowing everyone's secrets keeps the peace—until silence starts shielding someone genuinely dangerous.",
+      "backstory": "Marta has poured coffee beneath Guild Square's notice board longer than most of the councilors have been alive. Everyone trusts her because she never sells a rumor for coin; she trades perspective for company. Years before she met her partner Jo, Marta lost her husband in the bridge riot. She turned grief into fierce hospitality, keeping a small chalk slate behind the kettle where hungry apprentices can run an indefinite tab until their first clean delve. She quietly watches over Sera like an aunt and scolds Bram whenever he skips lunch for stubborn pride.",
+      "economicHook": {
+        "domain": "HOSPITALITY_RUMORS",
+        "summary": "Circulates daily cafe coin and boosts visitor visibility during thriving market days."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "The Extra Tin Cup", "summary": "Marta shares why the square still remembers the bridge riot." },
+        { "beat": 2, "title": "Chalk Tabs", "summary": "You help her decide how to handle an apprentice skipping out on three weeks of soup tabs." },
+        { "beat": 3, "title": "Warm Ground", "summary": "She brokers a tense truce between merchants and watch clerks right over her morning roast." }
+      ]
+    },
+    {
+      "id": "pip-rook",
+      "name": "Pip Rook",
+      "title": "Watch-House Runner",
+      "gender": "female",
+      "eligibility": "ineligible",
+      "ineligibleReason": "youth",
+      "ageBand": "youth",
+      "homeDistrictId": "south-toll",
+      "homeLocationId": "customs-gate",
+      "visualDesign": "Bright oversized brown eyes, messy bob hair with a brass messenger pin, oversized watch-house wool satchel knocking against her knees, lively energetic Toriyama proportions.",
+      "want": "Earn enough honest courier stamps to surprise Tamsin with a real wool coat instead of making her sister carry the indenture alone.",
+      "wound": "Feels guilty that Tamsin risks her life in the shifting cellars every week because of the winter medicine Pip needed.",
+      "moralTension": "How do you grow brave and helpful without rushing recklessly into adult debts?",
+      "backstory": "Pip is sharp-eared, breathless, and perpetually five minutes early to every bell. Bound to the watch-house as a messenger runner to work off her family's old medical bond, she memorizes every caravan arrival and price notice between South Toll Arch and Guild Hall. Strictly a younger sibling figure to Tamsin and a cheerful kid sister around the square, Pip secretly saves stray copper tips inside a cracked teacup behind the gatehouse—determined to prove she's not just a debt her sister has to carry.",
+      "economicHook": {
+        "domain": "DISPATCH_COURIERS",
+        "summary": "Speeds notice-board delivery between South Toll and Guild Square, boosting outside arrivals."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Heavy Mail Sacks", "summary": "Pip trades early caravan bell warnings for help sorting misaddressed guild flyers." },
+        { "beat": 2, "title": "The Cracked Teacup", "summary": "You discover her secret savings and talk her out of buying a fake shortcut stamp." },
+        { "beat": 3, "title": "Paid in Full", "summary": "When her bond clears, Pip proudly earns a salaried post as Bramblewick's youngest route clerk." }
+      ]
+    },
+    {
+      "id": "hob-bellows",
+      "name": "Hob Bellows",
+      "title": "Retired Tinker",
+      "gender": "male",
+      "eligibility": "ineligible",
+      "ineligibleReason": "married",
+      "ageBand": "elder",
+      "homeDistrictId": "lower-market",
+      "homeLocationId": "market-awnings",
+      "visualDesign": "Twinkling pale-blue eyes, wispy white mustache, round leather spectacles, patched wool cardigan over old blacksmith boots, leaning gently on a brass-tipped cane.",
+      "want": "See Kestra ring a new crack-free Audit Bell before his hearing fades completely—and stop feeling like a burden on her.",
+      "wound": "Surviving the bridge fire at the cost of Kestra's arm broke his heart more thoroughly than forty years of forge soot; he still visits the river arch every autumn.",
+      "moralTension": "When old hands can no longer hold the hammer, what wisdom still belongs at the anvil?",
+      "backstory": "Hob forged every hinge, horseshoe, and kettle spout on Lantern Row for forty-two winters alongside his wife Ruth. Now retired with trembling wrists and a pocket full of copper washers, he spends daylight hours beneath the market awnings critiquing blade bevels and Dusk hours warming his hands by your shop brazier. Behind his cheerful grumbling lies a quiet grief over Kestra's sacrifice—one he finally learns to lay down when she asks him not to hammer, just to listen to the bell's tuning ring.",
+      "economicHook": {
+        "domain": "LOCAL_CRAFT",
+        "summary": "Maintains steady local Smithy demand and tips players off to patrol blade requisitions."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Forty-Two Winters of Iron", "summary": "Hob teaches you how to spot brittle guild iron before buying wholesale." },
+        { "beat": 2, "title": "Ruth's Wedding Hinge", "summary": "He asks you to help fix a rusted keepsake lock he can no longer grip steady." },
+        { "beat": 3, "title": "Listening to the Bell", "summary": "Hob approves the pure bronze tone of Kestra's new bell, finally releasing his guilt." }
+      ]
+    },
+    {
+      "id": "nell-wick",
+      "name": "Nell Wick",
+      "title": "Lantern Apprentice",
+      "gender": "female",
+      "eligibility": "ineligible",
+      "ineligibleReason": "aromantic",
+      "ageBand": "adult",
+      "homeDistrictId": "lower-market",
+      "homeLocationId": "lantern-alley",
+      "visualDesign": "Wide earnest green eyes, freckled cheeks, twin pigtails dusted with wax shavings, oversized patched canvas apron with pockets stuffed full of colored oil-wick papers.",
+      "want": "Craft a wind-proof blue-glass signal lantern that never gutters in cellar damp—making the Vault Steps safe for everyone.",
+      "wound": "Her father never returned from a night lantern inspection along the river wall; she hates dark alleys and keeps three spare candles lit even at noon.",
+      "moralTension": "Can curiosity conquer fear without turning a young apprentice reckless?",
+      "backstory": "Nell runs errands and dips tallow wicks for the shuttered workshop in Lantern-Maker's Alley. Sharp-eyed and delightfully earnest, she notices every subtle change in Bramblewick's flames—when cellar air goes sour, when a damp wind hints at shifting walls, or when dusk travelers linger nervously outside the archway. At twenty-two, she idolizes Tamsin's confidence and Veyl's glowing green lamp, dreaming of the day her own lanterns line every stair into the Sunken Vault.",
+      "economicHook": {
+        "domain": "NIGHT_LIGHTING",
+        "summary": "Improves dusk safety and boosts mercenary confidence and traffic near the Vault Steps."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Three Candles at Noon", "summary": "Nell shares her color-chart of flame warnings for damp dungeon air." },
+        { "beat": 2, "title": "Wax and Blue Glass", "summary": "You help her gather clean glass scraps from Mireille to test a storm-proof wick." },
+        { "beat": 3, "title": "Lights Along the Stair", "summary": "Her finished blue lantern hangs permanently above the Whispering Cellar archway." }
+      ]
+    },
+    {
+      "id": "solenne-vael",
+      "name": "Abbess Solenne Vael",
+      "title": "Warden of the Brass Bell Ossuary",
+      "gender": "female",
+      "eligibility": "ineligible",
+      "ineligibleReason": "sworn_vow_elder",
+      "ageBand": "elder",
+      "homeDistrictId": "high-ward",
+      "homeLocationId": "ashcroft-house",
+      "visualDesign": "Serene deep-amber eyes framed by fine silver lines, tall composed silhouette in slate-blue monastic robes with heavy brass key-chimes at her waist, quiet luminous inkwork.",
+      "want": "Ensure the ancient seal beneath the Sunken Vault stays intact until Bramblewick's leaders value stewardship over extraction.",
+      "wound": "Twenty years ago she swore a vow of nightly silence after commanding the emergency seal that trapped an unauthorized dig team inside the lowest chamber.",
+      "moralTension": "Can a guardian protect a whole town from a forgotten disaster without becoming as secretive as the Guild she distrusts?",
+      "backstory": "Abbess Solenne carries the original iron counterpart key to the Sunken Vault's lowest brass door. Bound by a monastic vow that forbids speaking after Dusk bell, she communicates in deliberate gestures and terse ink slips once evening settles over the High Ward. Though outwardly stern and deeply private, she respects anyone who treats relics as history rather than mere loot—and secretly guides Aurelia's pharmacy reforms from the shadows so the chapel earns back the town's grace through action, not stone walls.",
+      "economicHook": {
+        "domain": "RELIC_STEWARDSHIP",
+        "summary": "Governs high-tier relic legitimacy and awards Guild Prestige for balanced stewardship."
+      },
+      "storyArc": [
+        { "beat": 1, "title": "Notes After Dusk Bell", "summary": "Solenne answers your vault questions solely in crisp ink slips." },
+        { "beat": 2, "title": "The Second Key", "summary": "She reveals why the lowest vault chamber was sealed twenty years ago." },
+        { "beat": 3, "title": "Stewards of the Bell", "summary": "Solenne entrusts Bramblewick's civic elders with the shared key—breaking her silence once to bless the square." }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless 2-day tick verification for Task #5:
 ## - GameState loads all 5 JSON files via DataLoader
-## - Places all 17 NPCs as NpcActor nodes on BramblewickMap ActorsLayer
+## - Places all 25 NPCs as NpcActor nodes on BramblewickMap ActorsLayer
 ## - Spawns passing VisitorActor nodes from economy.json
 ## - Verifies Daylight <-> Dusk schedule swaps across 2 full days (D1 -> D2 -> D3)
 ## - Verifies unlock gates (vault-landing, ashcroft-house) and pending-scene overrides
@@ -84,7 +84,7 @@ func _run_tests() -> void:
 
 	# --- Day 1 Daylight ---
 	var spawned := _sync_actors(map_node, gs, npc_scene, visitor_scene)
-	_assert(spawned["npcs"].size() == 17, "Places all 17 town NPCs")
+	_assert(spawned["npcs"].size() == 25, "Places all 25 town NPCs")
 	_assert(spawned["visitors"].size() >= 1, "Spawns passing visitors from economy.json on Day 1")
 	_assert(gs.get_npc_placement("orin").get("locationId") == "quartermaster-bench", "D1 Daylight: Orin at quartermaster-bench")
 	_assert(gs.get_npc_placement("sera").get("locationId") == "coffee-stall", "D1 Daylight: Sera at coffee-stall")

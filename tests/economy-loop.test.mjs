@@ -29,7 +29,7 @@ const town = loadTown(undefined, { cast });
 const ecoConfig = loadEconomyConfig();
 
 describe('economy config and mutual NPC contribution graph', () => {
-  it('loads data/economy.json covering all 17 town NPCs with mutual links', () => {
+  it('loads data/economy.json covering all 25 town NPCs with mutual links', () => {
     assert.equal(ecoConfig.conditions.length, 5);
     assert.equal(ecoConfig.visitorArchetypes.length, 3);
     assert.equal(ecoConfig.contributions.length, town.npcs.length);

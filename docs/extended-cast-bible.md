@@ -3,16 +3,16 @@
 > **Task:** Create unique and interesting cast of NPC's with explorable stories (`7dc72bb0-ef87-4be3-89bb-326d85ae81e1`)  
 > **Structured Data:** [`data/extended-cast.json`](../data/extended-cast.json)  
 > **Validation Tests:** [`tests/extended-cast.test.mjs`](../tests/extended-cast.test.mjs)  
-> **Compatibility:** Keeps [`data/cast.json`](../data/cast.json) (5 core VS Confidants) and [`data/town.json`](../data/town.json) (10 active town NPCs) intact and untouched.  
+The [town roster](../data/town.json) has 25 scheduled characters, including the five economic Confidants. These 18 have extended arcs. Ida, Vessa, Linn, Auda, Kit, Yusuf and Lev have standalone friendship stories. Run `node scripts/town-stories.mjs` to meet them.
 > **Art Direction:** 90s hand-painted anime aesthetic blending Studio Ghibli environmental warmth with Akira Toriyama-inspired proportions, crisp bold ink linework, large expressive eyes, and cel-shading.
 
 ---
 
 ## Roster Summary
 
-- **6 Single Females** (eligible romanceable Confidants)
-- **6 Single Males** (eligible romanceable Confidants)
-- **6 Ineligible Characters** (married, widowed, sworn-vow elder, and strictly ineligible youths)
+- **6 Single Females** (eligible for romance)
+- **6 Single Males** (eligible for romance)
+- **6 Ineligible Characters** (married, partnered, aromantic, sworn to a vow or underage)
 - **Total:** **18 unique, explorable characters** rooted in Bramblewick's 5 districts.
 
 | Group | ID | Name | Role | Home Venue | Economic Domain |
@@ -30,10 +30,10 @@
 | Single Male | `torin` | **Torin Gale** | Beast-Tamer & Mule-Breaker | `customs-gate` | `FORAGING_AND_FREIGHT` |
 | Single Male | `veyl` | **Veyl Thorne** | Night-Watch Apothecary | `lantern-alley` | `CURIOS_AND_DUSK_DEMAND` |
 | Ineligible (`married`) | `corvus-ashcroft` | **Auditor Corvus Ashcroft** | Guild Audit Clerk | `guild-hall` | `GUILD_OVERSIGHT` |
-| Ineligible (`widowed_keeper_of_memory`) | `marta-kettle` | **Marta Kettle** | Coffee Stall Keeper | `coffee-stall` | `HOSPITALITY_RUMORS` |
+| Ineligible (`partnered`) | `marta-kettle` | **Marta Kettle** | Coffee Stall Keeper | `coffee-stall` | `HOSPITALITY_RUMORS` |
 | Ineligible (`youth`) | `pip-rook` | **Pip Rook** | Watch-House Runner | `customs-gate` | `DISPATCH_COURIERS` |
-| Ineligible (`elder_widower`) | `hob-bellows` | **Hob Bellows** | Retired Tinker | `market-awnings` | `LOCAL_CRAFT` |
-| Ineligible (`youth`) | `nell-wick` | **Nell Wick** | Lantern Apprentice | `lantern-alley` | `NIGHT_LIGHTING` |
+| Ineligible (`married`) | `hob-bellows` | **Hob Bellows** | Retired Tinker | `market-awnings` | `LOCAL_CRAFT` |
+| Ineligible (`aromantic`) | `nell-wick` | **Nell Wick** | Lantern Apprentice | `lantern-alley` | `NIGHT_LIGHTING` |
 | Ineligible (`sworn_vow_elder`) | `solenne-vael` | **Abbess Solenne Vael** | Warden of the Brass Bell Ossuary | `ashcroft-house` | `RELIC_STEWARDSHIP` |
 
 ---
@@ -63,10 +63,10 @@
 ## Ineligible Characters (6)
 
 1. **Auditor Corvus Ashcroft** (`married`) — Corresponds nightly with his magistrate wife in the capital; enforces brutal Day 14 Dusk discipline because unchecked credit once starved his brother's town.
-2. **Marta Kettle** (`widowed_keeper_of_memory`) — Keeps Kettle & Quill neutral ground after losing her husband in the bridge riot; still pours an extra dawn tin cup behind the urn.
+2. **Marta Kettle** (`partnered`) — Keeps Kettle & Quill neutral ground after losing her husband in the bridge riot; still pours an extra dawn tin cup behind the urn.
 3. **Pip Rook** (`youth`) — Tamsin's energetic younger sister and watch-house courier; strictly ineligible, saving copper tips in a cracked teacup to help clear her bond.
-4. **Hob Bellows** (`elder_widower`) — Retired smith of forty-two winters alongside his late wife Ruth; carries quiet guilt over Kestra's lost arm until he helps tune her new bell.
-5. **Nell Wick** (`youth`) — Earnest lantern apprentice who keeps three candles lit at noon and tracks damp cellar air by flame color.
+4. **Hob Bellows** (`married`) — Retired smith of forty-two winters alongside his wife Ruth; carries quiet guilt over Kestra's lost arm until he helps tune her new bell.
+5. **Nell Wick** (`aromantic`) — Earnest lantern apprentice who keeps three candles lit at noon and tracks damp cellar air by flame color.
 6. **Abbess Solenne Vael** (`sworn_vow_elder`) — Keeper of the Sunken Vault's second iron key; bound by nightly silence since sealing an unauthorized dig twenty years ago.
 
 ---

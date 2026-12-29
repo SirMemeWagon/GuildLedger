@@ -13,6 +13,7 @@ const SRC_DIR = join(ROOT, 'data');
 const DST_DIR = join(ROOT, 'godot', 'data');
 
 export const SYNC_FILES = [
+  'extended-cast.json',
   'town.json',
   'cast.json',
   'goods.json',

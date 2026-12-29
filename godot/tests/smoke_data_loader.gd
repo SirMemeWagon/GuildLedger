@@ -5,7 +5,7 @@ extends SceneTree
 const EXPECTED := {
 	"districts": 5,
 	"venues": 12,
-	"npcs": 17,
+	"npcs": 25,
 	"goods": 9,
 	"cast": 5,
 }
