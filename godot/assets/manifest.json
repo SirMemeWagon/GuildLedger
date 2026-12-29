@@ -16,25 +16,25 @@
       "zeroText": true,
       "costRfabTokens": 0,
       "districtMatches": [
-        "guild-square (center plaza)",
-        "vault-steps (north hillside stairs)",
-        "lower-market (west lantern alley & stalls)",
-        "south-toll (south wagon yard & toll gatehouse)",
-        "high-ward (east terraced parlor & manor)"
+        "guild-square (open circular center plaza framed by stalls)",
+        "vault-steps (top-left cliffside bell tower & cellar gate + north Sunken Vault stairs)",
+        "lower-market (west lantern alley & red-roofed Brass Ledger shop)",
+        "south-toll (south wagon yard & customs gatehouse arch)",
+        "high-ward (east terraced reading parlor & manor house)"
       ],
       "venueAnchors": {
-        "player-shop": { "townJson": { "x": 46, "y": 54 }, "artAnchor": { "x": 41, "y": 52 } },
-        "guild-hall": { "townJson": { "x": 56, "y": 44 }, "artAnchor": { "x": 56, "y": 40 } },
-        "coffee-stall": { "townJson": { "x": 52, "y": 58 }, "artAnchor": { "x": 53, "y": 62 } },
-        "lantern-alley": { "townJson": { "x": 20, "y": 50 }, "artAnchor": { "x": 13, "y": 44 } },
-        "market-awnings": { "townJson": { "x": 28, "y": 64 }, "artAnchor": { "x": 24, "y": 64 } },
-        "cellar-gate": { "townJson": { "x": 42, "y": 22 }, "artAnchor": { "x": 41, "y": 21 } },
-        "quartermaster-bench": { "townJson": { "x": 52, "y": 26 }, "artAnchor": { "x": 60, "y": 21 } },
-        "vault-landing": { "townJson": { "x": 50, "y": 10 }, "artAnchor": { "x": 50, "y": 9 } },
-        "wagon-yard": { "townJson": { "x": 48, "y": 82 }, "artAnchor": { "x": 38, "y": 82 } },
-        "customs-gate": { "townJson": { "x": 58, "y": 88 }, "artAnchor": { "x": 59, "y": 82 } },
-        "gilded-quill": { "townJson": { "x": 76, "y": 42 }, "artAnchor": { "x": 78, "y": 49 } },
-        "ashcroft-house": { "townJson": { "x": 86, "y": 30 }, "artAnchor": { "x": 88, "y": 25 } }
+        "player-shop": { "townJson": { "x": 46, "y": 54 }, "artAnchor": { "x": 29, "y": 55 } },
+        "guild-hall": { "townJson": { "x": 56, "y": 44 }, "artAnchor": { "x": 21, "y": 17 } },
+        "coffee-stall": { "townJson": { "x": 52, "y": 58 }, "artAnchor": { "x": 46, "y": 44 } },
+        "lantern-alley": { "townJson": { "x": 20, "y": 50 }, "artAnchor": { "x": 10, "y": 62 } },
+        "market-awnings": { "townJson": { "x": 28, "y": 64 }, "artAnchor": { "x": 38, "y": 67 } },
+        "cellar-gate": { "townJson": { "x": 42, "y": 22 }, "artAnchor": { "x": 21, "y": 32 } },
+        "quartermaster-bench": { "townJson": { "x": 52, "y": 26 }, "artAnchor": { "x": 73, "y": 17 } },
+        "vault-landing": { "townJson": { "x": 50, "y": 10 }, "artAnchor": { "x": 61, "y": 11 } },
+        "wagon-yard": { "townJson": { "x": 48, "y": 82 }, "artAnchor": { "x": 48, "y": 80 } },
+        "customs-gate": { "townJson": { "x": 58, "y": 88 }, "artAnchor": { "x": 50, "y": 91 } },
+        "gilded-quill": { "townJson": { "x": 76, "y": 42 }, "artAnchor": { "x": 88, "y": 51 } },
+        "ashcroft-house": { "townJson": { "x": 86, "y": 30 }, "artAnchor": { "x": 89, "y": 21 } }
       }
     },
     {
