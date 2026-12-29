@@ -112,7 +112,9 @@ export function getFloorAccess(state, tier, { cast = null } = {}) {
   const trackId = state?.shop?.businessTrackId ?? state?.businessTrackId ?? null;
   let effectiveHazardChance = hazardChance;
   let effectiveBonusLootItems = fx.bonusLootItems;
+  let effectiveRareFindDelta = 0;
   let effectiveRareFindChance = 0.15;
+  let effectiveBonusGoodId = tier === 2 ? fx.t2BonusGoodId : fx.t1BonusGoodId;
   if (trackId) {
     const activeTrack = getBusinessTrack(getCachedBusinessTrackCatalog(), trackId);
     const modded = applyTrackModifiers(
@@ -125,7 +127,11 @@ export function getFloorAccess(state, tier, { cast = null } = {}) {
     );
     effectiveHazardChance = modded.delveHazard;
     effectiveBonusLootItems = modded.delveLoot;
+    effectiveRareFindDelta = activeTrack.modifiers.rareFindDelta ?? 0;
     effectiveRareFindChance = modded.rareFindChance;
+    if (effectiveBonusLootItems > 0 && !effectiveBonusGoodId) {
+      effectiveBonusGoodId = tier === 2 ? 'copper-reliquary' : 'herb-tonic';
+    }
   }
 
   return {
@@ -141,8 +147,9 @@ export function getFloorAccess(state, tier, { cast = null } = {}) {
     hazardChanceMult: fx.hazardChanceMult,
     hazardRecoveryRate: fx.hazardRecoveryRate,
     bonusLootItems: effectiveBonusLootItems,
+    rareFindDelta: effectiveRareFindDelta,
     rareFindChance: effectiveRareFindChance,
-    bonusGoodId,
+    bonusGoodId: effectiveBonusGoodId,
     pushGoodId: floor.pushGoodId,
     pushRoom3BonusReliable: fx.pushRoom3BonusReliable,
     hints: fx.hints.filter((h) => !h.tier || h.tier <= tier),
@@ -280,15 +287,23 @@ export function executeDelve(
     !rareLootObtained
   ) {
     if (combatMode === 'bodyguard' && activeBodyguard) {
+      const effectiveRareChance = Math.min(
+        1,
+        Math.max(0, (activeBodyguard.rareBonusChance ?? 0) + (activeAccess.rareFindDelta ?? 0))
+      );
       const wonRare = activeBodyguard.guaranteesRare
         ? true
-        : (typeof rng === 'function' ? rng() < activeBodyguard.rareBonusChance : false);
+        : (typeof rng === 'function' ? rng() < effectiveRareChance : false);
       if (wonRare) {
         lootIds.push(floor.pushGoodId);
         rareLootObtained = true;
       }
     } else if (combatMode === 'fight') {
-      const wonRare = typeof rng === 'function' ? rng() < 0.35 : !hazardTriggered;
+      const effectiveRareChance = Math.min(
+        1,
+        Math.max(0, 0.35 + (activeAccess.rareFindDelta ?? 0))
+      );
+      const wonRare = typeof rng === 'function' ? rng() < effectiveRareChance : !hazardTriggered;
       if (wonRare) {
         lootIds.push(floor.pushGoodId);
         rareLootObtained = true;

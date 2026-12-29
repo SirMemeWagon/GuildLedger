@@ -1,7 +1,7 @@
 // Day, phase, action-budget, and Audit calendar state machine for Guild Ledger.
 // Uses plain JSON-serializable state synchronized with src/shop/counter.mjs.
 
-import { createShopState } from '../shop/counter.mjs';
+import { applyDailyBusinessTrackUpkeep, createShopState, resolveActiveBusinessTrack } from '../shop/counter.mjs';
 import { assertPositiveInt } from '../shop/money.mjs';
 import { getBondRank, resolveAudit } from './audit.mjs';
 import {
@@ -448,6 +448,20 @@ export function advanceToNextDay(
     );
   }
 
+  if (state.shop && state.shop.businessTrackId && Array.isArray(state.shop.ledger)) {
+    const upkeep = applyDailyBusinessTrackUpkeep(state.shop);
+    if (upkeep.chargedCents > 0) {
+      calendar.events.push({
+        type: 'BUSINESS_TRACK_UPKEEP',
+        cycle: calendar.cycle,
+        day: calendar.day,
+        trackId: upkeep.trackId,
+        chargedCents: upkeep.chargedCents,
+        shortfallCents: upkeep.shortfallCents,
+      });
+    }
+  }
+
   calendar.day += 1;
   applyDawnState(state, { recordEvent: true });
   if (autoBeginAction) {
@@ -522,7 +536,10 @@ export function startNextCycle(state, { trendCalendar = null, autoBeginAction = 
 export function getCounterCustomerCount(state) {
   const seraRank = getBondRank(state.trust.sera, state.calendar.config.trustThresholds);
   const base = state.calendar.countersToday === 0 ? 3 : 2;
-  return base + (seraRank >= 3 ? 1 : 0);
+  const withSera = base + (seraRank >= 3 ? 1 : 0);
+  const activeTrack = state.shop ? resolveActiveBusinessTrack(state.shop) : null;
+  const visitorBonus = activeTrack ? (activeTrack.modifiers.visitorBonus ?? 0) : 0;
+  return Math.max(1, withSera + visitorBonus);
 }
 
 /**

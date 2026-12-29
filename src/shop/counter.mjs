@@ -274,8 +274,13 @@ export function setPrice(state, catalog, goodId, priceCents) {
 export function setPriceFromMultiplier(state, catalog, goodId, multiplier, context = {}) {
   const good = getGood(catalog, goodId);
   const useMarketValue = context.useMarketValue ?? true;
+  const activeTrack = resolveActiveBusinessTrack(state, context);
   const referenceCents = useMarketValue
-    ? computeMarketValueCents(good, { trend: context.trend ?? state.trend, seraRank: context.seraRank ?? state.bonds?.sera ?? 0 })
+    ? computeMarketValueCents(good, {
+        trend: context.trend ?? state.trend,
+        seraRank: context.seraRank ?? state.bonds?.sera ?? 0,
+        track: activeTrack,
+      })
     : good.baseCents;
   const priceCents = applyMultiplierCents(referenceCents, multiplier);
   return setPrice(state, catalog, goodId, priceCents);
@@ -396,7 +401,8 @@ export function serveBasket(state, catalog, basket, context = {}) {
     const lineTotalCents = item.grossLineCents - item.discountCents;
     const lineCogsCents = consumeStockAndComputeCogs(state, item.good.id, item.sellQty);
     const lineProfitCents = lineTotalCents - lineCogsCents;
-    const marketValueCents = computeMarketValueCents(item.good, { trend, seraRank });
+    const activeTrack = resolveActiveBusinessTrack(state, context);
+    const marketValueCents = computeMarketValueCents(item.good, { trend, seraRank, track: activeTrack });
 
     const goldBeforeCents = state.goldCents;
     state.goldCents += lineTotalCents;

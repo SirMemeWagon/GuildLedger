@@ -3,7 +3,7 @@
 // shop, dungeon, calendar, and audit values cleanly synchronized.
 
 import { getGood } from '../shop/catalog.mjs';
-import { addLootStock } from '../shop/counter.mjs';
+import { addLootStock, resolveActiveBusinessTrack } from '../shop/counter.mjs';
 import { assertNonNegativeInt } from '../shop/money.mjs';
 import { getBondRank } from '../sim/audit.mjs';
 import { consumeAction } from '../sim/calendar.mjs';
@@ -370,7 +370,12 @@ export function addTrust(state, cast, npcId, amount, { source = 'event' } = {}) 
 
   const trustBefore = state.trust[npcId] ?? 0;
   const rankBefore = getBondRank(trustBefore, thresholds);
-  const trustAfter = trustBefore + amount;
+  const activeTrack = state?.shop ? resolveActiveBusinessTrack(state.shop) : null;
+  const bondGainMult = activeTrack ? (activeTrack.modifiers.bondGainMult ?? 1.0) : 1.0;
+  const effectiveAmount = amount > 0 && bondGainMult !== 1.0
+    ? Math.max(1, Math.round(amount * bondGainMult))
+    : amount;
+  const trustAfter = trustBefore + effectiveAmount;
   const rankAfter = getBondRank(trustAfter, thresholds);
 
   state.trust[npcId] = trustAfter;

@@ -15,11 +15,15 @@ import { loadGoodsCatalog, getGood } from '../src/shop/catalog.mjs';
 import {
   createShopState,
   buyStock,
+  serveBasket,
   applyDailyBusinessTrackUpkeep,
   getAccountingSummary,
 } from '../src/shop/counter.mjs';
 import { computeMarketValueCents, evaluateDemand } from '../src/shop/demand.mjs';
-import { getFloorAccess } from '../src/dungeon/delve.mjs';
+import { getFloorAccess, executeDelve } from '../src/dungeon/delve.mjs';
+import { createSimulationState, endDay, getCounterCustomerCount } from '../src/sim/calendar.mjs';
+import { loadCast } from '../src/bonds/catalog.mjs';
+import { addTrust } from '../src/bonds/track.mjs';
 
 const readJson = (rel) => JSON.parse(readFileSync(new URL('../' + rel, import.meta.url), 'utf8'));
 
@@ -311,5 +315,78 @@ describe('business track modifier application and atomic switching', () => {
     assert.ok(smithFloor.hazardChance < baseFloor.hazardChance);
     assert.ok(miningFloor.hazardChance > baseFloor.hazardChance);
     assert.equal(miningFloor.bonusLootItems, baseFloor.bonusLootItems + 1);
+  });
+
+  it('applies daily upkeep on endDay, visitorBonus, mining loot at Orin R0, rareFindDelta, jeweller bondGainMult, and serveBasket valuation', () => {
+    const businessCatalog = loadBusinessTracks();
+    const goodsCatalog = loadGoodsCatalog();
+    const castCatalog = loadCast();
+
+    // 1. Daily upkeep charged once on endDay() with reconciled ledger entries.
+    const smithSim = createSimulationState({ catalog: goodsCatalog, startingGoldCents: 30000 });
+    smithSim.shop = switchBusinessTrack(smithSim.shop, 'smithing', businessCatalog).state;
+    endDay(smithSim);
+    assert.equal(smithSim.calendar.day, 2);
+    assert.equal(smithSim.shop.goldCents, 27800);
+    assert.equal(getAccountingSummary(smithSim.shop, goodsCatalog).reconciled, true);
+
+    const enchantSim = createSimulationState({ catalog: goodsCatalog, startingGoldCents: 30000 });
+    enchantSim.shop = switchBusinessTrack(enchantSim.shop, 'enchanting', businessCatalog).state;
+    endDay(enchantSim);
+    assert.equal(enchantSim.calendar.day, 2);
+    assert.equal(enchantSim.shop.goldCents, 27400);
+    assert.equal(getAccountingSummary(enchantSim.shop, goodsCatalog).reconciled, true);
+
+    // 2. visitorBonus reflected in getCounterCustomerCount.
+    const makeSimWithTrack = (trackId) => {
+      const sim = createSimulationState({ catalog: goodsCatalog, startingGoldCents: 30000 });
+      if (trackId) sim.shop = switchBusinessTrack(sim.shop, trackId, businessCatalog).state;
+      return sim;
+    };
+    assert.equal(getCounterCustomerCount(makeSimWithTrack(null)), 3);
+    assert.equal(getCounterCustomerCount(makeSimWithTrack('smithing')), 3);
+    assert.equal(getCounterCustomerCount(makeSimWithTrack('tailoring')), 5);
+    assert.equal(getCounterCustomerCount(makeSimWithTrack('mining')), 2);
+    assert.equal(getCounterCustomerCount(makeSimWithTrack('jeweller')), 2);
+
+    // 3. Mining gets +1 bonus loot at Tier 1 hazard:false Orin R0 independently of Orin R2.
+    const baseDelve = executeDelve(makeSimWithTrack(null), goodsCatalog, 1, { hazard: false });
+    const miningDelve = executeDelve(makeSimWithTrack('mining'), goodsCatalog, 1, { hazard: false });
+    assert.equal(baseDelve.lootGoodIds.length, 3);
+    assert.equal(miningDelve.lootGoodIds.length, 4);
+
+    // 4. Enchanting rareFindDelta (+0.15) lifts Tier 2 fight rare roll (0.35 -> 0.50).
+    const rollAt40 = () => 0.4;
+    const baseRareSim = makeSimWithTrack(null);
+    baseRareSim.calendar.day = 4;
+    const baseRare = executeDelve(baseRareSim, goodsCatalog, 2, {
+      combatMode: 'fight',
+      hazard: false,
+      rng: rollAt40,
+      cast: castCatalog,
+    });
+    const enchantRareSim = makeSimWithTrack('enchanting');
+    enchantRareSim.calendar.day = 4;
+    const enchantRare = executeDelve(enchantRareSim, goodsCatalog, 2, {
+      combatMode: 'fight',
+      hazard: false,
+      rng: rollAt40,
+      cast: castCatalog,
+    });
+    assert.equal(baseRare.rareLootObtained, false);
+    assert.equal(enchantRare.rareLootObtained, true);
+    // 5. Jeweller bondGainMult (1.15x) boosts trust awards.
+    const jewelSim = makeSimWithTrack('jeweller');
+    const trustRes = addTrust(jewelSim, castCatalog, 'orin', 20);
+    assert.equal(trustRes.trustAfter - trustRes.trustBefore, 23);
+
+    // 6. serveBasket records track-adjusted marketValueCents (smithing iron-dagger: 10030c).
+    const saleSim = makeSimWithTrack('smithing');
+    saleSim.shop.stock['iron-dagger'] = 1;
+    serveBasket(saleSim.shop, goodsCatalog, [{ goodId: 'iron-dagger', qty: 1, unitPriceCents: 10000 }]);
+    const saleEntry = saleSim.shop.ledger.at(-1);
+    assert.equal(saleEntry.type, 'SALE');
+    assert.equal(saleEntry.marketValueCents, 10030);
+    assert.equal(getAccountingSummary(saleSim.shop, goodsCatalog).reconciled, true);
   });
 });
