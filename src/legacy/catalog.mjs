@@ -97,6 +97,17 @@ export function validateLegacyConfig(raw) {
     }
   }
 
+  if (!lifeStages.some((s) => s.canInherit && s.minAge >= cal.minHeirAge)) {
+    throw new Error(
+      `lifeStages must include at least one eligible adult stage with canInherit=true and minAge >= ${cal.minHeirAge}`
+    );
+  }
+  if (!lifeStages.some((s) => s.romanceEligible && s.minAge >= cal.minRomanceAge)) {
+    throw new Error(
+      `lifeStages must include at least one eligible adult stage with romanceEligible=true and minAge >= ${cal.minRomanceAge}`
+    );
+  }
+
   const traitsById = new Map();
   const traits = [];
   for (const t of raw.traits || []) {
@@ -142,18 +153,14 @@ export function loadLegacyConfig(filePath = DEFAULT_LEGACY_PATH) {
 }
 
 export function getLifeStage(config, ageYears) {
-  if (typeof ageYears !== 'number' || Number.isNaN(ageYears) || ageYears < 0) {
-    throw new RangeError(`ageYears must be a non-negative number, got ${ageYears}`);
+  if (typeof ageYears !== 'number' || !Number.isFinite(ageYears) || ageYears < 0) {
+    throw new RangeError(`ageYears must be a finite non-negative number, got ${ageYears}`);
   }
   const whole = Math.floor(ageYears);
   for (const stage of config.lifeStages) {
     if (whole >= stage.minAge && whole <= stage.maxAge) {
       return stage;
     }
-  }
-  const last = config.lifeStages[config.lifeStages.length - 1];
-  if (last && whole > last.maxAge) {
-    return last;
   }
   throw new RangeError(`No life stage matches age ${whole}`);
 }

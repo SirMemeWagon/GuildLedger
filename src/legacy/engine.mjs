@@ -101,6 +101,23 @@ export function advanceLegacyCycles(state, config, deltaCycles = 1) {
     throw new RangeError('deltaCycles must be a non-negative integer');
   }
   const cpy = config.calendar.cyclesPerYear;
+  const maxAge = config.lifeStages[config.lifeStages.length - 1].maxAge;
+
+  // Pre-validate every person's final age against the catalog ceiling before mutating state
+  // so an age-limit error can never partially advance the household.
+  const keeperFinalAge = ageFromCycles(state.activeShopkeeper.ageCycles + deltaCycles, cpy);
+  getLifeStage(config, keeperFinalAge);
+  if (keeperFinalAge > maxAge) {
+    throw new RangeError(`Age ${keeperFinalAge} exceeds maximum configured life stage age ${maxAge}`);
+  }
+  for (const child of state.children) {
+    const childFinalAge = ageFromCycles(child.ageCycles + deltaCycles, cpy);
+    getLifeStage(config, childFinalAge);
+    if (childFinalAge > maxAge) {
+      throw new RangeError(`Age ${childFinalAge} exceeds maximum configured life stage age ${maxAge}`);
+    }
+  }
+
   const events = [];
 
   // Step one cycle at a time so batch and single-cycle advances emit identical milestones at exact cycles.

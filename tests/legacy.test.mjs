@@ -100,6 +100,29 @@ describe('legacy config and Godot parity', () => {
         ),
       /No life stage matches age 17/
     );
+    assert.throws(() => getLifeStage(config, 121), /No life stage matches age 121/);
+    assert.throws(() => getLifeStage(config, Infinity), /finite non-negative number/);
+    assert.throws(() => getLifeStage(config, Number.NaN), /finite non-negative number/);
+    assert.throws(
+      () =>
+        validateLegacyConfig({
+          ...raw,
+          lifeStages: raw.lifeStages.filter((s) => s.id !== 'adult'),
+        }),
+      /eligible adult stage/
+    );
+  });
+
+  it('rejects advances past maxAge atomically without partially mutating the household', () => {
+    const state = createLegacyState(config, { founderName: 'Rowan Ledger', founderAge: 118 });
+    addChild(state, config, { id: 'kid', name: 'Mira Ledger' });
+    const snapshot = JSON.stringify(state);
+    // 3 years * 4 cycles = 12 cycles -> founder reaches 121 (> 120 maxAge)
+    assert.throws(
+      () => advanceLegacyCycles(state, config, 3 * config.calendar.cyclesPerYear),
+      /No life stage matches age 121/
+    );
+    assert.equal(JSON.stringify(state), snapshot);
   });
 
   it('prevents siblings from succeeding each other into generation 3 and preserves state on rejection', () => {
