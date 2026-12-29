@@ -112,7 +112,7 @@ func _run_tests() -> void:
 	# 4. WHOLESALE buy updates bound HUD gold label & keeps ledger reconciled
 	var gold_before_buy: int = int(gs.gold_cents)
 	var stock_before_buy: int = int(gs.get_stock_qty("herb-tonic"))
-	var buy_res: Dictionary = gs.perform_venue_action("market-awnings", "WHOLESALE", {"good_id": "herb-tonic", "qty": 1})
+	var buy_res: Dictionary = gs.perform_venue_action("player-shop", "WHOLESALE", {"good_id": "herb-tonic", "qty": 1})
 	_assert(bool(buy_res.get("ok", false)), "WHOLESALE buy succeeds")
 	_assert(int(gs.gold_cents) < gold_before_buy, "WHOLESALE buy deducts gold")
 	_assert(int(gs.get_stock_qty("herb-tonic")) == stock_before_buy + 1, "WHOLESALE buy increments herb-tonic stock")
@@ -156,9 +156,9 @@ func _run_tests() -> void:
 	_assert(int(gs.day) == 14 and str(gs.slot) == "Dusk" and steps_to_audit < MAX_ADVANCES, "Bounded advance loop reached Day 14 Dusk (%d steps)" % steps_to_audit)
 	_assert(events["audits"].size() == 1, "audit_due signal fired once on Day 14 Dusk (got %d)" % events["audits"].size())
 
-	# main.gd auto-resolves on audit_due; if still pending, resolve explicitly.
-	var audit_res: Dictionary = main_inst.get_last_action_result() if bool(gs.audit_resolved_this_cycle) else gs.evaluate_audit()
-	_assert(bool(gs.audit_resolved_this_cycle), "Day 14 Audit marked resolved")
+	# main.gd must auto-resolve on audit_due; do NOT fall back to calling evaluate_audit() manually.
+	var audit_res: Dictionary = main_inst.get_last_action_result()
+	_assert(bool(gs.audit_resolved_this_cycle), "Day 14 Audit marked resolved automatically by main.gd")
 	_assert(not bool(gs.audit_pending), "audit_pending cleared after Audit resolution")
 	_assert(str(audit_res.get("grade", "")) == "FAIL", "Low-sales run receives FAIL grade (got '%s')" % str(audit_res.get("grade", "")))
 	_assert(bool(gs.game_over), "game_over set after FAIL Audit")
