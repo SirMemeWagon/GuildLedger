@@ -89,6 +89,23 @@ theme_override_colors/font_color = Color(0.72, 0.2, 0.16, 1)
 autowrap_mode = 3
 text = "Locked reason."
 
+[node name="Contract" type="VBoxContainer" parent="Root/Panel/Margin/VBox"]
+visible = false
+layout_mode = 2
+
+[node name="Choice" type="OptionButton" parent="Root/Panel/Margin/VBox/Contract"]
+layout_mode = 2
+fit_to_longest_item = false
+
+[node name="Terms" type="Label" parent="Root/Panel/Margin/VBox/Contract"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.27, 0.19, 0.1, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="Confirm" type="Button" parent="Root/Panel/Margin/VBox/Contract"]
+layout_mode = 2
+
 [node name="ActionsBox" type="VBoxContainer" parent="Root/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 6

@@ -3,6 +3,7 @@ extends Node
 ## from res://data/ (synced via scripts/sync-godot-data.mjs).
 
 const DATA_FILES := {
+	"lore": "res://data/lore-snippets.json",
 	"town": "res://data/town.json",
 	"cast": "res://data/cast.json",
 	"goods": "res://data/goods.json",
@@ -12,6 +13,7 @@ const DATA_FILES := {
 	"bodyguards": "res://data/bodyguards.json",
 }
 
+var lore: Dictionary = {}
 var town: Dictionary = {}
 var cast_data: Dictionary = {}
 var goods_data: Dictionary = {}
@@ -38,6 +40,7 @@ func _ready() -> void:
 
 func load_all() -> Dictionary:
 	load_errors = PackedStringArray()
+	lore = _load_json(DATA_FILES["lore"])
 	town = _load_json(DATA_FILES["town"])
 	cast_data = _load_json(DATA_FILES["cast"])
 	goods_data = _load_json(DATA_FILES["goods"])
@@ -107,6 +110,31 @@ func _index_all() -> void:
 	for bg in bodyguards_data.get("bodyguards", []):
 		if typeof(bg) == TYPE_DICTIONARY and bg.has("id"):
 			bodyguards_by_id[str(bg["id"])] = bg
+
+
+func district_line(district_id: String, period: String, day: int) -> String:
+	var lines: Array = lore.get("districtAmbience", {}).get(district_id, {}).get(period, [])
+	return "" if lines.is_empty() else str(lines[posmod(day - 1, lines.size())])
+
+
+func board_rumor(day: int, trend: Dictionary, audit_day: bool, local_talk := false) -> String:
+	var stories: Array[String] = []
+	var category := str(trend.get("category", "none"))
+	# The supply glut applies town-wide even though its trend category is "none".
+	if float(trend.get("mult", 1.0)) < 1.0:
+		category = "all"
+	for rumor in lore.get("noticeBoardRumors", []):
+		var line := str(rumor.get("text", ""))
+		match rumor.get("tag"):
+			"audit":
+				if audit_day and not local_talk:
+					return line
+			"market-trend":
+				if not local_talk and not audit_day and rumor.get("category") == category:
+					return line
+			_:
+				stories.append(line)
+	return "" if stories.is_empty() else stories[posmod(day - 1, stories.size())]
 
 
 func get_district(district_id: String) -> Dictionary:

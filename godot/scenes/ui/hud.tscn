@@ -93,6 +93,19 @@ theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 13
 text = "Trend: Calm Opening"
 
+[node name="Dispatch" type="Label" parent="Root"]
+layout_mode = 1
+anchor_right = 0.72
+offset_left = 18.0
+offset_top = 81.0
+offset_bottom = 151.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.09, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
 [node name="WarningLabel" type="Label" parent="Root"]
 visible = false
 layout_mode = 1

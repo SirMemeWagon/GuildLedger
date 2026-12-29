@@ -206,7 +206,12 @@ func _ensure_feedback_ui() -> void:
 
 	_feedback_panel = PanelContainer.new()
 	_feedback_panel.name = "ActionFeedbackPanel"
-	_feedback_panel.position = Vector2(24, 900)
+	_feedback_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_feedback_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_feedback_panel.offset_left = 24
+	_feedback_panel.offset_right = 644
+	_feedback_panel.offset_top = -124
+	_feedback_panel.offset_bottom = -28
 	_feedback_panel.custom_minimum_size = Vector2(620, 96)
 	_feedback_panel.visible = false
 	_feedback_layer.add_child(_feedback_panel)

@@ -247,6 +247,12 @@ func get_npc_placement(npc_id: String) -> Dictionary:
 	return {}
 
 
+func _board_line(local_talk := false) -> String:
+	if _loader == null or not _loader.has_method("board_rumor"):
+		return ""
+	return _loader.call("board_rumor", day, current_trend, day == CYCLE_DAYS, local_talk)
+
+
 func get_hud_snapshot() -> Dictionary:
 	return {
 		"cycle": cycle,
@@ -267,6 +273,8 @@ func get_hud_snapshot() -> Dictionary:
 		"audit_target_text": format_whole_gold(audit_gross_target_cents),
 		"audit_due_text": format_whole_gold(get_due_audit_cents()),
 		"trend": current_trend.duplicate(true),
+		"board_line": _board_line(),
+		"dawn_line": _loader.call("district_line", "guild-square", "Dawn", day) if slot == "Daylight" and _loader != null and _loader.has_method("district_line") else "",
 		"warning": get_deadline_warning(),
 		"prosperity": prosperity,
 		"condition_id": condition_id,
@@ -874,7 +882,8 @@ func read_notice_board() -> Dictionary:
 		"current_trend": current_trend.duplicate(true),
 		"next_trend": next_trend,
 		"title": "Market Trend Board",
-		"message": "Today: %s. Tomorrow: %s. Town mood: %s (%d)." % [
+		"message": "%s\nToday: %s. Tomorrow: %s. Town mood: %s (%d)." % [
+			_board_line(),
 			str(current_trend.get("label", "Calm")),
 			str(next_trend.get("label", "Unknown")),
 			avg_mood_label,
@@ -895,7 +904,7 @@ func gather_rumors(venue_id: String = "") -> Dictionary:
 		"action": "RUMOR",
 		"venue_id": venue_id,
 		"title": "Bramblewick Rumors",
-		"message": hint,
+		"message": (_board_line(true) + "\n" + hint).strip_edges(),
 	})
 
 

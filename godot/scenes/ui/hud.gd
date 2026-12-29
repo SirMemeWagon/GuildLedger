@@ -67,6 +67,12 @@ func apply_snapshot(snap: Dictionary) -> void:
 	if trend_label != null:
 		var trend: Dictionary = snap.get("trend", {})
 		trend_label.text = "Trend: %s" % str(trend.get("label", "Calm Opening"))
+	var dispatch := PackedStringArray()
+	if not str(snap.get("dawn_line", "")).is_empty():
+		dispatch.append("Dawn · %s" % snap.dawn_line)
+	if not str(snap.get("board_line", "")).is_empty():
+		dispatch.append("Notice Board · %s" % snap.board_line)
+	$Root/Dispatch.text = "\n".join(dispatch)
 	if warning_label != null:
 		var warn: Dictionary = snap.get("warning", {})
 		warning_label.visible = not warn.is_empty()

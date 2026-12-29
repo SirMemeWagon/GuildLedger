@@ -17,6 +17,22 @@ const ACTION_LABELS := {
 	"CONSIGNMENT": "Caravan Consignment",
 }
 
+const TERMS := {
+	"smithing": "Fine blades fetch more. Curios fetch less.",
+	"tailoring": "Stock costs less, but buyers bid low.",
+	"enchanting": "Curios fetch more. The Vault grows wilder.",
+	"mining": "Buy stock for less. Mind the loose stone below.",
+	"jeweller": "Curios command a premium. So do supplies.",
+	"copper-escort": "A steady spear for one delve. Fewer mishaps.",
+	"shieldbearer": "One delve under iron guard. A reliquary assured.",
+	"vault-veteran": "Our safest guide. One delve, one reliquary.",
+}
+
+@onready var contract: VBoxContainer = $Root/Panel/Margin/VBox/Contract
+@onready var choice: OptionButton = contract.get_node("Choice")
+@onready var terms: Label = contract.get_node("Terms")
+@onready var confirm: Button = contract.get_node("Confirm")
+
 var current_venue_id: String = ""
 var current_venue: Dictionary = {}
 var current_unlocked: bool = true
@@ -34,6 +50,13 @@ var _action_buttons: Dictionary = {}
 
 
 func _ready() -> void:
+	if not choice.item_selected.is_connected(_preview_choice):
+		choice.item_selected.connect(_preview_choice)
+	if not confirm.pressed.is_connected(_sign_contract):
+		confirm.pressed.connect(_sign_contract)
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and not gs.state_changed.is_connected(_refresh_copy):
+		gs.state_changed.connect(_refresh_copy)
 	if close_button != null and not close_button.pressed.is_connected(hide_panel):
 		close_button.pressed.connect(hide_panel)
 	if panel != null:
@@ -71,6 +94,66 @@ func show_venue(venue_data: Dictionary, is_unlocked: bool = true, lock_reason: S
 
 	if panel != null:
 		panel.visible = true
+	_refresh_copy()
+
+
+func _refresh_copy() -> void:
+	var loader := get_node_or_null("/root/DataLoader")
+	var gs := get_node_or_null("/root/GameState")
+	if not is_panel_visible() or loader == null or gs == null:
+		return
+	var district := str(current_venue.get("districtId", ""))
+	var line: String = loader.district_line(district, gs.slot, gs.day)
+	# Keep the local dawn report available after the shops open.
+	district_label.tooltip_text = loader.district_line(district, "Dawn", gs.day)
+	district_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	description_label.text = (str(current_venue.get("description", "")) + "\n" + line).strip_edges()
+	var shop := current_venue_id == "player-shop"
+	contract.visible = current_unlocked and not gs.game_over and (shop or "DELVE" in current_venue.get("actions", []))
+	if not contract.visible:
+		return
+	var entries: Dictionary = loader.tracks_by_id if shop else loader.bodyguards_by_id
+	var active: String = gs.active_track_id if shop else gs.hired_bodyguard_id
+	choice.clear()
+	for id in entries:
+		choice.add_item(entries[id].name)
+		choice.set_item_metadata(choice.item_count - 1, id)
+		if id == active:
+			choice.select(choice.item_count - 1)
+	choice.disabled = not shop and not active.is_empty()
+	if choice.item_count > 0:
+		_preview_choice(choice.selected)
+	else:
+		contract.hide()
+
+
+func _preview_choice(index: int) -> void:
+	var gs := get_node("/root/GameState")
+	var loader := get_node("/root/DataLoader")
+	var id: String = choice.get_item_metadata(index)
+	terms.text = TERMS.get(id, "")
+	if current_venue_id == "player-shop":
+		var fee: int = loader.get_business_track(id).switchCostCents
+		confirm.disabled = id == gs.active_track_id
+		confirm.text = "Your trade" if confirm.disabled else "Change trade for %s" % gs.format_gold_cents(fee)
+	else:
+		var fee: int = loader.get_bodyguard(id).feeCents
+		confirm.disabled = not gs.hired_bodyguard_id.is_empty()
+		confirm.text = "Hired for next delve" if confirm.disabled else "Hire for %s" % gs.format_gold_cents(fee)
+
+
+func _sign_contract() -> void:
+	if not current_unlocked or not contract.is_visible_in_tree() or confirm.disabled:
+		return
+	var gs := get_node("/root/GameState")
+	var id: String = choice.get_item_metadata(choice.selected)
+	var result: Dictionary
+	if current_venue_id == "player-shop":
+		result = gs.set_business_track(id, true)
+	else:
+		result = gs.hire_bodyguard(id)
+	if not result.ok:
+		terms.text = result.message
 
 
 func hide_panel() -> void:
