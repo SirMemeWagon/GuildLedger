@@ -472,7 +472,12 @@ export function serveBasket(state, catalog, basket, context = {}) {
     const lineCogsCents = consumeStockAndComputeCogs(state, item.good.id, item.sellQty);
     const lineProfitCents = lineTotalCents - lineCogsCents;
     const activeTrack = resolveActiveBusinessTrack(state, context);
-    const marketValueCents = computeMarketValueCents(item.good, { trend, seraRank, track: activeTrack });
+    const marketValueCents = computeMarketValueCents(item.good, {
+      trend,
+      seraRank,
+      track: activeTrack,
+      magic: magicModifiers,
+    });
 
     const goldBeforeCents = state.goldCents;
     state.goldCents += lineTotalCents;
@@ -670,6 +675,8 @@ export function serveCustomer(state, catalog, customer, context = {}) {
     customerId: customer.id ?? null,
     trend,
     seraRank,
+    track: activeTrack,
+    magic: magicModifiers,
     note: context.note || `Sale to ${customer.name || customer.id || 'Customer'}`,
   });
 

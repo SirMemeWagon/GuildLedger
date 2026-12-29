@@ -11,7 +11,13 @@ import {
   resetDailyShopMagic,
   runCounterShift,
 } from '../src/shop/counter.mjs';
-import { createSimulationState, consumeAction, ACTION_TYPES, LOCKED_SPEC_PRESET } from '../src/sim/index.mjs';
+import {
+  ACTION_TYPES,
+  LOCKED_SPEC_PRESET,
+  consumeAction,
+  createSimulationState,
+  getCounterCustomerCount,
+} from '../src/sim/index.mjs';
 import {
   aggregateCharmModifiers,
   castShopCharm,
@@ -171,5 +177,64 @@ describe('drift risk, deterministic casting, and modifier aggregation', () => {
     assert.equal(sim.calendar.day, 2);
     assert.equal(sim.shop.magic.castsToday, 0);
     assert.equal(sim.shop.magic.activeCharms.length, 0);
+  });
+
+  it('applies wax-bloom-seal visitorDelta in getCounterCustomerCount and resets after Dawn', () => {
+    const catalog = loadGoodsCatalog();
+    const sim = createSimulationState({ catalog, ...LOCKED_SPEC_PRESET });
+
+    assert.equal(getCounterCustomerCount(sim), 3);
+
+    const cast = castCharmInShop(sim.shop, 'wax-bloom-seal', {
+      magicConfig: config,
+      rng: () => 0.9,
+    });
+    assert.equal(cast.outcome, 'steady');
+    assert.equal(sim.shop.magic.activeModifiers.visitorDelta, 1);
+    assert.equal(getCounterCustomerCount(sim), 4);
+
+    consumeAction(sim, { type: ACTION_TYPES.REST }); // Daylight -> Dusk (same day)
+    assert.equal(getCounterCustomerCount(sim), 4);
+
+    consumeAction(sim, { type: ACTION_TYPES.REST }); // Dusk -> Day 2 Dawn (resets!)
+    assert.equal(sim.calendar.day, 2);
+    assert.equal(sim.shop.magic.activeModifiers.visitorDelta, 0);
+    assert.equal(getCounterCustomerCount(sim), 3);
+  });
+
+  it('records magic-adjusted SALE.marketValueCents matching customer decisions while reconciling cash', () => {
+    const catalog = loadGoodsCatalog();
+    const buyer = {
+      id: 'buyer-scale',
+      name: 'Ben',
+      budgetCents: 50000,
+      items: [{ goodId: 'herb-tonic', qty: 1, unitPriceCents: 6000, roll: 0.05 }],
+    };
+
+    // Steady scale-whisper: +0.02 valuationBonus -> 5500 * 1.02 = 5610c
+    const steadyShop = createShopState({ catalog, startingStock: { 'herb-tonic': 1 } });
+    const startGoldSteady = steadyShop.goldCents;
+    castCharmInShop(steadyShop, 'scale-whisper', { magicConfig: config, rng: () => 0.9 });
+    const steadyShift = runCounterShift(steadyShop, catalog, [buyer]);
+    const steadyDecision = steadyShift.results[0].decisions[0];
+    const steadySale = steadyShop.ledger.find((e) => e.type === 'SALE');
+    assert.equal(steadyDecision.marketValueCents, 5610);
+    assert.equal(steadySale.marketValueCents, 5610);
+    assert.equal(steadySale.totalCents, 6000);
+    assert.equal(steadyShop.goldCents, startGoldSteady + 6000);
+
+    // Quirk scale-whisper (chattering-scales): +0.02 - 0.03 = -0.01 valuationBonus -> 5500 * 0.99 = 5445c
+    const quirkShop = createShopState({ catalog, startingStock: { 'herb-tonic': 1 } });
+    const startGoldQuirk = quirkShop.goldCents;
+    let i = 0;
+    const seq = [0.01, 0.0];
+    castCharmInShop(quirkShop, 'scale-whisper', { magicConfig: config, rng: () => seq[i++] });
+    const quirkShift = runCounterShift(quirkShop, catalog, [buyer]);
+    const quirkDecision = quirkShift.results[0].decisions[0];
+    const quirkSale = quirkShop.ledger.find((e) => e.type === 'SALE');
+    assert.equal(quirkDecision.marketValueCents, 5445);
+    assert.equal(quirkSale.marketValueCents, 5445);
+    assert.equal(quirkSale.totalCents, 6000);
+    assert.equal(quirkShop.goldCents, startGoldQuirk + 6000);
   });
 });

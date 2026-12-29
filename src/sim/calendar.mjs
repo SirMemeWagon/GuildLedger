@@ -554,7 +554,8 @@ export function getCounterCustomerCount(state) {
   const withSera = base + (seraRank >= 3 ? 1 : 0);
   const activeTrack = state.shop ? resolveActiveBusinessTrack(state.shop) : null;
   const visitorBonus = activeTrack ? (activeTrack.modifiers.visitorBonus ?? 0) : 0;
-  return Math.max(1, withSera + visitorBonus);
+  const magicVisitorDelta = state.shop?.magic?.activeModifiers?.visitorDelta ?? 0;
+  return Math.max(1, withSera + visitorBonus + magicVisitorDelta);
 }
 
 /**
