@@ -24,10 +24,21 @@ export function effectiveTrendMultiplier(good, trend) {
  * Compute fair market value in exact integer cents for a good given current trend and Sera bond rank.
  * Sera R2+ grants a +10% valuation/reputation boost.
  */
-export function computeMarketValueCents(good, { trend = null, seraRank = 0 } = {}) {
+export function computeMarketValueCents(good, { trend = null, seraRank = 0, track = null } = {}) {
   const trendMult = effectiveTrendMultiplier(good, trend);
   const seraMult = seraRank >= 2 ? 1.1 : 1.0;
-  return applyMultiplierCents(applyMultiplierCents(good.baseCents, trendMult), seraMult);
+  let trackMult = 1.0;
+  if (track && typeof track === 'object' && track.modifiers) {
+    const m = track.modifiers;
+    const catMult =
+      m.categoryValuationMult && Object.hasOwn(m.categoryValuationMult, good.category)
+        ? m.categoryValuationMult[good.category]
+        : 1.0;
+    trackMult = (m.valuationMult ?? 1.0) * catMult;
+  }
+  const withTrend = applyMultiplierCents(good.baseCents, trendMult);
+  const withSera = applyMultiplierCents(withTrend, seraMult);
+  return trackMult === 1.0 ? withSera : applyMultiplierCents(withSera, trackMult);
 }
 
 /**
@@ -80,9 +91,9 @@ function classifyVerdict(priceRatio, maxPriceRatio) {
 /**
  * Evaluate customer demand for a good at a specific shelf price (in cents).
  */
-export function evaluateDemand(good, priceCents, { trend = null, seraRank = 0, customer = null } = {}) {
+export function evaluateDemand(good, priceCents, { trend = null, seraRank = 0, customer = null, track = null } = {}) {
   assertPositiveInt(priceCents, 'priceCents');
-  const marketValueCents = computeMarketValueCents(good, { trend, seraRank });
+  const marketValueCents = computeMarketValueCents(good, { trend, seraRank, track });
 
   const tolerance = customer?.priceTolerance ?? 1.0;
   const favoriteBonus =
@@ -97,10 +108,24 @@ export function evaluateDemand(good, priceCents, { trend = null, seraRank = 0, c
   if (rawPriceRatio > effectiveMaxPriceRatio) {
     acceptProbability = 0;
   } else {
-    acceptProbability = curveAcceptance(adjustedPriceRatio, good.demand);
+    const demandCfg =
+      track && track.modifiers && track.modifiers.priceElasticityDelta
+        ? {
+            ...good.demand,
+            elasticity: Math.max(0.1, (good.demand.elasticity ?? 1.2) + track.modifiers.priceElasticityDelta),
+          }
+        : good.demand;
+    acceptProbability = curveAcceptance(adjustedPriceRatio, demandCfg);
     // Sera R2+ steadies customer patience on marked-up prices (+10% accept, capped at maxAccept).
     if (seraRank >= 2 && rawPriceRatio > 1.05 && acceptProbability > 0) {
       acceptProbability = clamp(acceptProbability + 0.1, good.demand.minAccept, good.demand.maxAccept);
+    }
+    if (track && track.modifiers && track.modifiers.acceptProbDelta && acceptProbability > 0) {
+      acceptProbability = clamp(
+        acceptProbability + track.modifiers.acceptProbDelta,
+        good.demand.minAccept,
+        good.demand.maxAccept
+      );
     }
   }
 
@@ -133,10 +158,10 @@ export function decideCustomerPurchase(
   priceCents,
   desiredQty,
   customer = {},
-  { trend = null, seraRank = 0, roll } = {}
+  { trend = null, seraRank = 0, roll, track = null } = {}
 ) {
   assertPositiveInt(desiredQty, 'desiredQty');
-  const evaluation = evaluateDemand(good, priceCents, { trend, seraRank, customer });
+  const evaluation = evaluateDemand(good, priceCents, { trend, seraRank, customer, track });
 
   const favoriteBonus =
     customer?.favoriteCategory && customer.favoriteCategory === good.category

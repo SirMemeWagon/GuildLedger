@@ -11,8 +11,15 @@ import {
   switchBusinessTrack,
   compareBusinessTracks,
 } from '../src/business/index.mjs';
-import { loadGoodsCatalog } from '../src/shop/catalog.mjs';
-import { createShopState, buyStock, getAccountingSummary } from '../src/shop/counter.mjs';
+import { loadGoodsCatalog, getGood } from '../src/shop/catalog.mjs';
+import {
+  createShopState,
+  buyStock,
+  applyDailyBusinessTrackUpkeep,
+  getAccountingSummary,
+} from '../src/shop/counter.mjs';
+import { computeMarketValueCents, evaluateDemand } from '../src/shop/demand.mjs';
+import { getFloorAccess } from '../src/dungeon/delve.mjs';
 
 const readJson = (rel) => JSON.parse(readFileSync(new URL('../' + rel, import.meta.url), 'utf8'));
 
@@ -216,5 +223,93 @@ describe('business track modifier application and atomic switching', () => {
     assert.equal(jewellerCost, 4950);
     assert.ok(jewellerCost > baseCost);
     assert.equal(getAccountingSummary(jewellerShop, goodsCatalog).reconciled, true);
+  });
+
+  it('preserves lower item wholesaleRatio at Bram R1+ before applying track delta (herb-tonic 0.60 regression)', () => {
+    const businessCatalog = loadBusinessTracks();
+    const baseGoods = loadGoodsCatalog();
+    const customCatalog = {
+      ...baseGoods,
+      goods: baseGoods.goods.map((g) =>
+        g.id === 'herb-tonic' ? { ...g, wholesaleRatio: 0.6 } : g
+      ),
+      goodsById: new Map(
+        Array.from(baseGoods.goodsById.entries()).map(([k, v]) =>
+          k === 'herb-tonic' ? [k, { ...v, wholesaleRatio: 0.6 }] : [k, v]
+        )
+      ),
+    };
+
+    const runBuy = (trackId, context = {}) => {
+      let shop = createShopState({ catalog: customCatalog, startingGoldCents: 30000, bonds: { orin: 0, sera: 0, bram: 1 } });
+      if (trackId) {
+        shop = switchBusinessTrack(shop, trackId, businessCatalog).state;
+      }
+      buyStock(shop, customCatalog, 'herb-tonic', 1, context);
+      assert.equal(getAccountingSummary(shop, customCatalog).reconciled, true);
+      return 30000 - shop.goldCents;
+    };
+
+    assert.equal(runBuy(null), 3300); // 5500 * min(0.60, 0.72)
+    assert.equal(runBuy('smithing'), 3300); // 5500 * (0.60 + 0.00)
+    assert.equal(runBuy('mining'), 2750); // 5500 * (0.60 - 0.10)
+    assert.equal(runBuy('mining', { wholesaleRatio: 0.8 }), 4400); // explicit override preserved
+  });
+
+  it('wires valuation, acceptance, daily upkeep, and delve hazard/loot perks into gameplay', () => {
+    const businessCatalog = loadBusinessTracks();
+    const goodsCatalog = loadGoodsCatalog();
+    const ironDagger = getGood(goodsCatalog, 'iron-dagger');
+    const copperReliquary = getGood(goodsCatalog, 'copper-reliquary');
+    const herbTonic = getGood(goodsCatalog, 'herb-tonic');
+
+    const smithTrack = getBusinessTrack(businessCatalog, 'smithing');
+    const tailorTrack = getBusinessTrack(businessCatalog, 'tailoring');
+    const enchantTrack = getBusinessTrack(businessCatalog, 'enchanting');
+    const jewelTrack = getBusinessTrack(businessCatalog, 'jeweller');
+
+    // Valuation perks and drawbacks
+    const baseSmithyVal = computeMarketValueCents(ironDagger);
+    assert.ok(computeMarketValueCents(ironDagger, { track: smithTrack }) > baseSmithyVal);
+    assert.ok(computeMarketValueCents(copperReliquary, { track: smithTrack }) < computeMarketValueCents(copperReliquary));
+    assert.ok(computeMarketValueCents(copperReliquary, { track: jewelTrack }) > computeMarketValueCents(copperReliquary, { track: enchantTrack }));
+
+    // Acceptance probability modifiers:
+    // At fair pricing (0.95x), tailoring's +8% acceptance perk lifts probability above baseline
+    // while enchanting's -7% superstitious-buyer drawback lowers it.
+    const fairPrice = Math.round(herbTonic.baseCents * 0.95);
+    const baseFair = evaluateDemand(herbTonic, fairPrice);
+    const tailorFair = evaluateDemand(herbTonic, fairPrice, { track: tailorTrack });
+    const enchantFair = evaluateDemand(herbTonic, fairPrice, { track: enchantTrack });
+    assert.ok(tailorFair.acceptProbability > baseFair.acceptProbability);
+    assert.ok(enchantFair.acceptProbability < baseFair.acceptProbability);
+
+    // At marked-up pricing (1.15x), tailoring's lower valuation + +0.20 elasticity drawback punishes markups.
+    const markupPrice = Math.round(herbTonic.baseCents * 1.15);
+    const baseMarkup = evaluateDemand(herbTonic, markupPrice);
+    const tailorMarkup = evaluateDemand(herbTonic, markupPrice, { track: tailorTrack });
+    assert.ok(tailorMarkup.acceptProbability < baseMarkup.acceptProbability);
+
+    // Daily upkeep charges reconciled ledger entries
+    const smithShop = switchBusinessTrack(
+      createShopState({ catalog: goodsCatalog, startingGoldCents: 30000 }),
+      'smithing',
+      businessCatalog,
+    ).state;
+    const upkeep = applyDailyBusinessTrackUpkeep(smithShop);
+    assert.equal(upkeep.upkeepDueCents, 2200);
+    assert.equal(upkeep.chargedCents, 2200);
+    assert.equal(upkeep.shortfallCents, 0);
+    assert.equal(upkeep.ledgerEntry.type, 'BUSINESS_TRACK_UPKEEP');
+    assert.equal(smithShop.goldCents, 27800);
+    assert.equal(getAccountingSummary(smithShop, goodsCatalog).reconciled, true);
+
+    // Delve hazard and bonus loot modifiers
+    const baseFloor = getFloorAccess({ shop: { goldCents: 30000, bonds: { orin: 0 } }, calendar: { day: 1, cycle: 1, dungeonHints: [] } }, 1);
+    const smithFloor = getFloorAccess({ shop: { goldCents: 30000, bonds: { orin: 0 }, businessTrackId: 'smithing' }, calendar: { day: 1, cycle: 1, dungeonHints: [] } }, 1);
+    const miningFloor = getFloorAccess({ shop: { goldCents: 30000, bonds: { orin: 0 }, businessTrackId: 'mining' }, calendar: { day: 1, cycle: 1, dungeonHints: [] } }, 1);
+    assert.ok(smithFloor.hazardChance < baseFloor.hazardChance);
+    assert.ok(miningFloor.hazardChance > baseFloor.hazardChance);
+    assert.equal(miningFloor.bonusLootItems, baseFloor.bonusLootItems + 1);
   });
 });

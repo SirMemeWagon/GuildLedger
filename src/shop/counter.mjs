@@ -12,6 +12,14 @@ function getCachedBusinessTrackCatalog() {
   }
   return _cachedBusinessTrackCatalog;
 }
+
+export function resolveActiveBusinessTrack(state, context = {}) {
+  if (context.track) return context.track;
+  const trackId = context.businessTrackId ?? state?.businessTrackId ?? null;
+  if (!trackId) return null;
+  const trackCatalog = context.businessTracks ?? getCachedBusinessTrackCatalog();
+  return getBusinessTrack(trackCatalog, trackId);
+}
 import { computeMarketValueCents, decideCustomerPurchase } from './demand.mjs';
 import {
   applyMultiplierCents,
@@ -154,17 +162,19 @@ export function buyStock(state, catalog, goodId, qty, context = {}) {
 
   const bramRank = context.bramRank ?? state.bonds?.bram ?? 0;
   let effectiveWholesaleRatio = context.wholesaleRatio;
-  if (effectiveWholesaleRatio === undefined && state.businessTrackId) {
-    const trackCatalog = context.businessTracks ?? getCachedBusinessTrackCatalog();
-    const activeTrack = getBusinessTrack(trackCatalog, state.businessTrackId);
-    const baseRatio =
-      bramRank >= 1
-        ? catalog.bramR1WholesaleRatio
-        : (good.wholesaleRatio ?? catalog.defaultWholesaleRatio);
-    effectiveWholesaleRatio = applyTrackModifiers(
-      { wholesaleRatio: baseRatio, category: good.category },
-      activeTrack
-    ).wholesaleRatio;
+  if (effectiveWholesaleRatio === undefined) {
+    const activeTrack = resolveActiveBusinessTrack(state, context);
+    if (activeTrack) {
+      const itemRatio = good.wholesaleRatio ?? catalog.defaultWholesaleRatio;
+      const baseRatio =
+        bramRank >= 1
+          ? Math.min(itemRatio, catalog.bramR1WholesaleRatio)
+          : itemRatio;
+      effectiveWholesaleRatio = applyTrackModifiers(
+        { wholesaleRatio: baseRatio, category: good.category },
+        activeTrack
+      ).wholesaleRatio;
+    }
   }
   const unitCostCents = computeWholesaleUnitCents(good, catalog, {
     wholesaleRatio: effectiveWholesaleRatio,
@@ -323,6 +333,7 @@ export function serveBasket(state, catalog, basket, context = {}) {
   const allowPartial = context.allowPartial ?? false;
   const trend = context.trend ?? state.trend;
   const seraRank = context.seraRank ?? state.bonds?.sera ?? 0;
+  const activeTrack = resolveActiveBusinessTrack(state, context);
 
   // Validate total requested quantities per good upfront for atomicity.
   const plannedQtyByGood = new Map();
@@ -476,6 +487,7 @@ export function serveCustomer(state, catalog, customer, context = {}) {
 
   const trend = context.trend ?? state.trend;
   const seraRank = context.seraRank ?? state.bonds?.sera ?? 0;
+  const activeTrack = resolveActiveBusinessTrack(state, context);
   let remainingBudget =
     customer.budgetCents !== undefined ? assertNonNegativeInt(customer.budgetCents, 'customer.budgetCents') : Infinity;
 
@@ -511,6 +523,7 @@ export function serveCustomer(state, catalog, customer, context = {}) {
       trend,
       seraRank,
       roll,
+      track: activeTrack,
     });
 
     if (!decision.buys) {
@@ -672,6 +685,54 @@ export function getLedgerBalanceCents(state) {
     balance += assertCents(entry.totalCents, `ledger[${entry.id}].totalCents`);
   }
   return balance;
+}
+
+/**
+ * Charge daily operating upkeep for the active business track and record a
+ * reconciled BUSINESS_TRACK_UPKEEP ledger entry.
+ */
+export function applyDailyBusinessTrackUpkeep(state, context = {}) {
+  const activeTrack = resolveActiveBusinessTrack(state, context);
+  const upkeepDueCents = activeTrack ? (activeTrack.modifiers.upkeepPerDayCents ?? 0) : 0;
+  if (upkeepDueCents <= 0) {
+    return {
+      trackId: activeTrack ? activeTrack.id : null,
+      upkeepDueCents: 0,
+      chargedCents: 0,
+      shortfallCents: 0,
+      ledgerEntry: null,
+    };
+  }
+
+  const chargedCents = Math.min(state.goldCents, upkeepDueCents);
+  const shortfallCents = upkeepDueCents - chargedCents;
+  let ledgerEntry = null;
+
+  if (chargedCents > 0) {
+    const goldBeforeCents = state.goldCents;
+    state.goldCents -= chargedCents;
+    ledgerEntry = appendLedgerEntry(state, {
+      type: 'BUSINESS_TRACK_UPKEEP',
+      goodId: null,
+      qty: 0,
+      unitPriceCents: 0,
+      totalCents: -chargedCents,
+      cogsCents: 0,
+      profitCents: 0,
+      goldBeforeCents,
+      goldAfterCents: state.goldCents,
+      customerId: 'guild-upkeep',
+      note: `Daily business track upkeep: ${activeTrack.name}${shortfallCents > 0 ? ` (shortfall ${shortfallCents}c)` : ''}`,
+    });
+  }
+
+  return {
+    trackId: activeTrack.id,
+    upkeepDueCents,
+    chargedCents,
+    shortfallCents,
+    ledgerEntry,
+  };
 }
 
 /**

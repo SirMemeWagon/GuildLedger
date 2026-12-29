@@ -2,7 +2,16 @@
 // Consumes Confidant bond effects from src/bonds/ (and falls back cleanly to shop.bonds).
 
 import { computeBondEffects } from '../bonds/track.mjs';
+import { applyTrackModifiers, getBusinessTrack, loadBusinessTracks } from '../business/catalog.mjs';
 import { getGood } from '../shop/catalog.mjs';
+
+let _cachedBusinessTrackCatalog = null;
+function getCachedBusinessTrackCatalog() {
+  if (!_cachedBusinessTrackCatalog) {
+    _cachedBusinessTrackCatalog = loadBusinessTracks();
+  }
+  return _cachedBusinessTrackCatalog;
+}
 import { addLootStock } from '../shop/counter.mjs';
 import { consumeAction } from '../sim/calendar.mjs';
 import { ACTION_TYPES, SIM_CONFIG } from '../sim/config.mjs';
@@ -100,6 +109,25 @@ export function getFloorAccess(state, tier, { cast = null } = {}) {
   const bonusGoodId = tier === 2 ? fx.t2BonusGoodId : fx.t1BonusGoodId;
   const emergencyScavenge = tier === 1 && (state?.shop?.goldCents ?? 0) < feeCents;
 
+  const trackId = state?.shop?.businessTrackId ?? state?.businessTrackId ?? null;
+  let effectiveHazardChance = hazardChance;
+  let effectiveBonusLootItems = fx.bonusLootItems;
+  let effectiveRareFindChance = 0.15;
+  if (trackId) {
+    const activeTrack = getBusinessTrack(getCachedBusinessTrackCatalog(), trackId);
+    const modded = applyTrackModifiers(
+      {
+        delveHazard: hazardChance,
+        delveLoot: fx.bonusLootItems,
+        rareFindChance: 0.15,
+      },
+      activeTrack
+    );
+    effectiveHazardChance = modded.delveHazard;
+    effectiveBonusLootItems = modded.delveLoot;
+    effectiveRareFindChance = modded.rareFindChance;
+  }
+
   return {
     tier: floor.tier,
     id: floor.id,
@@ -109,10 +137,11 @@ export function getFloorAccess(state, tier, { cast = null } = {}) {
     feeCents: emergencyScavenge ? 0 : feeCents,
     discountCents,
     emergencyScavenge,
-    hazardChance,
+    hazardChance: effectiveHazardChance,
     hazardChanceMult: fx.hazardChanceMult,
     hazardRecoveryRate: fx.hazardRecoveryRate,
-    bonusLootItems: fx.bonusLootItems,
+    bonusLootItems: effectiveBonusLootItems,
+    rareFindChance: effectiveRareFindChance,
     bonusGoodId,
     pushGoodId: floor.pushGoodId,
     pushRoom3BonusReliable: fx.pushRoom3BonusReliable,
