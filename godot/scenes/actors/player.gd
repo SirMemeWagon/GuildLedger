@@ -95,6 +95,74 @@ func set_venues(venue_list: Array) -> void:
 	_update_proximity()
 
 
+func sync_venues_from_map(map_node: Node, unlocked_overrides: Dictionary = {}) -> void:
+	if map_node == null:
+		return
+	if "map_size" in map_node:
+		var msize: Vector2 = map_node.map_size
+		set_map_bounds(Rect2(Vector2.ZERO, msize))
+	var town_dict: Dictionary = map_node.town_data if "town_data" in map_node else {}
+	var raw_locations: Array = town_dict.get("locations", [])
+	var prepared: Array[Dictionary] = []
+	for loc in raw_locations:
+		if typeof(loc) != TYPE_DICTIONARY:
+			continue
+		var id := str(loc.get("id", ""))
+		if id.is_empty():
+			continue
+		var pos: Vector2 = map_node.get_venue_position(id) if map_node.has_method("get_venue_position") else town_coord_to_world(loc.get("map", {}), map_bounds)
+		var unlock_rule = loc.get("unlock", null)
+		var is_unlocked := unlock_rule == null
+		var lock_reason := ""
+		var marker: Node = map_node.get_venue_node(id) if map_node.has_method("get_venue_node") else null
+		if marker != null and "is_locked" in marker:
+			is_unlocked = not bool(marker.is_locked)
+			lock_reason = str(marker.lock_reason) if "lock_reason" in marker else ""
+		if unlocked_overrides.has(id):
+			var ov = unlocked_overrides[id]
+			if typeof(ov) == TYPE_DICTIONARY:
+				is_unlocked = not bool(ov.get("locked", false))
+				lock_reason = str(ov.get("reason", lock_reason))
+			else:
+				is_unlocked = bool(ov)
+		if not is_unlocked and lock_reason.is_empty() and typeof(unlock_rule) == TYPE_DICTIONARY:
+			lock_reason = _format_unlock_reason(unlock_rule)
+		prepared.append({
+			"id": id,
+			"name": str(loc.get("name", id)),
+			"districtId": str(loc.get("districtId", "")),
+			"kind": str(loc.get("kind", "")),
+			"description": str(loc.get("description", "")),
+			"actions": loc.get("actions", []),
+			"position": pos,
+			"unlocked": is_unlocked,
+			"lock_reason": lock_reason,
+		})
+	set_venues(prepared)
+
+
+func update_venue_unlock_states(states: Dictionary) -> void:
+	for i in range(_venues.size()):
+		var v: Dictionary = _venues[i]
+		var id := str(v.get("id", ""))
+		if not states.has(id):
+			continue
+		var entry = states[id]
+		if typeof(entry) == TYPE_DICTIONARY:
+			v["unlocked"] = not bool(entry.get("locked", false))
+			v["lock_reason"] = str(entry.get("reason", ""))
+		else:
+			v["unlocked"] = bool(entry)
+			if v["unlocked"]:
+				v["lock_reason"] = ""
+		_venues[i] = v
+		_venues_by_id[id] = v
+
+
+func get_venue_data(venue_id: String) -> Dictionary:
+	return _venues_by_id.get(venue_id, {}).duplicate(true)
+
+
 func load_venues_from_loader(loader: Node, unlocked_overrides: Dictionary = {}) -> void:
 	if loader == null:
 		return

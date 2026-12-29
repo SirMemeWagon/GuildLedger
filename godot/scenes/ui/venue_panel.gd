@@ -50,7 +50,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func show_venue(venue_data: Dictionary, is_unlocked: bool = true, lock_reason: String = "") -> void:
 	current_venue = venue_data.duplicate(true)
 	current_venue_id = str(venue_data.get("id", ""))
-	current_unlocked = bool(venue_data.get("unlocked", is_unlocked)) if venue_data.has("unlocked") and is_unlocked else is_unlocked
+	current_unlocked = is_unlocked
 	current_lock_reason = lock_reason if not lock_reason.is_empty() else str(venue_data.get("lock_reason", ""))
 
 	if title_label != null:
