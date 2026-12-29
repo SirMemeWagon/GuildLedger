@@ -176,13 +176,13 @@
       "kind": "resident",
       "sector": "guild-oversight",
       "moodDomain": "civic",
-      "baseCirculationCents": 500,
+      "baseCirculationCents": 300,
       "perRankCirculationCents": 0,
       "baseProsperityDelta": 0,
       "perRankProsperityDelta": 0,
       "visitorDraw": {},
       "perRankVisitorDraw": {},
-      "linkedNpcIds": ["bram", "pip-rook"],
+      "linkedNpcIds": ["bram", "pip-rook", "linn", "auda"],
       "summary": "Posts Guild notices and enforces audits; steady coin calms council foreclosure pressure."
     },
     {
@@ -190,13 +190,13 @@
       "kind": "resident",
       "sector": "hospitality-rumors",
       "moodDomain": "merchant",
-      "baseCirculationCents": 500,
+      "baseCirculationCents": 300,
       "perRankCirculationCents": 0,
       "baseProsperityDelta": 1,
       "perRankProsperityDelta": 0,
       "visitorDraw": { "caravan-merchant": 0.3, "relic-collector": 0.2 },
       "perRankVisitorDraw": {},
-      "linkedNpcIds": ["sera", "bram"],
+      "linkedNpcIds": ["sera", "bram", "ida", "yusuf"],
       "summary": "Hosts buyers and clerks at Kettle & Quill, turning rumor into repeat counter trade."
     },
     {
@@ -204,13 +204,13 @@
       "kind": "resident",
       "sector": "dispatch-couriers",
       "moodDomain": "merchant",
-      "baseCirculationCents": 300,
+      "baseCirculationCents": 200,
       "perRankCirculationCents": 0,
       "baseProsperityDelta": 0,
       "perRankProsperityDelta": 0,
       "visitorDraw": { "caravan-merchant": 0.3, "guild-mercenary": 0.2 },
       "perRankVisitorDraw": {},
-      "linkedNpcIds": ["tamsin", "doran", "corvus-ashcroft"],
+      "linkedNpcIds": ["tamsin", "doran", "corvus-ashcroft", "lev"],
       "summary": "Carries price bills between South Toll and Guild Hall, speeding outside arrivals."
     },
     {
@@ -218,13 +218,13 @@
       "kind": "resident",
       "sector": "local-craft",
       "moodDomain": "adventurer",
-      "baseCirculationCents": 400,
+      "baseCirculationCents": 300,
       "perRankCirculationCents": 0,
       "baseProsperityDelta": 0,
       "perRankProsperityDelta": 0,
       "visitorDraw": { "guild-mercenary": 0.2 },
       "perRankVisitorDraw": {},
-      "linkedNpcIds": ["orin", "doran"],
+      "linkedNpcIds": ["orin", "doran", "vessa"],
       "summary": "Maintains local hardware demand and steers patrol smithy trade down the square."
     },
     {
@@ -232,14 +232,134 @@
       "kind": "resident",
       "sector": "night-lighting",
       "moodDomain": "adventurer",
-      "baseCirculationCents": 350,
+      "baseCirculationCents": 250,
       "perRankCirculationCents": 0,
       "baseProsperityDelta": 1,
       "perRankProsperityDelta": 0,
       "visitorDraw": { "guild-mercenary": 0.3 },
       "perRankVisitorDraw": {},
-      "linkedNpcIds": ["tamsin", "orin"],
+      "linkedNpcIds": ["tamsin", "orin", "kit"],
       "summary": "Keeps dusk lanterns lit from Lantern Row to the Vault Steps, boosting safe dusk traffic."
+    },
+    {
+      "npcId": "ida",
+      "kind": "resident",
+      "sector": "flowers",
+      "moodDomain": "merchant",
+      "baseCirculationCents": 100,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "marta-kettle",
+        "yusuf"
+      ],
+      "summary": "Grows memorial flowers and supplies edible petals for the coffee stall."
+    },
+    {
+      "npcId": "vessa",
+      "kind": "resident",
+      "sector": "river-salvage",
+      "moodDomain": "adventurer",
+      "baseCirculationCents": 100,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "hob-bellows",
+        "lev"
+      ],
+      "summary": "Recovers lost hardware for Hob and sounds channels for Lev."
+    },
+    {
+      "npcId": "linn",
+      "kind": "resident",
+      "sector": "translation",
+      "moodDomain": "civic",
+      "baseCirculationCents": 100,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "corvus-ashcroft",
+        "auda"
+      ],
+      "summary": "Interprets toll appeals and reads wage claims at the hall."
+    },
+    {
+      "npcId": "auda",
+      "kind": "resident",
+      "sector": "timekeeping",
+      "moodDomain": "civic",
+      "baseCirculationCents": 100,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "corvus-ashcroft",
+        "linn"
+      ],
+      "summary": "Repairs the court clocks and commissions kitchen timers."
+    },
+    {
+      "npcId": "kit",
+      "kind": "resident",
+      "sector": "street-theatre",
+      "moodDomain": "merchant",
+      "baseCirculationCents": 100,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "nell-wick",
+        "yusuf"
+      ],
+      "summary": "Rents lanterns from Nell for evening puppet shows."
+    },
+    {
+      "npcId": "yusuf",
+      "kind": "resident",
+      "sector": "bread",
+      "moodDomain": "merchant",
+      "baseCirculationCents": 100,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "marta-kettle",
+        "kit",
+        "ida"
+      ],
+      "summary": "Delivers hot rolls to the stall and saves oven heat for late arrivals."
+    },
+    {
+      "npcId": "lev",
+      "kind": "resident",
+      "sector": "navigation",
+      "moodDomain": "adventurer",
+      "baseCirculationCents": 100,
+      "perRankCirculationCents": 0,
+      "baseProsperityDelta": 0,
+      "perRankProsperityDelta": 0,
+      "visitorDraw": {},
+      "perRankVisitorDraw": {},
+      "linkedNpcIds": [
+        "pip-rook",
+        "vessa"
+      ],
+      "summary": "Charts mail crossings and marks safe diving channels."
     }
   ]
 }

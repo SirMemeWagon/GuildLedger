@@ -2,7 +2,7 @@ extends Node
 ## Authoritative Godot runtime state for Guild Ledger:
 ## - Day 1-14 calendar & Daylight/Dusk cycle
 ## - Gold, trust, bond ranks, pending scenes, and venue unlock gates
-## - All 10 NPC schedules with pending-scene venue overrides
+## - All town NPC schedules with pending-scene venue overrides
 ## - Living economy condition, moods, and passing visitors from economy.json
 
 signal state_changed()

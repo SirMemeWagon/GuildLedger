@@ -29,7 +29,7 @@ const town = loadTown(undefined, { cast });
 const ecoConfig = loadEconomyConfig();
 
 describe('economy config and mutual NPC contribution graph', () => {
-  it('loads data/economy.json covering all 10 town NPCs with mutual links', () => {
+  it('loads data/economy.json covering all 17 town NPCs with mutual links', () => {
     assert.equal(ecoConfig.conditions.length, 5);
     assert.equal(ecoConfig.visitorArchetypes.length, 3);
     assert.equal(ecoConfig.contributions.length, town.npcs.length);
@@ -172,4 +172,14 @@ describe('living economy correlation: prosperity, moods, visitors, and cash flow
     assert.equal(reloaded.economy.activeVisitors.length, state.economy.activeVisitors.length);
     assert.equal(reloaded.economy.treasuryCents, state.economy.treasuryCents);
   });
+});
+
+it('keeps daily base circulation at 58g and trade links reciprocal', () => {
+  assert.equal(ecoConfig.contributions.reduce((sum, c) => sum + c.baseCirculationCents, 0), 5800);
+  for (const c of ecoConfig.contributions) {
+    for (const other of c.linkedNpcIds) {
+      assert.ok(ecoConfig.contributionsByNpc.get(other).linkedNpcIds.includes(c.npcId),
+        `Missing trade link from ${other} to ${c.npcId}`);
+    }
+  }
 });

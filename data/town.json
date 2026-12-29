@@ -205,7 +205,26 @@
         "orin-scene-01": "cellar-gate",
         "orin-scene-02": "quartermaster-bench"
       },
-      "idleLine": "Check your oil tin before checking the ledger—wet stone eats both."
+      "idleLine": "Check your oil tin before checking the ledger—wet stone eats both.",
+      "age": 43,
+      "gender": "man",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "The weight of a name",
+        "opening": "Orin balances a bronze shaving against a boot nail. “You can tell who carried a plate by which corner wears away.”",
+        "backstory": "“I taught the patrol to rub the corners for luck. On the last descent I gave my place to Ed because his daughter needed the hazard pay. After the collapse I let her believe her father had won the place in a draw. She brings me a nail from his kit every birthday. When we find that third plate, she’ll know whose name was scraped off.”",
+        "choices": [
+          {
+            "ask": "What will you tell her?",
+            "reply": "“That I wanted a night in a dry bed. I can manage the rest once I’ve said that.” He puts the nail in an envelope and writes his own address on the back."
+          },
+          {
+            "ask": "Who carried the first two?",
+            "reply": "“Bee and Old Linnet. They made a dreadful pair on the fiddle.” He taps out a lopsided reel. For the first time you hear how fast a patrol used to walk."
+          }
+        ]
+      }
     },
     {
       "id": "tamsin",
@@ -222,7 +241,26 @@
         "tamsin-scene-01": "lantern-alley",
         "tamsin-scene-02": "vault-landing"
       },
-      "idleLine": "Double chalk tick means solid flagstone. Single tick means run."
+      "idleLine": "Double chalk tick means solid flagstone. Single tick means run.",
+      "age": 26,
+      "gender": "woman",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "The yellow room",
+        "opening": "Tamsin chalks a square on the alley wall. “Would you call that big enough for a bed?”",
+        "backstory": "“Pip and I slept head to foot behind a laundry boiler. On quiet nights we drew the house we’d buy. Yellow room for her, roof garden for me. I’ve put down a deposit on a place just like it for when I buy her free. Yesterday I found a map of the coast in her boots. Every Warden post with a mail boat circled in red.”",
+        "choices": [
+          {
+            "ask": "Has she seen the room?",
+            "reply": "“I wanted to hand her a key and watch her face.” Tamsin wipes out one wall with her sleeve. “I suppose I wanted to pick the face, too.”"
+          },
+          {
+            "ask": "What would you grow?",
+            "reply": "“Peas. You can hear them split on a hot day.” She draws a crooked trellis. “Funny. That’s the first bit of the house I’ve drawn in years that’s mine.”"
+          }
+        ]
+      }
     },
     {
       "id": "sera",
@@ -239,7 +277,26 @@
         "sera-scene-01": "coffee-stall",
         "sera-scene-02": "coffee-stall"
       },
-      "idleLine": "Buy before the notice board dries; sell before the bell cools."
+      "idleLine": "Buy before the notice board dries; sell before the bell cools.",
+      "age": 30,
+      "gender": "woman",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "A penny on the scale",
+        "opening": "Sera slips a penny under one foot of her scales. “Mother called that levelling the street.”",
+        "backstory": "“Every winter she charged the hill houses a penny extra per pound. Every spring she paid the ferry for the children going to school. I was one. When she died, the Syndicate sent me two books. One lists what we owe. The other lists every child who ever crossed. They’ll cancel half the debt if I give them current addresses.”",
+        "choices": [
+          {
+            "ask": "Why keep the second book?",
+            "reply": "“There’s a thumbprint next to each name. See the little whirl in mine?” She lays her thumb beside it. “Some days I need evidence I was ever that small.”"
+          },
+          {
+            "ask": "Could the hill houses help?",
+            "reply": "“One of those children owns a hill house now. I’ll ask him to pay for tomorrow’s ferry. He can decide what his own name is worth.”"
+          }
+        ]
+      }
     },
     {
       "id": "doran",
@@ -255,7 +312,26 @@
       "sceneOverrides": {
         "doran-scene-01": "wagon-yard"
       },
-      "idleLine": "Mules eat whether the toll-master likes it or not."
+      "idleLine": "Mules eat whether the toll-master likes it or not.",
+      "age": 51,
+      "gender": "man",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "The fourth harness",
+        "opening": "Doran oils four harnesses. Three mules watch with obvious professional interest.",
+        "backstory": "“My husband Ben walked the passes with a harness round his own waist. Said he ought to know what the beasts felt. After he died I kept dragging his share up north, even the brass telescope he never learned to focus. Last week Daisy lay down at the first bend. I called her lazy. She looked so much like him I sat right down beside her.”",
+        "choices": [
+          {
+            "ask": "What did you leave behind?",
+            "reply": "“The telescope. Schoolhouse has it now. Got a letter saying they’ve found a valley on the moon. Ben would have asked what the toll was.”"
+          },
+          {
+            "ask": "Would you take someone along?",
+            "reply": "“If they’re willing to walk slowly. And if they can stand hearing about Ben.” He holds out the reins. “Try the short way round the yard.”"
+          }
+        ]
+      }
     },
     {
       "id": "bram",
@@ -272,7 +348,26 @@
         "bram-scene-01": "gilded-quill",
         "bram-scene-02": "ashcroft-house"
       },
-      "idleLine": "Keep the tea warm and the ink black; Corvus despises both."
+      "idleLine": "Keep the tea warm and the ink black; Corvus despises both.",
+      "age": 38,
+      "gender": "man",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "The little landlord",
+        "opening": "Bram unfolds a paper model of the Lower Market. Each roof lifts on a tiny silk hinge.",
+        "backstory": "“At nine I won a silver cup for this. Cousin Corvus did the sums and I made the houses. We saved three streets’ worth of space by taking out the yards. Father had our plan engraved. I saw a copy in the warehouse proposal yesterday, down to the lane I named after my dog. I’d never seen washing hung out until I was seventeen.”",
+        "choices": [
+          {
+            "ask": "Where would the washing go?",
+            "reply": "“Over the beds, apparently. Marta took me upstairs and showed me the mildew.” He cuts the ribbon off his cup and strings a line between two roofs."
+          },
+          {
+            "ask": "Will you claim the design?",
+            "reply": "“At the hearing. I had hoped to arrive as a benefactor.” He turns the model over. Two childish signatures, one in ink and one in glue."
+          }
+        ]
+      }
     },
     {
       "id": "corvus-ashcroft",
@@ -285,7 +380,26 @@
         "Daylight": "guild-hall",
         "Dusk": "guild-hall"
       },
-      "idleLine": "Day Fourteen Dusk is inked in iron gall, shopkeep. No extensions."
+      "idleLine": "Day Fourteen Dusk is inked in iron gall, shopkeep. No extensions.",
+      "age": 41,
+      "gender": "man",
+      "relationship": "married",
+      "romanceEligible": false,
+      "story": {
+        "title": "On the fourteenth stroke",
+        "opening": "Corvus adjusts the hall clock. His wedding ring has worn a groove into the winding key.",
+        "backstory": "“My wife once waited six hours in a petition queue. The clerk closed early to attend my wedding. Our wedding. She arrived with a widow from the queue on each arm and made him finish both cases before the vows. Ever since, I have kept this hall open to the last stroke. I also shut it then. You have views on that, I imagine.”",
+        "choices": [
+          {
+            "ask": "Who winds it when you’re ill?",
+            "reply": "“She does. Every clock in the hall loses four minutes on those days. I have never had the courage to ask how.”"
+          },
+          {
+            "ask": "Can everyone get here in time?",
+            "reply": "“The northern wagons can’t.” His finger rests on the dispatch tray. “A receipt issued at the toll arch would carry the same date. I wonder who still has the seal.”"
+          }
+        ]
+      }
     },
     {
       "id": "marta-kettle",
@@ -298,7 +412,26 @@
         "Daylight": "coffee-stall",
         "Dusk": "coffee-stall"
       },
-      "idleLine": "Half the plaza drinks here to hear who's short on coin."
+      "idleLine": "Half the plaza drinks here to hear who's short on coin.",
+      "age": 63,
+      "gender": "woman",
+      "relationship": "partnered",
+      "romanceEligible": false,
+      "story": {
+        "title": "The silent table",
+        "opening": "Marta seats you at a table with no sugar bowl. Around you the stall roars. Nobody comes near.",
+        "backstory": "“My partner Jo lost most of her hearing in the foundry. I used to bring her every scrap of gossip after closing. Then one night she asked whether anybody had asked after her. I’d spent a whole year telling her who was courting and who was broke, and I couldn’t answer. So we built this table where you can see a person’s hands and face.”",
+        "choices": [
+          {
+            "ask": "How do I order here?",
+            "reply": "Marta shows you the sign for coffee. You repeat it. Jo laughs from the stove and brings you a very small onion. “Thumb out, pet. Try again.”"
+          },
+          {
+            "ask": "What does Jo want to know?",
+            "reply": "“Whether you play draughts. She’s skinned everyone here twice.” A hand reaches past your elbow and puts the first black piece on the board."
+          }
+        ]
+      }
     },
     {
       "id": "pip-rook",
@@ -311,7 +444,26 @@
         "Daylight": "guild-hall",
         "Dusk": "customs-gate"
       },
-      "idleLine": "Don't tell Tamsin I carried extra mail sacks after dusk."
+      "idleLine": "Don't tell Tamsin I carried extra mail sacks after dusk.",
+      "age": 16,
+      "gender": "girl",
+      "relationship": "minor",
+      "romanceEligible": false,
+      "story": {
+        "title": "Postage due",
+        "opening": "Pip offers you a letter addressed to the sea. “Do you think it matters which bit?”",
+        "backstory": "“The Wardens make us burn undeliverable letters. I saved one from a lad whose mum went down with a mail boat. Then everybody wanted one sent. I’ve got thirty now. Tamsin thinks I take extra shifts for the wages. There’s a boat job coming up and I need the practice. I want my own route, even if I never owe another hour.”",
+        "choices": [
+          {
+            "ask": "What if the letters get wet?",
+            "reply": "“That’s how the sea reads.” Pip shows you a sheet of blue paper. A drop of water opens the folded corners like a star."
+          },
+          {
+            "ask": "Can I send one?",
+            "reply": "“One page. No coins. Fish eat them.” She turns her back while you write, standing guard as solemnly as any Warden."
+          }
+        ]
+      }
     },
     {
       "id": "hob-bellows",
@@ -324,7 +476,26 @@
         "Daylight": "market-awnings",
         "Dusk": "player-shop"
       },
-      "idleLine": "Patrols chew through iron daggers twice as fast when it rains."
+      "idleLine": "Patrols chew through iron daggers twice as fast when it rains.",
+      "age": 72,
+      "gender": "man",
+      "relationship": "married",
+      "romanceEligible": false,
+      "story": {
+        "title": "A left-handed house",
+        "opening": "Hob asks you to open a tin with your other hand. He times you with a pocket watch.",
+        "backstory": "“My wife built our kitchen when we married. Forty years I teased her about those backwards hinges. Since the tremor came I’ve moved every handle to the left. Yesterday she burnt her wrist reaching across the kettle. I’d built a whole house for one man and congratulated myself on how independent he was.”",
+        "choices": [
+          {
+            "ask": "May I try a second handle?",
+            "reply": "You brace the tin while he punches two holes. “One on each side. Reckon we could sell a dozen of these if we find twelve couples willing to admit they quarrel.”"
+          },
+          {
+            "ask": "What did she build first?",
+            "reply": "“A step so I could kiss her without her bending down.” He grins. “That still works both ways.”"
+          }
+        ]
+      }
     },
     {
       "id": "nell-wick",
@@ -337,7 +508,250 @@
         "Daylight": "lantern-alley",
         "Dusk": "cellar-gate"
       },
-      "idleLine": "If the flame bends blue near the brass stair, turn back up."
+      "idleLine": "If the flame bends blue near the brass stair, turn back up.",
+      "age": 22,
+      "gender": "woman",
+      "relationship": "aromantic",
+      "romanceEligible": false,
+      "story": {
+        "title": "An honest flame",
+        "opening": "Nell shades a blue flame with her palm. “What colour would you say that is? Be exact.”",
+        "backstory": "“My master proposed at the lantern fair. When I turned him down he told the judges I’d copied his warning lamp. I had. Every apprentice copies it. The little whistle that sounds when the flame turns blue is mine. My brother can’t see the change. He spent six years pretending he could so they’d let him go below.”",
+        "choices": [
+          {
+            "ask": "Can you prove it’s yours?",
+            "reply": "“Listen.” She whistles the first three notes of a playground call. A dozen children answer from the alley. “They helped me tune it. I’ll bring the whole choir.”"
+          },
+          {
+            "ask": "What do you want from me?",
+            "reply": "“A friend who can sit through a long experiment.” She hands you two plugs of wax. “And who knows when friendship is the whole offer.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ida",
+      "name": "Ida Moss",
+      "title": "Funeral Gardener",
+      "kind": "resident",
+      "role": "gardener",
+      "homeLocationId": "wagon-yard",
+      "schedule": {
+        "Daylight": "wagon-yard",
+        "Dusk": "lantern-alley"
+      },
+      "idleLine": "Hold these bulbs. The left pocket is for people who hated lilies.",
+      "age": 34,
+      "gender": "woman",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "The spite garden",
+        "opening": "Ida presses a paper packet into your hand. “Nettles. For a gentleman who insisted everybody loved him.”",
+        "backstory": "“His daughters came separately. One ordered white roses, one asked if I had anything with teeth. My own father taught half this town to read. The day we buried him I stood through eleven speeches about his patience with children. I remember counting the buttons on my coat to keep my mouth shut. There were seven. I can still tell you which one was loose.”",
+        "choices": [
+          {
+            "ask": "What grew on his grave?",
+            "reply": "“Runner beans. I was hungry, and it was good ground.” She turns a seed between her fingers. “They took first at the fair. I let myself be pleased.”"
+          },
+          {
+            "ask": "Can both daughters visit?",
+            "reply": "“Separate paths. Roses facing east, nettles west. They meet at a bench if either of them ever wants to go that far.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vessa",
+      "name": "Vessa Pike",
+      "title": "Bell Diver",
+      "kind": "resident",
+      "role": "diver",
+      "homeLocationId": "cellar-gate",
+      "schedule": {
+        "Daylight": "cellar-gate",
+        "Dusk": "quartermaster-bench"
+      },
+      "idleLine": "If I come up laughing, take the helmet off first.",
+      "age": 32,
+      "gender": "woman",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "Air for two",
+        "opening": "Vessa sets a diving bell ringing with a spoon. “You hear one note. Put your teeth against it.”",
+        "backstory": "“There. The low one. I heard it through my jaw when the old bridge went under. My rival was trapped inside the bell. I hauled her up and spent the next six years telling that story for supper money. She came to a show last week. Asked me what her little boy was supposed to do with the bit where the whole room laughs at her praying.”",
+        "choices": [
+          {
+            "ask": "How did the show end?",
+            "reply": "“I walked off. She stayed and finished the story.” Vessa draws a circle in the condensation. “She got a bigger laugh. That stung more than I was ready for.”"
+          },
+          {
+            "ask": "What does she sound like underwater?",
+            "reply": "“Two short knocks and one long. That’s our signal for coming home.” Vessa taps it on your wrist. “You do it back so I know you heard.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "linn",
+      "name": "Linn Ferris",
+      "title": "Court Interpreter",
+      "kind": "resident",
+      "role": "interpreter",
+      "homeLocationId": "guild-hall",
+      "schedule": {
+        "Daylight": "guild-hall",
+        "Dusk": "coffee-stall"
+      },
+      "idleLine": "A pause costs nothing. Take two.",
+      "age": 29,
+      "gender": "woman",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "The long pause",
+        "opening": "Linn holds up a finger. You wait. A cart passes, a dog sneezes, and at last she says, “That long.”",
+        "backstory": "“That’s how long my mother took to answer when the court asked if she’d sold the orchard freely. I was twelve and the only person there who spoke both languages. I said yes before she finished. The buyer put us up all winter. My mother lived another twenty years and never once finished that sentence in my hearing.”",
+        "choices": [
+          {
+            "ask": "What words did you hear?",
+            "reply": "“I heard ‘we can live’. In her language the last word tells you whether it’s a question.” Linn waits until you’re ready to speak again."
+          },
+          {
+            "ask": "Do you go back there?",
+            "reply": "“Every autumn. The new owner lets me take windfalls.” She splits an apple neatly across the middle. “I’m trying to remember what she sounded like when she was pleased.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "auda",
+      "name": "Lady Auda Mere",
+      "title": "Clockmaker",
+      "kind": "resident",
+      "role": "artisan",
+      "homeLocationId": "gilded-quill",
+      "schedule": {
+        "Daylight": "gilded-quill",
+        "Dusk": "guild-hall"
+      },
+      "idleLine": "You can tell a rich house by how slowly the dinner bell rings.",
+      "age": 47,
+      "gender": "woman",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "Borrowed minutes",
+        "opening": "Auda opens a gold watch. Inside, in place of a portrait, is a very small fried egg painted on ivory.",
+        "backstory": "“Cook gave me that when I was eight. I used to turn the kitchen clock ahead so she could catch the last ferry. Father spotted it and had every servant docked a quarter hour a day for a year. When I inherited, I sent each of them a watch. Cook sent hers straight back with an invoice for the missing wages.”",
+        "choices": [
+          {
+            "ask": "Did you pay the invoice?",
+            "reply": "“With interest. She charged compound, bless her.” Auda snaps the lid shut. “Fourteen more households to find. Do you keep old delivery slips?”"
+          },
+          {
+            "ask": "Why the egg?",
+            "reply": "“My first attempt at breakfast. She said anything that took me two hours deserved a miniature.” Auda looks suddenly shy. “I can manage two eggs now. If you’re free.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kit",
+      "name": "Kit Sallow",
+      "title": "Shadow Puppeteer",
+      "kind": "resident",
+      "role": "performer",
+      "homeLocationId": "lantern-alley",
+      "schedule": {
+        "Daylight": "lantern-alley",
+        "Dusk": "market-awnings"
+      },
+      "idleLine": "A convincing dragon takes three hands. Lend me one?",
+      "age": 25,
+      "gender": "man",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "The wrong shadow",
+        "opening": "Kit’s paper dragon bows. Its shadow, quite distinctly, shakes its head.",
+        "backstory": "“My twin and I played opposite sides of the sheet. After he joined the temple I cut a second set of joints and learnt his part with my toes. People still leave two coins. I send him half. Last month he sent the lot back and asked if I could please let his character grow up. I’d kept him ten years old for fifteen years.”",
+        "choices": [
+          {
+            "ask": "What would a grown dragon fear?",
+            "reply": "“Rent.” The dragon curls round a paper house, very carefully keeping its tail off the chimney. “And one day coming home to find the locks changed.”"
+          },
+          {
+            "ask": "Can I take the other side?",
+            "reply": "“Make him do something I wouldn’t.” You fold the wings into an apron. Kit laughs so hard that for a moment you see every string."
+          }
+        ]
+      }
+    },
+    {
+      "id": "yusuf",
+      "name": "Yusuf Reed",
+      "title": "Public Baker",
+      "kind": "resident",
+      "role": "baker",
+      "homeLocationId": "player-shop",
+      "schedule": {
+        "Daylight": "player-shop",
+        "Dusk": "wagon-yard"
+      },
+      "idleLine": "Knock on the bottom. If it sounds like a door, take it home.",
+      "age": 36,
+      "gender": "man",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "The last warm brick",
+        "opening": "Yusuf wraps a brick in a clean towel and tucks it into an empty bread basket. “Night porter. Cold feet.”",
+        "backstory": "“During the freeze we let families sleep by the oven. I kept one brick hot for my father. We’d fallen out over me leaving the family mill and I thought he’d come if he knew there was room. He slept out at the mill all winter. In spring I found his flour sacks under the door. Each one marked with the number of mouths we’d fed.”",
+        "choices": [
+          {
+            "ask": "Who counted them?",
+            "reply": "“He did. From the window across the lane.” Yusuf pours flour onto the board. “All that trouble to be kind to me without having to say good evening.”"
+          },
+          {
+            "ask": "Do you still keep a place?",
+            "reply": "“Yes. I’ve started sitting in it myself.” He scoots along the hearth. “Tell me the least useful thing you did today. I’m collecting ideas.”"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lev",
+      "name": "Lev Finch",
+      "title": "River Cartographer",
+      "kind": "resident",
+      "role": "surveyor",
+      "homeLocationId": "quartermaster-bench",
+      "schedule": {
+        "Daylight": "quartermaster-bench",
+        "Dusk": "customs-gate"
+      },
+      "idleLine": "Fold along the river and you get two perfectly good countries.",
+      "age": 31,
+      "gender": "man",
+      "relationship": "single",
+      "romanceEligible": true,
+      "story": {
+        "title": "An island at breakfast",
+        "opening": "Lev tears a hole in a map. Through it you see a row of wet boots drying on the customs rail.",
+        "backstory": "“Those belong to the people of Lower Eyot. At low tide they live in town and by breakfast they’re across the border. I drew the first official line there to get my grandfather a town pension. Now Customs wants a penny every time somebody rows a loaf home. Grandad’s the collector. Says it’s the first steady work he’s had in years.”",
+        "choices": [
+          {
+            "ask": "What if the line moved?",
+            "reply": "“With the tide? I’d need twelve maps and a moon table.” He grabs your sleeve. “Wait. I’ve got those.”"
+          },
+          {
+            "ask": "What do the islanders call home?",
+            "reply": "“Ask them.” He turns the paper over. Sixteen different hands have drawn the same kitchen, each from a different chair. One chair is empty. “That’s mine.”"
+          }
+        ]
+      }
     }
   ]
 }

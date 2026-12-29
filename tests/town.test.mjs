@@ -24,11 +24,11 @@ const catalog = loadGoodsCatalog();
 const town = loadTown(undefined, { cast });
 
 describe('town catalog, connectivity, and cast alignment', () => {
-  it('loads Bramblewick with 5 connected districts, 12 venues, 5 Confidants, and 5 residents', () => {
+  it('loads Bramblewick with 5 connected districts, 12 venues, 5 Confidants, and 12 residents', () => {
     assert.equal(town.id, 'bramblewick');
     assert.equal(town.districts.length, 5);
     assert.equal(town.locations.length, 12);
-    assert.equal(town.npcs.length, 10);
+    assert.equal(town.npcs.length, 17);
 
     const square = getDistrict(town, 'guild-square');
     assert.equal(square.name, 'Guild Square');
@@ -154,9 +154,9 @@ describe('town scheduling, unlock gates, and live population', () => {
     syncBondEffects(state, cast);
 
     const snap = getTownSnapshot(town, state, { cast });
-    assert.equal(snap.totalNpcs, 10);
+    assert.equal(snap.totalNpcs, 17);
     assert.equal(snap.confidantCount, 5);
-    assert.equal(snap.residentCount, 5);
+    assert.equal(snap.residentCount, 12);
     assert.equal(snap.districts.length, 5);
     assert.equal(getLocationOccupants(town, 'coffee-stall', state, { cast }).length, 2);
 
@@ -179,8 +179,33 @@ describe('town scheduling, unlock gates, and live population', () => {
       },
       { cast }
     );
-    assert.equal(town.npcs.length, 10);
-    assert.equal(expanded.npcs.length, 11);
+    assert.equal(town.npcs.length, 17);
+    assert.equal(expanded.npcs.length, 18);
     assert.equal(findNpcLocation(expanded, 'fen-alchemist', state, { cast }).locationId, 'market-awnings');
+  });
+});
+
+describe('Bramblewick personal stories', () => {
+  it('offers six single adult women, six single adult men and five friendship paths', () => {
+    const singles = town.npcs.filter(npc => npc.romanceEligible);
+    assert.equal(singles.length, 12);
+    for (const gender of ['woman', 'man']) {
+      assert.equal(singles.filter(npc => npc.gender === gender).length, 6);
+    }
+    for (const npc of town.npcs) {
+      assert.equal(npc.romanceEligible, npc.age >= 18 && npc.relationship === 'single', npc.id);
+    }
+  });
+
+  it('gives everyone a distinct story with two different questions and answers', () => {
+    const titles = new Set();
+    for (const { id, story } of town.npcs) {
+      assert.ok(story.title && story.opening && story.backstory, id);
+      assert.ok(!titles.has(story.title), id);
+      titles.add(story.title);
+      for (const key of ['ask', 'reply']) {
+        assert.equal(new Set(story.choices.map(c => c[key]?.trim()).filter(Boolean)).size, 2, id);
+      }
+    }
   });
 });
