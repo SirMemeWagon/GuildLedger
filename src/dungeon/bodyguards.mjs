@@ -60,7 +60,7 @@ export function getBodyguard(catalog, bodyguardId) {
   return { ...bg };
 }
 
-function appendBodyguardLedger(shop, { amountCents, bodyguardId, note }) {
+function appendBodyguardLedger(shop, { amountCents, bodyguardId, contractId, note }) {
   const goldBeforeCents = shop.goldCents;
   shop.goldCents += amountCents;
   const seq = shop.ledger.length + 1;
@@ -70,6 +70,7 @@ function appendBodyguardLedger(shop, { amountCents, bodyguardId, note }) {
     day: shop.day,
     slot: shop.slot,
     type: 'BODYGUARD_FEE',
+    contractId,
     goodId: null,
     qty: 0,
     unitPriceCents: 0,
@@ -102,15 +103,17 @@ export function hireBodyguard(state, bodyguardId, { catalog = null } = {}) {
     throw err;
   }
 
+  const contractId = randomUUID();
   const record = appendBodyguardLedger(state.shop, {
     amountCents: -bg.feeCents,
     bodyguardId: bg.id,
+    contractId,
     note: `Hired bodyguard: ${bg.name}`,
   });
 
   state.dungeonBodyguard = {
     ...bg,
-    contractId: randomUUID(),
+    contractId,
     ledgerEntryId: record.id,
     consumed: false,
     hiredDay: state.shop.day ?? state.calendar?.day ?? 1,

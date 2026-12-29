@@ -201,7 +201,6 @@ export function executeDelve(
     combatMode = 'avoid',
     bodyguard = null,
   } = options;
-  const explicitAvoid = Object.hasOwn(options, 'combatMode') && combatMode === 'avoid';
   if (!['avoid', 'fight', 'bodyguard'].includes(combatMode)) {
     const err = new Error(`Unknown combatMode: ${String(combatMode)}`);
     err.code = 'INVALID_COMBAT_MODE';
@@ -221,20 +220,44 @@ export function executeDelve(
       err.code = 'BODYGUARD_CONTRACT_MISMATCH';
       throw err;
     }
-    if (Array.isArray(state?.consumedBodyguardContracts) && liveContract.contractId && state.consumedBodyguardContracts.includes(liveContract.contractId)) {
+    if (
+      typeof liveContract.contractId !== 'string' ||
+      liveContract.contractId.length === 0 ||
+      typeof liveContract.ledgerEntryId !== 'string' ||
+      liveContract.ledgerEntryId.length === 0
+    ) {
+      const err = new Error('Bodyguard contract must include both contractId and ledgerEntryId');
+      err.code = 'BODYGUARD_UNPAID';
+      throw err;
+    }
+    if (Array.isArray(state?.consumedBodyguardContracts) && state.consumedBodyguardContracts.includes(liveContract.contractId)) {
       const err = new Error('Bodyguard contract has already been consumed');
       err.code = 'BODYGUARD_CONTRACT_CONSUMED';
       throw err;
     }
-    if (liveContract.ledgerEntryId && Array.isArray(state?.shop?.ledger)) {
-      const paidEntry = state.shop.ledger.find(
-        (e) => e.id === liveContract.ledgerEntryId && e.type === 'BODYGUARD_FEE' && e.totalCents < 0
-      );
-      if (!paidEntry) {
-        const err = new Error('Bodyguard contract has no matching paid BODYGUARD_FEE ledger entry');
-        err.code = 'BODYGUARD_UNPAID';
-        throw err;
-      }
+    if (Array.isArray(state?.consumedBodyguardPayments) && state.consumedBodyguardPayments.includes(liveContract.ledgerEntryId)) {
+      const err = new Error('Bodyguard payment ledger entry has already been consumed');
+      err.code = 'BODYGUARD_PAYMENT_REUSED';
+      throw err;
+    }
+    if (!Array.isArray(state?.shop?.ledger)) {
+      const err = new Error('Bodyguard contract requires a shop ledger with a matching paid BODYGUARD_FEE entry');
+      err.code = 'BODYGUARD_UNPAID';
+      throw err;
+    }
+    const paidEntry = state.shop.ledger.find(
+      (e) =>
+        e.id === liveContract.ledgerEntryId &&
+        e.type === 'BODYGUARD_FEE' &&
+        e.contractId === liveContract.contractId &&
+        e.customerId === liveContract.id &&
+        e.totalCents === -(liveContract.feeCents) &&
+        e.totalCents < 0
+    );
+    if (!paidEntry) {
+      const err = new Error('Bodyguard contract has no matching paid BODYGUARD_FEE ledger entry');
+      err.code = 'BODYGUARD_UNPAID';
+      throw err;
     }
     // Always resolve stats from the live contract stored on state (never a caller copy).
     activeBodyguard = liveContract;
@@ -278,7 +301,7 @@ export function executeDelve(
   } else if (combatMode === 'bodyguard' && activeBodyguard) {
     effectiveHazardChance = Number((effectiveHazardChance * activeBodyguard.hazardChanceMult).toFixed(4));
     effectiveRecoveryRate = Math.max(effectiveRecoveryRate, activeBodyguard.recoveryFloor ?? 0);
-  } else if (explicitAvoid && effectiveTier === 2 && pushRoom3 && floor.pushGoodId && !activeAccess.pushRoom3BonusReliable) {
+  } else if (combatMode === 'avoid' && effectiveTier === 2 && pushRoom3 && floor.pushGoodId && !activeAccess.pushRoom3BonusReliable) {
     effectiveHazardChance = Math.min(0.95, Number((effectiveHazardChance + 0.15).toFixed(4)));
   }
 
@@ -307,7 +330,7 @@ export function executeDelve(
     !suppressPushOnHazard
   ) {
     const peacefulPushRolled =
-      explicitAvoid && hazardRolled && typeof rng === 'function' && !activeAccess.pushRoom3BonusReliable;
+      combatMode === 'avoid' && hazardRolled && typeof rng === 'function' && !activeAccess.pushRoom3BonusReliable;
     const pushSucceeded = peacefulPushRolled
       ? rng() < Math.min(1, Math.max(0, 0.5 + (activeAccess.rareFindDelta ?? 0)))
       : true;
@@ -378,12 +401,14 @@ export function executeDelve(
 
   if (combatMode === 'bodyguard' && activeBodyguard) {
     activeBodyguard.consumed = true;
-    if (activeBodyguard.contractId) {
-      if (!Array.isArray(state.consumedBodyguardContracts)) {
-        state.consumedBodyguardContracts = [];
-      }
-      state.consumedBodyguardContracts.push(activeBodyguard.contractId);
+    if (!Array.isArray(state.consumedBodyguardContracts)) {
+      state.consumedBodyguardContracts = [];
     }
+    state.consumedBodyguardContracts.push(activeBodyguard.contractId);
+    if (!Array.isArray(state.consumedBodyguardPayments)) {
+      state.consumedBodyguardPayments = [];
+    }
+    state.consumedBodyguardPayments.push(activeBodyguard.ledgerEntryId);
     state.dungeonBodyguard = null;
   }
 

@@ -139,5 +139,75 @@ describe('optional combat and hireable bodyguards', () => {
     assert.equal(pushHit.hazard, false);
     assert.equal(pushHit.rareLootObtained, true);
     assert.ok(pushHit.lootGoodIds.includes('moonstone-seal'));
+
+    // Regression: omitted combatMode must match explicit combatMode: 'avoid' identically.
+    const omittedState = makeState(catalog);
+    const omittedRes = executeDelve(omittedState, catalog, 2, {
+      pushRoom3: true,
+      rng: () => 0.99,
+    });
+    const explicitState = makeState(catalog);
+    const explicitRes = executeDelve(explicitState, catalog, 2, {
+      combatMode: 'avoid',
+      pushRoom3: true,
+      rng: () => 0.99,
+    });
+    assert.equal(omittedRes.combatMode, explicitRes.combatMode);
+    assert.equal(omittedRes.hazardChance, 0.4);
+    assert.equal(omittedRes.hazardChance, explicitRes.hazardChance);
+    assert.equal(omittedRes.rareLootObtained, false);
+    assert.equal(omittedRes.rareLootObtained, explicitRes.rareLootObtained);
+  });
+
+  it('rejects bodyguard contracts missing IDs, missing BODYGUARD_FEE payment, or reusing a spent payment', () => {
+    const catalog = loadGoodsCatalog();
+    const roster = loadBodyguards();
+    const guard = roster.byId.get('shieldbearer');
+
+    // 1. Copy with contractId and ledgerEntryId stripped placed on fresh state.
+    const forgedState = makeState(catalog);
+    forgedState.dungeonBodyguard = { ...guard };
+    const gold0 = forgedState.shop.goldCents;
+    const slot0 = forgedState.calendar.actionsRemaining;
+    assert.throws(
+      () => executeDelve(forgedState, catalog, 2, { combatMode: 'bodyguard', consumeSlot: true }),
+      /must include both contractId and ledgerEntryId/,
+    );
+    assert.equal(forgedState.shop.goldCents, gold0);
+    assert.equal(forgedState.calendar.actionsRemaining, slot0);
+
+    // 2. Contract with IDs but no matching BODYGUARD_FEE ledger entry.
+    const unpaidState = makeState(catalog);
+    unpaidState.dungeonBodyguard = {
+      ...guard,
+      contractId: 'fake-contract-1',
+      ledgerEntryId: 'tx-9999',
+      consumed: false,
+    };
+    assert.throws(
+      () => executeDelve(unpaidState, catalog, 2, { combatMode: 'bodyguard', consumeSlot: true }),
+      /no matching paid BODYGUARD_FEE/,
+    );
+    assert.equal(unpaidState.shop.goldCents, 50000);
+
+    // 3. Reusing the exact same paid ledgerEntryId after a legitimate run.
+    const reuseState = makeState(catalog);
+    const hired = hireBodyguard(reuseState, 'shieldbearer', { catalog: roster });
+    assert.equal(hired.ledgerRecord.contractId, hired.bodyguard.contractId);
+    executeDelve(reuseState, catalog, 2, { combatMode: 'bodyguard' });
+
+    // Attempt to forge a new contract pointing at the already-consumed payment.
+    reuseState.dungeonBodyguard = {
+      ...guard,
+      contractId: 'reused-contract-2',
+      ledgerEntryId: hired.ledgerRecord.id,
+      consumed: false,
+    };
+    const goldAfterFirst = reuseState.shop.goldCents;
+    assert.throws(
+      () => executeDelve(reuseState, catalog, 2, { combatMode: 'bodyguard', consumeSlot: true }),
+      /payment ledger entry has already been consumed/,
+    );
+    assert.equal(reuseState.shop.goldCents, goldAfterFirst);
   });
 });
